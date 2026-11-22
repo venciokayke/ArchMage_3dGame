@@ -1,0 +1,15 @@
+﻿CP11 - Unity 2022.3.62f3 - 2026-11-21
+Native batch Edit Mode + Play Mode, assertions, nao NUnit.
+
+PASS Interface Assets: copia segura, ondas/camera preservadas, Knight150/10%, locomocao/stamina, espada/rastro, combo/circular/pesado com eventos unicos. Pasta de validacao: Assets/Generated/GameInterface_20261121_224227
+PASS Interface Play: menu/botoes, Guerreiro, eventos reais combo/circular/pesado, pausa, reinicio sem residuos, Mago, derrota e retorno ao menu.
+PASS Buffs: seis efeitos/acumulos/limites, escolhas unicas, morte, 40 spawns, quatro selecoes e quinta onda/vitoria.
+PASS Survival Play: passos de projetil 60/10 FPS, dano unico, bloqueio apos morte, area sem dano duplicado/atraves de parede, cinco ondas, vitoria e derrota.
+PASS Combat Expansion: pesado/empurrao, aviso/direcao fixa/dano unico/cancelamento, Mage movel/rajada e NavMesh.
+PASS Enemy Navigation: individual, melee distribuido, flanco, ranged, parede, cobertura, 25 agentes mistos e alvo em dash.
+PASS Player Movement: aceleracao, diagonal, sprint, stamina/atraso/recuperacao, dash esgotado/cooldown/parede, Hit e morte.
+PASS Interface Regressions: buffs/cinco ondas, sobrevivencia, especiais, navegacao e movimentacao/stamina.
+
+Cenas originais/Build Settings preservados; configuracao feita em copias.
+Headless: nao valida render/controle fisico/game feel/configuracao de monitor.
+Log temporario completo: Temp/InterfaceClasses/interface-play.log

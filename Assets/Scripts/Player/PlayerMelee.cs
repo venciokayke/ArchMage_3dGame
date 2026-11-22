@@ -11,6 +11,7 @@ public class PlayerMelee : MonoBehaviour
     [Range(1,360)] public float angulo = 110;
     [Min(0)] public float alcancePesado = 3.5f;
     public TrailRenderer rastro;
+    public GameObject impacto;
     int combo;
     float ultimo = float.NegativeInfinity;
     PlayerCombat combat;
@@ -46,6 +47,7 @@ public class PlayerMelee : MonoBehaviour
                 if(!hit.transform.IsChildOf(transform)&&hit.collider.GetComponentInParent<Vida>()==null)blocked=true;
             if(blocked)continue;
             float before=target.VidaAtual; target.ReceberDano(damage);
+            if(impacto!=null&&target.VidaAtual<before){var feedback=Instantiate(impacto,target.transform.position+Vector3.up*0.3f,Quaternion.identity);feedback.transform.localScale*=0.18f;}
             if(tipo>0&&target.VidaAtual<before&&!target.EstaMorto)
                 target.GetComponent<EnemyAI>()?.Empurrar(delta,tipo==1?combat.explosao.empurrao:combat.rajada.empurrao,0.25f);
         }

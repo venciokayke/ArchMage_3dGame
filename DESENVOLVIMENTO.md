@@ -2,7 +2,7 @@
 
 ## Como retomar
 
-Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP9). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para a expansao atual use Prepare Combat Expansion conforme Docs/CombatExpansion.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
+Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP11). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para a expansao atual use Prepare Combat Expansion conforme Docs/CombatExpansion.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
 
 ## CP0 — baseline e analise (2026-11-15)
 
@@ -170,3 +170,26 @@ Implementado: combo configuravel/reset, golpe em cone, circular multialvo, pesad
 Arquivos: PlayerMelee.cs, GamePause.cs, PlayerMeleeChecks.cs (+ metas); PlayerCombat.cs, PlayerMovement.cs, EnemyAI.cs, Projectile.cs, WaveManager.cs, BuffSelectionUI.cs. Compilacao Roslyn PASS (avisos anteriores); Unity2022.3 batch -executeMethod PlayerMeleeChecks.Run PASS e retorno0: cone, deduplicacao/multialvo, circular, parede, morte e pausa/retorno. Log completo em Temp/InterfaceClasses/melee.log; resumo permanente em Docs/Validation/InterfaceClasses-CP10.txt. Esse teste e Edit Mode sintetico, NAO validacao de animacao/controle fisico nem suite Play Mode.
 
 Ainda falta: gerar prefab Knight/espada/Controller/eventos/VFX; menu3D/selecao; HUD/buffs/pausa/configuracoes; integracao entre cenas e testes reais. GameDefinition/GameFlow/MenuCameraMotion estao em trabalho e ainda nao entram no commit CP10. Nao usar estes scripts soltos para declarar a etapa inteira concluida. Proximo checkpoint: concluir fluxo/UI/configurador e validar na copia antes de aplicar ao projeto. Atualizar esta lista ao concluir. Sem push/merge, sem backups nos commits.
+
+## CP11 concluido — menu, classes, HUD e fluxo integrado (2026-11-21)
+
+CP10: commit 95e0ec5. Base integrada sem recriar status, PlayerMovement, magias do Mago, IA ou ondas. GameDefinition separa referencias de classe/cenas/creditos; GameFlow escolhe o prefab antes de WaveManager.Awake, atualiza Follow/LookAt e descarta o jogador anterior. Nenhum DontDestroyOnLoad ou segundo WaveManager. Reinicio mantem classe; menu permite troca limpa.
+
+Implementado: GameInterface uGUI (menu, selecao, configuracoes, HUD HP/Stamina/habilidades/icones/cooldowns/onda/restantes/buffs, pausa e resultado com tempo/eliminacoes); MenuCameraMotion com limites/suavidade; cartas de buffs com icone/acumulos/entrada/hover; nomes dos buffs adequados ao Guerreiro sem mudar tipos/limites. GamePause pausa gameplay preservando pendencias e bloqueia clique no retorno; corrigidos nomes ResetStatics para nao colidir com callback Reset da Unity. AudioListener/PlayerPrefs controlam volume geral, fullscreen, resolucoes e qualidade. Nao existem AudioSources nos scripts/cenas inspecionados; sliders separados de musica/SFX nao foram criados sem fonte/roteamento real (pendencia declarada).
+
+GameInterfaceSetup: Tools > Underdog > Prepare Game Interface and Classes, com confirmacao dos destinos, backups antes de modificar arena/menu/Build Settings, restauracao em falha e pastas unicas. Cria MainMenu com modelos Idle, piso/paredes/tochas KayKit resolvidos por AssetDatabase, luz azul/dourada/particulas e parallax; snapshots dos jogadores, Knight150HP/10%resistencia, espada sword_1handed fbx(unity) no handslot direito, Controller/mask/clips/VFX/rastro dourado. Copia materiais e efeitos; preserva originais. Reutiliza componentes na arena e desabilita apenas apresentacao antiga do HUD, sem remover objetos. Nenhum mapa/chave/porta novo.
+
+Clips reais confirmados pela Unity: combo Melee_1H_Attack_Chop, Melee_1H_Attack_Slice_Diagonal, Melee_1H_Attack_Slice_Horizontal; circular Horizontal; pesado Melee_1H_Attack_Jump_Chop. Locomocao/dash/Hit/Death preservados do Controller copiado. Especiais usam um LancarMagia por clip; dano/knockback/cooldowns/buffs usam componentes anteriores.
+
+Validacao executada:
+- Compilacao Roslyn e compilacao nativa Unity2022.3.62f3 PASS; dois avisos antigos NavigationStatic/ItemEffect.
+- Native Edit Mode GameInterfaceChecks PASS: configuracao em copia da arena, snapshots de camera/ondas/referencias iguais, atributos150/10%, espada/rastro, eventos unicos e nucleo melee. Build Settings restaurados.
+- Native Play Mode InterfacePlayChecks PASS: botoes reais via UnityEvent, selecao Guerreiro, um jogador, dano30/45/80 por eventos reais do Animator, pausa/timeScale e bloqueio de solicitacao, reinicio sem atributos/buffs residuais, selecao Mago100HP, derrota e retorno ao menu. Fixture controla spawns para isolar os eventos; nao e uma partida humana completa.
+- Regressao em Play PASS: BuffChecks (40 spawns/quatro escolhas/cinco ondas/vitoria/morte), SurvivalChecks (Mago/projeteis60 e10FPS/LOS/dano unico/vitoria/derrota), CombatExpansionChecks, EnemyNavigationChecks (inclui25) e PlayerMovementChecks (incluiStamina/dash). Sem erros de gameplay/compilacao no run final. Aviso de probes/graficos Null esperado no batch -nographics; nao valida render.
+- Falhas intermediarias resolvidas: variantes fbx/fbx(unity) da espada e falso nulo de componente nativo Unity ao copiar CharacterController. Erros de callback static Reset removidos. Nao foram mascarados os erros com Error Pause desabilitado.
+
+Arquivos: novos GameDefinition, GameFlow, GameInterface, MenuCameraMotion, GameIcons, UICardMotion, GameInterfaceSetup, GameInterfaceChecks, InterfacePlayChecks (+ metas); alterados GamePause, PlayerMelee (impacto), PlayerBuffs, BuffSelectionUI, WaveManager (eliminacoes). Guia Docs/InterfaceAndClasses.md; resumos Docs/Validation/InterfaceClasses-CP10.txt e InterfaceClasses-CP11.txt. Logs completos temporarios em Temp/InterfaceClasses. Pastas Assets/Generated/GameInterface_<data> desta sessao sao fixtures/backups e NAO entram nos commits.
+
+Aplicacao manual: fora de Play abrir/salvar UnderdogSurvival > Prepare Game Interface and Classes > conferir e confirmar caminhos > abrir MainMenu > Play. A cena original, os prefabs existentes, KayKit e Build Settings permanecem inalterados no workspace ao final dos testes; apenas copias foram configuradas. Nao executar Prepare Survival Game para esta etapa.
+
+Pendentes: aplicar na partida principal; avaliar layout em1280x720/1920x1080, materiais/luzes/particulas/tochas/parallax, rig/espada/rastro/animacoes e game feel; teclado/mouse fisicos, qualidade/resolucao/fullscreen/persistencia real entre sessoes, duas partidas humanas de cinco ondas, pausas em dash/buff e Profiler. Falta roteamento/fontes para volumes separados de musica/SFX. Nao declarar esses itens aprovados pelo batch. Proxima sessao deve consultar CP11 e o guia; nao reimplementar CP10/CP11. Sem push/merge e sem backups nos commits.

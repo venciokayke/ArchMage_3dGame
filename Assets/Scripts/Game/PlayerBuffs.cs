@@ -68,6 +68,14 @@ public class PlayerBuffs : MonoBehaviour
             .GroupBy(d=>d.tipo).ToDictionary(g=>g.Key,g=>g.First());
         definitions=Padroes();
         for(int i=0;i<definitions.Length;i++) if(valid.TryGetValue((TipoBuff)i,out var custom)) definitions[i]=custom;
+        // Copias por partida: renomear a apresentacao nao altera o catalogo serializado.
+        definitions=definitions.Select(d=>new DefinicaoBuff{tipo=d.tipo,nome=d.nome,descricao=d.descricao,valor=d.valor,valorSecundario=d.valorSecundario,maxAcumulos=d.maxAcumulos}).ToArray();
+        if(combat!=null&&combat.CorpoACorpo)
+        {
+            definitions[0].nome="Poder de Ataque";definitions[0].descricao=$"+{definitions[0].valor:P0} de dano dos ataques";
+            definitions[3].nome="Recarga Rápida";definitions[3].descricao=$"-{definitions[3].valor:P0} de cooldown";
+            definitions[4].nome="Golpe Circular Aprimorado";definitions[4].descricao=$"+{definitions[4].valor:P0} de dano circular e +{definitions[4].valorSecundario:P0} de empurrão";
+        }
         initialized=true;
     }
 

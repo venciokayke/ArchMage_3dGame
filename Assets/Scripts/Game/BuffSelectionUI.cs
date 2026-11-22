@@ -10,6 +10,7 @@ public class BuffSelectionUI : MonoBehaviour
     [SerializeField] UnityEngine.UI.Text[] descriptions;
     [SerializeField] UnityEngine.UI.Text applied;
     float hideAt;
+    UnityEngine.UI.Image[] icons;
     public static BuffSelectionUI Criar(WaveManager partida)
     {
         var root=new GameObject("BuffSelection",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler),typeof(UnityEngine.UI.GraphicRaycaster));
@@ -22,14 +23,17 @@ public class BuffSelectionUI : MonoBehaviour
         Label("Title",ui.panel.transform,"Escolha uma melhoria",34,new Vector2(0.08f,0.76f),new Vector2(0.92f,0.9f));
         Label("Hint",ui.panel.transform,"Uma escolha antes da próxima onda  •  Teclas 1, 2 ou 3",20,new Vector2(0.08f,0.1f),new Vector2(0.92f,0.2f));
         ui.buttons=new UnityEngine.UI.Button[3];ui.names=new UnityEngine.UI.Text[3];ui.descriptions=new UnityEngine.UI.Text[3];
+        ui.icons=new UnityEngine.UI.Image[3];
         for(int i=0;i<3;i++)
         {
             var option=Object("Option"+(i+1),ui.panel.transform,new Vector2(0.06f+i*0.3f,0.27f),new Vector2(0.34f+i*0.3f,0.7f));
-            option.AddComponent<UnityEngine.UI.Image>().color=new Color(0.12f,0.15f,0.28f,1);
+            option.AddComponent<UnityEngine.UI.Image>().color=new Color(0.09f,0.075f,0.12f,1);
+            option.AddComponent<UICardMotion>();
+            ui.icons[i]=GameInterface.Box("BuffIcon",option.transform,new Vector2(0.42f,0.79f),new Vector2(0.58f,0.96f),GameInterface.Ouro).GetComponent<UnityEngine.UI.Image>();ui.icons[i].preserveAspect=true;ui.icons[i].raycastTarget=false;
             ui.buttons[i]=option.AddComponent<UnityEngine.UI.Button>();
             var colors=ui.buttons[i].colors;colors.highlightedColor=new Color(0.65f,0.75f,1);colors.selectedColor=colors.highlightedColor;ui.buttons[i].colors=colors;
-            ui.names[i]=Label("Name",option.transform,"",24,new Vector2(0.05f,0.57f),new Vector2(0.95f,0.95f));
-            ui.descriptions[i]=Label("Description",option.transform,"",20,new Vector2(0.06f,0.08f),new Vector2(0.94f,0.57f));
+            ui.names[i]=Label("Name",option.transform,"",24,new Vector2(0.05f,0.52f),new Vector2(0.95f,0.79f));
+            ui.descriptions[i]=Label("Description",option.transform,"",20,new Vector2(0.06f,0.08f),new Vector2(0.94f,0.50f));
         }
         ui.applied=Label("Applied",root.transform,"",24,new Vector2(0.15f,0.84f),new Vector2(0.85f,0.96f));ui.applied.gameObject.SetActive(false);
         ui.Ligar(); ui.panel.SetActive(false);
@@ -47,7 +51,7 @@ public class BuffSelectionUI : MonoBehaviour
     static UnityEngine.UI.Text Label(string name,Transform parent,string text,int size,Vector2 min,Vector2 max)
     {
         var label=Object(name,parent,min,max).AddComponent<UnityEngine.UI.Text>();
-        label.text=text;label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");label.fontSize=size;label.color=Color.white;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
+        label.text=text;label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");label.fontSize=size;label.color=GameInterface.Ouro;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
         return label;
     }
     void Escolher0()=>manager.EscolherBuff(0);
@@ -67,7 +71,8 @@ public class BuffSelectionUI : MonoBehaviour
     public void Mostrar(PlayerBuffs buffs)
     {
         gameObject.SetActive(true);panel.SetActive(true);applied.gameObject.SetActive(false);
-        for(int i=0;i<3;i++){names[i].text=$"{i+1}  {buffs.Ofertas[i].nome}";descriptions[i].text=buffs.Ofertas[i].descricao;buttons[i].interactable=true;}
+        for(int i=0;i<3;i++){names[i].text=$"{i+1}  {buffs.Ofertas[i].nome}";descriptions[i].text=buffs.Ofertas[i].descricao+$"\nAcúmulos: {buffs.Acumulos(buffs.Ofertas[i].tipo)}/{buffs.Ofertas[i].maxAcumulos}";buttons[i].interactable=true;}
+        if(icons!=null)for(int i=0;i<3;i++)icons[i].sprite=GameIcons.Get((int)buffs.Ofertas[i].tipo);
         if(EventSystem.current!=null) EventSystem.current.SetSelectedGameObject(buttons[0].gameObject);
     }
     public void Aplicada(string name)

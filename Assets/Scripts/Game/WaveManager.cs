@@ -34,6 +34,7 @@ public class WaveManager : MonoBehaviour
     public float ProximaOndaEm { get; private set; }
     public int Restantes => vivos.Count;
     public bool Surgindo { get; private set; }
+    public int Eliminados { get; private set; }
     private readonly List<EnemyAI> vivos = new List<EnemyAI>();
     private PlayerMovement movement;
     private PlayerCombat combat;
@@ -127,6 +128,7 @@ public class WaveManager : MonoBehaviour
             if (!NavMesh.CalculatePath(hit.position, target.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
             var instance = Instantiate(prefab, position, Quaternion.identity);
             instance.ConfigurarOnda(OndaAtual);
+            instance.GetComponent<Vida>().aoMorrer.AddListener(ContarEliminado);
             vivos.Add(instance);
             return true;
         }
@@ -134,6 +136,7 @@ public class WaveManager : MonoBehaviour
     }
 
     void Perder() { Encerrar(false); }
+    void ContarEliminado() { if (Situacao == Estado.Jogando) Eliminados++; }
     public void EscolherBuff(int indice)
     {
         if (GamePause.BloqueiaComandos) return;
