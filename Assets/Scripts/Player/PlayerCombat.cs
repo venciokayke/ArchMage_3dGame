@@ -85,7 +85,7 @@ public class PlayerCombat : MonoBehaviour
     {
         if (GamePause.BloqueiaComandos) return;
         AtualizarMira();
-        if (Time.frameCount == frameHabilitado) return;
+        if (GamePause.BloqueiaCombate || Time.frameCount == frameHabilitado) return;
         if (Input.GetMouseButtonDown(0)) Atacar();
         if (Input.GetMouseButtonDown(1)) SolicitarAtaque(1);
         if (Input.GetKeyDown(KeyCode.Q)) SolicitarAtaque(2);
@@ -155,7 +155,7 @@ public class PlayerCombat : MonoBehaviour
         Diagnostico("SOLICITACAO " + solicitacao + " tipo=" + tipo);
         string estado = tipo == 0 ? estadoPrimario : tipo == 1 ? explosao.estado : rajada.estado;
         if (tipo == 0 && melee != null) estado = melee.EstadoCombo();
-        if (GamePause.BloqueiaComandos) return;
+        if (GamePause.BloqueiaCombate) return;
         if (melee != null && melee.EmGiro) return;
         if (!isActiveAndEnabled || animator == null || !animator.isActiveAndEnabled || (vida != null && vida.EstaMorto)) return;
         if (TempoRestante(tipo) > 0) { Diagnostico("REJEITADO cooldown"); return; }

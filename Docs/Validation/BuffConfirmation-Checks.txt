@@ -1,0 +1,20 @@
+﻿CP13 - Unity2022.3.62f3 - native batch Edit/Play, asserts (nao NUnit).
+Copia isolada; nenhum arquivo de cena/prefab/Build Settings principal salvo.
+Caso alvo: spam de Atacar e callbacks das cartas no fim da onda; inputs mantidos simulados no gate; somente confirmar aplica.
+
+PASS Buff Input Gate: 0.75s, botoes/teclas mantidos, soltura, frame neutro e nova entrada.
+PASS Interface Assets: copia segura, ondas/camera preservadas, Knight175/20%, logo, giro/defesa, espada/rastro e eventos unicos. Pasta de validacao: Assets/Generated/GameInterface_20261122_082939
+PASS Interface Play: menu/botoes, Guerreiro, eventos reais combo/circular/pesado, pausa, reinicio sem residuos, Mago, derrota e retorno ao menu.
+PASS: morte durante selecao cancela e bloqueia escolha tardia.
+PASS: morte durante aviso cancela transicao.
+PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, countdown3s nao escalonado, morte, 40 spawns/quatro escolhas/cinco ondas.
+PASS Survival Play: passos de projetil 60/10 FPS, dano unico, bloqueio apos morte, area sem dano duplicado/atraves de parede, cinco ondas, vitoria e derrota.
+PASS Combat Expansion: pesado/empurrao, aviso/direcao fixa/dano unico/cancelamento, Mage movel/rajada e NavMesh.
+PASS Enemy Navigation: individual, melee distribuido, flanco, ranged, parede, cobertura, 25 agentes mistos e alvo em dash.
+PASS Player Movement: aceleracao, diagonal, sprint, stamina/atraso/recuperacao, dash esgotado/cooldown/parede, Hit e morte.
+PASS Interface Regressions: buffs/cinco ondas, sobrevivencia, especiais, navegacao e movimentacao/stamina.
+
+Asserts: aviso1s; leitura0.75; trocar sem aplicar; somente ultima selecao confirmada; double-confirm ignorado; countdown3s com timeScale0; pause manual suspende; morte cancela.
+Mira/movimento preservados: somente ataques aguardam soltura no retorno.
+Pendente: mouse/teclado fisicos e avaliacao visual do destaque/confirmacao em Game.
+Log completo temporario: Temp/PolishVerification/buff-confirmation.log

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 public class WaveManager : MonoBehaviour
 {
-    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff }
+    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda }
     [System.Serializable]
     public class Onda
     {
@@ -29,6 +29,11 @@ public class WaveManager : MonoBehaviour
     [Min(0)] public float intervaloOndas = 4;
     [Min(0.1f)] public float intervaloSpawn = 0.7f;
     [Min(1f)] public float distanciaSegura = 6;
+    [Header("Intervalo de melhorias (tempo de interface)")]
+    [Min(0)] public float avisoOndaConcluida = 1;
+    [Min(0)] public float contagemDepoisBuff = 3;
+    float esperaInterface;
+    public float TempoAteProximaOnda => Situacao==Estado.PreparandoOnda?esperaInterface:Mathf.Max(0,ProximaOndaEm-Time.time);
     public Estado Situacao { get; private set; }
     public int OndaAtual { get; private set; }
     public float ProximaOndaEm { get; private set; }
@@ -81,8 +86,11 @@ public class WaveManager : MonoBehaviour
     {
         for (int i = 0; i < ondas.Length; i++)
         {
-            ProximaOndaEm = Time.time + Mathf.Max(0, intervaloOndas);
-            yield return new WaitForSeconds(Mathf.Max(0, intervaloOndas));
+            if(i==0)
+            {
+                ProximaOndaEm = Time.time + Mathf.Max(0, intervaloOndas);
+                yield return new WaitForSeconds(Mathf.Max(0, intervaloOndas));
+            }
             OndaAtual = i + 1;
             var wave = ondas[i];
             Surgindo = true;
@@ -102,14 +110,33 @@ public class WaveManager : MonoBehaviour
             while (vivos.Count > 0) yield return null;
             if (i + 1 < ondas.Length)
             {
-                Situacao = Estado.EscolhendoBuff;
+                Situacao = Estado.OndaConcluida;
                 Comandos(false);
+                melhorias.Aviso("Onda concluída!");
+                yield return EsperarInterface(avisoOndaConcluida,false);
+                if(Situacao!=Estado.OndaConcluida)yield break;
+                Situacao = Estado.EscolhendoBuff;
                 if (!melhorias.Oferecer(i + 1)) { Debug.LogError("Nao foi possivel oferecer melhorias.", this); yield break; }
                 while (Situacao == Estado.EscolhendoBuff) yield return null;
-                if (Situacao != Estado.Jogando) yield break;
+                if (Situacao != Estado.PreparandoOnda) yield break;
+                yield return EsperarInterface(contagemDepoisBuff,true);
+                if(Situacao!=Estado.PreparandoOnda)yield break;
+                melhorias.OcultarAviso();GamePause.BloquearAteSoltar();
+                Situacao=Estado.Jogando;Comandos(true);
             }
         }
         Encerrar(true);
+    }
+    IEnumerator EsperarInterface(float segundos,bool contagem)
+    {
+        esperaInterface=Mathf.Max(0,segundos);
+        while(esperaInterface>0)
+        {
+            if(contagem)melhorias.Aviso($"Melhoria aplicada: {melhorias.UltimaEscolha}\nPróxima onda em {Mathf.CeilToInt(esperaInterface)}");
+            yield return null;
+            // Pause manual suspende ondas; timeScale de uma interface nao bloqueia seu relogio.
+            if(!GamePause.Pausado)esperaInterface=Mathf.Max(0,esperaInterface-Time.unscaledDeltaTime);
+        }
     }
 
     bool TentarSpawn(EnemyAI prefab)
@@ -139,14 +166,17 @@ public class WaveManager : MonoBehaviour
     void ContarEliminado() { if (Situacao == Estado.Jogando) Eliminados++; }
     public void EscolherBuff(int indice)
     {
-        if (GamePause.BloqueiaComandos) return;
-        if (Situacao != Estado.EscolhendoBuff || melhorias == null || jogador.Vida.EstaMorto || !melhorias.Escolher(indice)) return;
-        Situacao = Estado.Jogando;
-        Comandos(true);
+        if(Situacao==Estado.EscolhendoBuff&&melhorias!=null&&!jogador.Vida.EstaMorto)melhorias.Escolher(indice);
+    }
+    public void ConfirmarBuff()
+    {
+        if(Situacao!=Estado.EscolhendoBuff||melhorias==null||jogador.Vida.EstaMorto||!melhorias.Confirmar())return;
+        esperaInterface=Mathf.Max(0,contagemDepoisBuff);ProximaOndaEm=Time.time+esperaInterface;
+        Situacao=Estado.PreparandoOnda;
     }
     void Encerrar(bool venceu)
     {
-        if (Situacao != Estado.Jogando && Situacao != Estado.EscolhendoBuff) return;
+        if (Situacao == Estado.Inicio || Situacao == Estado.Vitoria || Situacao == Estado.Derrota) return;
         Situacao = venceu ? Estado.Vitoria : Estado.Derrota;
         Comandos(false);
         jogador.Vida.aceitaDano = false;

@@ -159,7 +159,7 @@ public class GameInterface : MonoBehaviour
     void Update()
     {
         if(manager==null)return;
-        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff))
+        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda))
         {if(GamePause.Pausado)Resume();else {GamePause.Definir(true);Show(pause);} }
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
@@ -168,7 +168,7 @@ public class GameInterface : MonoBehaviour
         ultimoHP=life.VidaAtual;feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
         health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
         hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
-        status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.ProximaOndaEm>Time.time?$"\nPróxima onda em {manager.ProximaOndaEm-Time.time:0}":"");
+        status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.TempoAteProximaOnda>0?$"\nPróxima onda em {Mathf.CeilToInt(manager.TempoAteProximaOnda)}":"");
         string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {

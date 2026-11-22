@@ -41,6 +41,7 @@ public static class GameInterfaceChecks
             }
             PlayerMeleeChecks.Run();
             VisualPolishChecks.Defence();
+            BuffInputChecks.Run();
             System.IO.Directory.CreateDirectory("Temp/InterfaceClasses");
             System.IO.File.WriteAllText("Temp/InterfaceClasses/definition.txt",AssetDatabase.GetAssetPath(flow.definicao));
             Debug.Log("PASS Interface Assets: copia segura, ondas/camera preservadas, Knight175/20%, logo, giro/defesa, espada/rastro e eventos unicos. Pasta de validacao: "+folder);

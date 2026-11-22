@@ -2,7 +2,7 @@
 
 ## Como retomar
 
-Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP12). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para o polimento atual use Polish Interface and Warrior conforme Docs/VisualPolish.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
+Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP13). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para o polimento atual use Polish Interface and Warrior conforme Docs/VisualPolish.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
 
 ## CP0 — baseline e analise (2026-11-15)
 
@@ -215,3 +215,26 @@ Validacoes concluidas:
 Arquivos: GameInterface.cs, GameDefinition.cs, PlayerMelee.cs, PlayerCombat.cs, Vida.cs; novos MeleeSweepEffect.cs, VisualPolishSetup.cs, VisualPolishChecks.cs (+ metas); GameInterfaceChecks.cs e InterfacePlayChecks.cs; PNG/metadados de branding; Docs/VisualPolish.md, relatorio/capturas e este checkpoint. Backups, fixtures e fontes/presets locais fora dos commits. Sem push/merge.
 
 Retomada: nao refazer CP10-CP12. Aplicar manualmente na arena principal fora de Play: salvar > Polish Interface and Warrior > confirmar caminhos > abrir MainMenu > nova sessao Play. Guia em Docs/VisualPolish.md. Pendente: controle fisico, feel/balanceamento do tanque/giro, pausas/dash/grupos reais, duas partidas humanas de cinco ondas, layout em monitores/resolucoes reais e Profiler. Aparencia capturada foi revista, mas nao declarar esses testes humanos concluidos. Nao usar o runner batch que encerra o Editor na sessao interativa.
+
+## CP13 concluido — selecao e confirmacao segura de buffs (2026-11-22)
+
+Baseline3ebd00e. Causa reproduzida no fluxo: clique da carta passava direto para PlayerBuffs.Escolher, aplicava o efeito e reabilitava combate; faltavam leitura, soltura e confirmacao. Preservadas alteracoes locais do usuario em cenas, Build Settings, presets e WebP original. Restore point/hashes em Temp/restore/BuffConfirmation.
+
+Implementado:
+- WaveManager acrescenta OndaConcluida e PreparandoOnda ao fim do enum (indices antigos preservados). Apos ondas1-4 desabilita comandos, mostra Onda concluida por1s, oferece cartas, aguarda confirmacao e faz contagem3s antes da proxima onda. Numero/composicao/spawns e vitoria apos5 preservados. intervaloOndas continua so na espera inicial; nao soma4s apos a nova contagem. Morte encerra tambem os estados novos.
+- ReleaseInputGate exige0.75s de leitura e um frame neutro apos soltar inputs antigos; o MouseUp de clique anterior nao escolhe. Inclui mouse,1-3/keypad e teclas de submit/ataque. Gate tambem protege confirmacao e retorno ao combate.
+- PlayerBuffs.Escolher agora apenas seleciona, sem alterar atributos/acumulos. Confirmar valida escolha/gates/vida/limites e aplica uma vez. Pode trocar a opcao antes de confirmar; efeitos/calculos/catalogo/limites anteriores intactos. BuffSelectionUI usa o estilo CP12, destaca selecao e cria Confirmar melhoria acima do HUD. Sem foco automatico na primeira carta; confirmacao indisponivel ate escolha e soltura validas.
+- Avisos/leitura/contagem usam Time.unscaledTime/DeltaTime. UI funciona com timeScale0; pause manual continua bloqueando escolhas e suspendendo a contagem, sem criar outro dono de timeScale. HUD usa o restante real da contagem e Escape funciona nos novos estados.
+- GamePause.BloqueiaCombate aguarda soltura ao voltar; PlayerCombat preserva atualizacao de mira. Movimento nao fica preso a botao do mouse mantido; nenhuma alteracao em PlayerMovement. Combate desabilitado durante todo o intervalo cancela eventos/rajadas pendentes pelo OnDisable existente.
+
+Arquivos: WaveManager.cs, PlayerBuffs.cs, BuffSelectionUI.cs, GamePause.cs, PlayerCombat.cs (guard especifico) e GameInterface.cs (pause/contador); novo ReleaseInputGate.cs (+ meta). Testes BuffChecks.cs/SurvivalChecks.cs atualizados para selecionar+confirmar e os novos estados, GameInterfaceChecks.cs integra novo BuffInputChecks.cs (+ meta). Guia Docs/BuffConfirmation.md, relatorio Docs/Validation/BuffConfirmation-Checks.txt e este checkpoint. Nenhuma cena/prefab/Controller/asset original/Build Settings regravado; hashes iguais ao inicio.
+
+Validacao:
+- Compilacao Roslyn/nativa Unity2022.3.62f3 PASS (avisos antigos NavigationStatic/ItemEffect).
+- Edit Mode: gate com inputs mantidos por200frames, tempo minimo0.75, soltura no mesmo frame rejeitada, nova entrada e rearmamento PASS.
+- Play Mode na copia isolada Temp/PolishVerification: ataques repetidos depois do ultimo inimigo sem pendencia, spam de callbacks antes da liberacao sem selecao/aplicacao, aviso~1s, cartas/troca sem efeito, somente ultima opcao confirmada aplicada uma vez, double-confirm ignorado, countdown>=3s sem spawns/combate com timeScale0, pause manual suspendendo contador, retorno aguardando soltura, morte no aviso e selecao PASS. Quarenta spawns, quatro melhorias e quinta onda/vitoria mantidos.
+- Regressao: seis buffs/limites, sobrevivencia/projeteis60/10FPS, menu/classes/eventos reais/derrota/reinicio, especiais, navegacao25agentes e Stamina PASS. Cliques/sinais simulados em fixtures e componentes reais, NAO mouse/teclado fisicos. Nao alegar teste humano concluido. Editor principal nao comandado; log temporario buff-confirmation.log na copia.
+
+Aplicacao: parar Play, aguardar compilacao e iniciar nova sessao. Botao e referencias criados em runtime; nao executar geradores ou regravar cenas. Inspector opcional: WaveManager.avisoOndaConcluida1 / contagemDepoisBuff3 e PlayerBuffs.atrasoInteracao0.75.
+
+Retomada: CP13 integrado; nao refazer CP10-CP13. Pendente apenas repetir fisicamente spam na ultima morte com Mago/Guerreiro, segurar/soltar botoes e1-3, conferir destaque/troca/confirmacao/pause/morte e ausencia de ataque no retorno. Sem push/merge; fixtures/backups e alteracoes locais do usuario fora do commit.
