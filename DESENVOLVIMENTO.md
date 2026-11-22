@@ -238,3 +238,9 @@ Validacao:
 Aplicacao: parar Play, aguardar compilacao e iniciar nova sessao. Botao e referencias criados em runtime; nao executar geradores ou regravar cenas. Inspector opcional: WaveManager.avisoOndaConcluida1 / contagemDepoisBuff3 e PlayerBuffs.atrasoInteracao0.75.
 
 Retomada: CP13 integrado; nao refazer CP10-CP13. Pendente apenas repetir fisicamente spam na ultima morte com Mago/Guerreiro, segurar/soltar botoes e1-3, conferir destaque/troca/confirmacao/pause/morte e ausencia de ataque no retorno. Sem push/merge; fixtures/backups e alteracoes locais do usuario fora do commit.
+
+## CP14 — publicacao de cenas e assets configurados (2026-11-22)
+
+Usuario autorizou enviar todo o desenvolvimento para origin/mage e depois integrar na main. Incluidos MainMenu, arena configurada, Build Settings, fonte WebP da logo e assets de producao das pastas GameInterface_20261121_230407/VisualPolish_20261122_000402, com metas. Referencias transitivas das cenas conferidas:147 assets, nenhum GUID ausente. Backups Before/fixtures de testes continuam locais, conforme restricao anterior; nenhum arquivo local foi descartado.
+
+Nao houve alteracao de gameplay nesta preparacao. Compilacao e suites permanecem registradas no CP13; verificacao atual e estatica de referencias, nao nova sessao Play Mode. Integracao com origin/main sera feita em worktree isolada, com merge normal/sem force; conferir igualdade da arvore resultante antes do envio. Resultado do envio deve ser confirmado pelos hashes de origin/mage e origin/main. Proxima sessao: usar codigo/artefatos commitados, sem refazer CP10-CP13; validacoes manuais do CP13 continuam pendentes.
