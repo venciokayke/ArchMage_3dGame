@@ -67,6 +67,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (GamePause.BloqueiaComandos) return;
         AtualizarMovimento(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")),
             Input.GetKey(teclaCorrida), Input.GetKeyDown(KeyCode.LeftShift), Time.deltaTime);
     }

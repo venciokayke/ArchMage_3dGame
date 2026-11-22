@@ -51,6 +51,7 @@ public class WaveManager : MonoBehaviour
 
     void Update()
     {
+        if (GamePause.Pausado) return;
         vivos.RemoveAll(ai => ai == null || ai.GetComponent<Vida>().EstaMorto);
         if (Situacao == Estado.Inicio && Input.GetKeyDown(KeyCode.Return)) Iniciar();
         if ((Situacao == Estado.Derrota || Situacao == Estado.Vitoria) && Input.GetKeyDown(KeyCode.R)) Reiniciar();
@@ -135,6 +136,7 @@ public class WaveManager : MonoBehaviour
     void Perder() { Encerrar(false); }
     public void EscolherBuff(int indice)
     {
+        if (GamePause.BloqueiaComandos) return;
         if (Situacao != Estado.EscolhendoBuff || melhorias == null || jogador.Vida.EstaMorto || !melhorias.Escolher(indice)) return;
         Situacao = Estado.Jogando;
         Comandos(true);

@@ -77,6 +77,7 @@ public class BuffSelectionUI : MonoBehaviour
     public void Ocultar(){panel.SetActive(false);applied.gameObject.SetActive(false);gameObject.SetActive(false);}
     void Update()
     {
+        if (GamePause.Pausado) return;
         if(manager==null) return;
         if(panel.activeSelf && manager.Situacao==WaveManager.Estado.EscolhendoBuff)
         {

@@ -39,6 +39,7 @@ public class Projectile : MonoBehaviour
 
     void Update()
     {
+        if (GamePause.Pausado) return;
         Avancar(Time.deltaTime);
     }
 
