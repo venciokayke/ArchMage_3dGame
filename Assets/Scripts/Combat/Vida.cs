@@ -11,6 +11,16 @@ public class Vida : MonoBehaviour
     public float VidaAtual { get; private set; }
     public bool EstaMorto { get; private set; }
     private float vulneravelEm = float.NegativeInfinity;
+    private float protecaoAte = float.NegativeInfinity;
+    private float protecao;
+    public float ProtecaoAtual => !EstaMorto && Time.time < protecaoAte ? protecao : 0;
+    public void Proteger(float reducao, float duracao)
+    {
+        if (EstaMorto || duracao <= 0 || float.IsNaN(reducao) || float.IsInfinity(reducao)) return;
+        protecao = Mathf.Clamp(reducao, 0, 0.75f);
+        protecaoAte = Time.time + duracao;
+    }
+    public void CancelarProtecao() { protecaoAte = float.NegativeInfinity; }
     [System.NonSerialized] public bool aceitaDano = true;
 
     void Awake() { VidaAtual = vidaMaxima; }
@@ -19,6 +29,7 @@ public class Vida : MonoBehaviour
     {
         if (!aceitaDano || EstaMorto || quantidade <= 0 || float.IsNaN(quantidade) || float.IsInfinity(quantidade) || Time.time < vulneravelEm) return;
         quantidade *= 1 - Mathf.Clamp(reducaoDano, 0, 0.8f);
+        quantidade *= 1 - ProtecaoAtual;
         VidaAtual = Mathf.Max(0, VidaAtual - quantidade);
         vulneravelEm = Time.time + Mathf.Max(0, invulnerabilidade);
         bool morreu = VidaAtual <= 0;

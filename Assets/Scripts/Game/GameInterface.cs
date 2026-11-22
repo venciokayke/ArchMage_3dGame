@@ -10,6 +10,9 @@ public class GameInterface : MonoBehaviour
     UnityEngine.UI.Text status,health,skills,buffs,summary,selection;
     UnityEngine.UI.Image hpFill,staminaFill;
     readonly UnityEngine.UI.Image[] cooldowns=new UnityEngine.UI.Image[3];
+    readonly UnityEngine.UI.Text[] skillLabels=new UnityEngine.UI.Text[3];
+    readonly UnityEngine.UI.Image[] skillBorders=new UnityEngine.UI.Image[3];
+    float ultimoHP=-1,feedbackDano;
     WaveManager manager;
     PlayerCombat combat;
     PlayerMovement movement;
@@ -32,14 +35,33 @@ public class GameInterface : MonoBehaviour
     }
     public static UnityEngine.UI.Button Button(Transform parent,string label,float y,UnityEngine.Events.UnityAction action)
     {
-        var item=Box(label,parent,new Vector2(0.2f,y),new Vector2(0.8f,y+0.085f),new Color(0.13f,0.12f,0.16f));
-        var button=item.AddComponent<UnityEngine.UI.Button>();var colors=button.colors;colors.highlightedColor=Ouro;colors.selectedColor=Ouro;button.colors=colors;
-        Text(item.transform,label,24,Vector2.zero,Vector2.one);button.onClick.AddListener(action);return button;
+        var item=Box(label,parent,new Vector2(0.36f,y),new Vector2(0.64f,y+0.062f),Color.white);
+        var button=item.AddComponent<UnityEngine.UI.Button>();var colors=button.colors;
+        colors.normalColor=new Color(0.065f,0.065f,0.09f,0.72f);colors.highlightedColor=new Color(0.28f,0.22f,0.12f,0.88f);colors.selectedColor=colors.highlightedColor;colors.pressedColor=new Color(0.42f,0.32f,0.16f,0.95f);button.colors=colors;
+        Border(item.transform,0.45f);
+        item.AddComponent<UICardMotion>();
+        Text(item.transform,label,20,new Vector2(0.04f,0),new Vector2(0.96f,1));button.onClick.AddListener(action);return button;
+    }
+    static GameObject Frame(string name,Transform parent,Vector2 min,Vector2 max)
+    {
+        var frame=Box(name,parent,min,max,new Color(0.025f,0.028f,0.045f,0.84f));frame.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
+        Border(frame.transform,0.5f);return frame;
+    }
+    static void Border(Transform parent,float alpha)
+    {
+        // Outline sobre um quad transparente colore tambem o centro; bordas usam tiras reais.
+        for(int i=0;i<4;i++)
+        {
+            bool vertical=i<2;float side=i%2;
+            var edge=Box("Border",parent,vertical?new Vector2(side,0):new Vector2(0,side),vertical?new Vector2(side,1):new Vector2(1,side),new Color(Ouro.r,Ouro.g,Ouro.b,alpha));
+            ((RectTransform)edge.transform).sizeDelta=vertical?new Vector2(1,0):new Vector2(0,1);edge.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
+        }
     }
     GameObject Panel(string name,string title)
     {
-        var panel=Box(name,transform,Vector2.zero,Vector2.one,new Color(0.025f,0.025f,0.045f,0.94f));
-        Text(panel.transform,title,42,new Vector2(0.1f,0.78f),new Vector2(0.9f,0.94f));panel.SetActive(false);return panel;
+        var panel=Box(name,transform,Vector2.zero,Vector2.one,new Color(0.015f,0.02f,0.035f,0.5f));
+        Frame("Surface",panel.transform,new Vector2(0.28f,0.025f),new Vector2(0.72f,0.95f));
+        Text(panel.transform,title,30,new Vector2(0.1f,0.79f),new Vector2(0.9f,0.9f));panel.SetActive(false);return panel;
     }
     void Start()
     {
@@ -54,6 +76,12 @@ public class GameInterface : MonoBehaviour
     void BuildMenu()
     {
         home=Panel("MainMenu","UNDERDOG 3D");home.GetComponent<UnityEngine.UI.Image>().color=new Color(0.02f,0.02f,0.04f,0.30f);home.SetActive(true);
+        home.transform.Find("Surface").gameObject.SetActive(false);
+        if(fluxo.definicao.logo!=null)
+        {
+            home.GetComponentInChildren<UnityEngine.UI.Text>().gameObject.SetActive(false);
+            var logo=Box("UnderdogLogo",home.transform,new Vector2(0.055f,0.66f),new Vector2(0.47f,0.94f)).AddComponent<UnityEngine.UI.Image>();logo.sprite=fluxo.definicao.logo;logo.preserveAspect=true;logo.raycastTarget=false;
+        }
         Button(home.transform,"Jogar",0.56f,()=>Show(select));Button(home.transform,"Configurações",0.44f,()=>Show(settings));
         var credits=Panel("Credits","CRÉDITOS");Text(credits.transform,fluxo.definicao.creditos,24,new Vector2(0.12f,0.28f),new Vector2(0.88f,0.73f));Button(credits.transform,"Voltar",0.1f,()=>Show(home));
         Button(home.transform,"Créditos",0.32f,()=>Show(credits));Button(home.transform,"Sair",0.20f,()=>Application.Quit());
@@ -61,6 +89,8 @@ public class GameInterface : MonoBehaviour
         Button(select.transform,"Mago",0.57f,()=>Choose(0));Button(select.transform,"Guerreiro",0.45f,()=>Choose(1));
         selection=Text(select.transform,"",22,new Vector2(0.15f,0.25f),new Vector2(0.85f,0.43f));Choose(0);
         Button(select.transform,"Iniciar partida",0.14f,()=>fluxo.Jogar(classe));Button(select.transform,"Voltar",0.03f,()=>Show(home));
+        foreach(var button in home.GetComponentsInChildren<UnityEngine.UI.Button>())
+        {var rect=(RectTransform)button.transform;rect.anchorMin=new Vector2(0.12f,rect.anchorMin.y);rect.anchorMax=new Vector2(0.37f,rect.anchorMax.y);}
     }
     void Choose(int value)
     {
@@ -78,7 +108,7 @@ public class GameInterface : MonoBehaviour
     {
         settings=Panel("Settings","CONFIGURAÇÕES");
         Text(settings.transform,"Volume geral",24,new Vector2(0.2f,0.64f),new Vector2(0.8f,0.72f));
-        var track=Box("MasterVolume",settings.transform,new Vector2(0.25f,0.57f),new Vector2(0.75f,0.61f),Color.gray);
+        var track=Box("MasterVolume",settings.transform,new Vector2(0.35f,0.58f),new Vector2(0.65f,0.60f),new Color(0.12f,0.12f,0.16f));
         var slider=track.AddComponent<UnityEngine.UI.Slider>();slider.minValue=0;slider.maxValue=1;slider.value=PlayerPrefs.GetFloat("Underdog.Volume",1);
         var fill=Box("Fill",track.transform,Vector2.zero,Vector2.one,Ouro);slider.fillRect=(RectTransform)fill.transform;
         var handle=Box("Handle",track.transform,Vector2.zero,new Vector2(0.04f,1),Color.white);slider.handleRect=(RectTransform)handle.transform;slider.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();
@@ -96,15 +126,23 @@ public class GameInterface : MonoBehaviour
     {
         manager=FindFirstObjectByType<WaveManager>();combat=manager.jogador.GetComponent<PlayerCombat>();movement=manager.jogador.GetComponent<PlayerMovement>();
         hud=Box("HUD",transform,Vector2.zero,Vector2.one);
-        health=Text(hud.transform,"",22,new Vector2(0.02f,0.04f),new Vector2(0.25f,0.09f));
-        hpFill=Bar(hud.transform,new Vector2(0.02f,0.015f),new Vector2(0.25f,0.04f),new Color(0.65f,0.1f,0.15f));
-        staminaFill=Bar(hud.transform,new Vector2(0.02f,0.005f),new Vector2(0.25f,0.015f),new Color(0.2f,0.65f,0.38f));
-        status=Text(hud.transform,"",23,new Vector2(0.25f,0.92f),new Vector2(0.75f,0.99f));
-        skills=Text(hud.transform,"",21,new Vector2(0.30f,0.04f),new Vector2(0.98f,0.13f));
+        Frame("Vitals",hud.transform,new Vector2(0.025f,0.025f),new Vector2(0.275f,0.16f));
+        health=Text(hud.transform,"",20,new Vector2(0.035f,0.112f),new Vector2(0.265f,0.15f));
+        hpFill=Bar(hud.transform,new Vector2(0.045f,0.085f),new Vector2(0.255f,0.106f),new Color(0.65f,0.1f,0.15f));
+        staminaFill=Bar(hud.transform,new Vector2(0.045f,0.052f),new Vector2(0.255f,0.067f),new Color(0.2f,0.65f,0.38f));
+        Text(hud.transform,"FOLEGO  •  CTRL",10,new Vector2(0.045f,0.027f),new Vector2(0.255f,0.05f));
+        Frame("WaveFrame",hud.transform,new Vector2(0.34f,0.90f),new Vector2(0.66f,0.99f));
+        status=Text(hud.transform,"",20,new Vector2(0.35f,0.90f),new Vector2(0.65f,0.99f));
+        skills=Text(hud.transform,"",16,new Vector2(0.025f,0.17f),new Vector2(0.275f,0.21f));
+        string[] abilityNames=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {
-            cooldowns[i]=Bar(hud.transform,new Vector2(0.32f+i*0.22f,0.02f),new Vector2(0.51f+i*0.22f,0.035f),Ouro);
-            var icon=Box("AbilityIcon",hud.transform,new Vector2(0.39f+i*0.22f,0.13f),new Vector2(0.43f+i*0.22f,0.19f),Ouro).GetComponent<UnityEngine.UI.Image>();icon.sprite=GameIcons.Get(combat.CorpoACorpo?i==0?0:i==1?4:5:i==0?2:i==1?4:0);icon.preserveAspect=true;icon.raycastTarget=false;
+            var card=Frame("Ability"+i,hud.transform,new Vector2(0.38f+i*0.12f,0.025f),new Vector2(0.485f+i*0.12f,0.16f));
+            skillBorders[i]=card.GetComponent<UnityEngine.UI.Image>();
+            var icon=Box("AbilityIcon",card.transform,new Vector2(0.31f,0.34f),new Vector2(0.69f,0.8f),combat.CorpoACorpo?Ouro:new Color(0.5f,0.68f,1)).GetComponent<UnityEngine.UI.Image>();icon.sprite=GameIcons.Get(combat.CorpoACorpo?i==0?0:i==1?4:5:i==0?2:i==1?4:0);icon.preserveAspect=true;icon.raycastTarget=false;
+            var ring=Box("Cooldown",card.transform,new Vector2(0.18f,0.28f),new Vector2(0.82f,0.92f),new Color(Ouro.r,Ouro.g,Ouro.b,0.65f)).GetComponent<UnityEngine.UI.Image>();ring.sprite=GameIcons.Get(4);ring.type=UnityEngine.UI.Image.Type.Filled;ring.fillMethod=UnityEngine.UI.Image.FillMethod.Radial360;ring.raycastTarget=false;cooldowns[i]=ring;
+            Text(card.transform,i==0?"LMB":i==1?"RMB":"Q",11,new Vector2(0.63f,0.76f),new Vector2(0.96f,0.98f));
+            skillLabels[i]=Text(card.transform,abilityNames[i],13,new Vector2(0.03f,0.02f),new Vector2(0.97f,0.28f));
         }
         buffs=Text(hud.transform,"",16,new Vector2(0.72f,0.74f),new Vector2(0.99f,0.93f));
         pause=Panel("Pause","PAUSA");Button(pause.transform,"Continuar",0.59f,Resume);Button(pause.transform,"Configurações",0.47f,()=>Show(settings));Button(pause.transform,"Reiniciar",0.35f,Restart);Button(pause.transform,"Menu principal",0.23f,()=>fluxo.Voltar());
@@ -125,11 +163,21 @@ public class GameInterface : MonoBehaviour
         {if(GamePause.Pausado)Resume();else {GamePause.Definir(true);Show(pause);} }
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
-        var life=manager.jogador.Vida;health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
-        status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length} • {manager.Restantes} inimigos"+(manager.ProximaOndaEm>Time.time?$"\nPróxima onda em {manager.ProximaOndaEm-Time.time:0}":"");
-        string[] names=combat.CorpoACorpo?new[]{"Combo","Circular","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
-        skills.text=string.Join("     ",names.Select((n,i)=>$"{(i==0?"LMB":i==1?"RMB":"Q")} {n} "+(combat.TempoRestante(i)>0?$"{combat.TempoRestante(i):0.0}s":"Pronto")));
-        for(int i=0;i<3;i++)Fill(cooldowns[i],1-combat.TempoRestante(i)/Mathf.Max(0.01f,i==0?combat.cooldown:i==1?combat.explosao.cooldown:combat.rajada.cooldown));
+        var life=manager.jogador.Vida;
+        if(ultimoHP>=0&&life.VidaAtual<ultimoHP)feedbackDano=0.3f;
+        ultimoHP=life.VidaAtual;feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
+        health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
+        hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
+        status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.ProximaOndaEm>Time.time?$"\nPróxima onda em {manager.ProximaOndaEm-Time.time:0}":"");
+        string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
+        for(int i=0;i<3;i++)
+        {
+            float remaining=combat.TempoRestante(i),total=i==0?combat.cooldown:i==1?combat.explosao.cooldown:combat.rajada.cooldown;
+            cooldowns[i].fillAmount=Mathf.Clamp01(remaining/Mathf.Max(0.01f,total));
+            skillLabels[i].text=remaining>0?$"{names[i]}  {remaining:0.0}s":names[i];
+            skillBorders[i].color=remaining>0?new Color(0.025f,0.028f,0.045f,0.84f):new Color(0.13f,0.105f,0.06f,0.92f);
+        }
+        var melee=manager.jogador.GetComponent<PlayerMelee>();skills.text=melee!=null&&melee.Defendendo?"DEFESA ATIVA":"";
         buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{t} ×{manager.melhorias.Acumulos(t)}"));
         if(!ended&&(manager.Situacao==WaveManager.Estado.Vitoria||manager.Situacao==WaveManager.Estado.Derrota))
         { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}\n{manager.Eliminados} inimigos eliminados • {finished-started:0}s"; }

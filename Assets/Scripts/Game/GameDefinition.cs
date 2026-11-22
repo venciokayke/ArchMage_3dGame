@@ -3,6 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName="Underdog/Game Definition")]
 public class GameDefinition : ScriptableObject
 {
+    public Sprite logo;
     public string cenaMenu;
     public string cenaArena;
     public PlayerHp mago;

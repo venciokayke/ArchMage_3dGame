@@ -1,0 +1,19 @@
+﻿CP12 - Unity 2022.3.62f3 - native batch com dispositivo grafico
+Edit Mode: configuracao aplicada duas vezes em copia da arena/menu; snapshot camera/ondas iguais.
+Play Mode: eventos reais, defesa de 50 -> 20, fim/cancelamento da protecao, restart175HP sem protecao, Mago100HP, menu/pausa e regressao.
+Asserts nativos; nao e um relatorio NUnit.
+
+PASS Defence: resistencia, expiracao, cancelamento, buffs e morte.
+PASS Interface Assets: copia segura, ondas/camera preservadas, Knight175/20%, logo, giro/defesa, espada/rastro e eventos unicos. Pasta de validacao: Assets/Generated/GameInterface_20261121_235453
+PASS Interface Play: menu/botoes, Guerreiro, eventos reais combo/circular/pesado, pausa, reinicio sem residuos, Mago, derrota e retorno ao menu.
+PASS Buffs: seis efeitos/acumulos/limites, escolhas unicas, morte, 40 spawns, quatro selecoes e quinta onda/vitoria.
+PASS Survival Play: passos de projetil 60/10 FPS, dano unico, bloqueio apos morte, area sem dano duplicado/atraves de parede, cinco ondas, vitoria e derrota.
+PASS Combat Expansion: pesado/empurrao, aviso/direcao fixa/dano unico/cancelamento, Mage movel/rajada e NavMesh.
+PASS Enemy Navigation: individual, melee distribuido, flanco, ranged, parede, cobertura, 25 agentes mistos e alvo em dash.
+PASS Player Movement: aceleracao, diagonal, sprint, stamina/atraso/recuperacao, dash esgotado/cooldown/parede, Hit e morte.
+PASS Interface Regressions: buffs/cinco ondas, sobrevivencia, especiais, navegacao e movimentacao/stamina.
+
+Capturas de camera + uGUI em RenderTexture: menu720/1080, configuracoes, HUD, giro/defesa e pause.
+Visual revisto; ajustes feitos em bordas transparentes, luz frontal e forma do corte.
+Nao comprova teclado/mouse fisicos, configuracao real do monitor, balanceamento humano ou Profiler.
+Projeto isolado: Temp/PolishVerification; log completo temporario em play.log.

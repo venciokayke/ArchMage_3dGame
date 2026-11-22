@@ -156,6 +156,7 @@ public class PlayerCombat : MonoBehaviour
         string estado = tipo == 0 ? estadoPrimario : tipo == 1 ? explosao.estado : rajada.estado;
         if (tipo == 0 && melee != null) estado = melee.EstadoCombo();
         if (GamePause.BloqueiaComandos) return;
+        if (melee != null && melee.EmGiro) return;
         if (!isActiveAndEnabled || animator == null || !animator.isActiveAndEnabled || (vida != null && vida.EstaMorto)) return;
         if (TempoRestante(tipo) > 0) { Diagnostico("REJEITADO cooldown"); return; }
         if (ataquePendente || executandoRajada) { Diagnostico("REJEITADO pendente"); return; }

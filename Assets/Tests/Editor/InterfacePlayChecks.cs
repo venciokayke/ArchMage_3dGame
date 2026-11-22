@@ -43,12 +43,13 @@ public static class InterfacePlayChecks
             if(EditorApplication.timeSinceStartup>deadline)throw new Exception("Timeout na fase "+phase);
             frames++;if(frames<10)return;
             var manager=UnityEngine.Object.FindFirstObjectByType<WaveManager>();
-            if(phase==1){Click("Jogar");Click("Guerreiro");Click("Iniciar partida");Next(2);return;}
+            if(phase==1){Capture("menu");Capture("menu1080",1920,1080);Click("Configurações");Capture("settings");Click("Voltar");Click("Jogar");Click("Guerreiro");Click("Iniciar partida");Next(2);return;}
             if(phase==2)
             {
                 if(manager==null||manager.Situacao!=WaveManager.Estado.Jogando)return;
-                Assert(manager.jogador.GetComponent<PlayerMelee>()!=null&&manager.jogador.Vida.vidaMaxima==150,"Classe Guerreiro inicializada.");
+                Assert(manager.jogador.GetComponent<PlayerMelee>()!=null&&manager.jogador.Vida.vidaMaxima==175,"Classe Guerreiro inicializada.");
                 Assert(UnityEngine.Object.FindObjectsOfType<PlayerHp>().Length==1,"Somente um jogador.");manager.StopAllCoroutines();manager.jogador.Vida.aceitaDano=false;
+                Capture("hud");
                 var dummy=new GameObject("Melee target");dummy.AddComponent<CapsuleCollider>().center=Vector3.up;target=dummy.AddComponent<Vida>();target.DefinirMaximo(500,true);
                 Next(3);return;
             }
@@ -56,6 +57,13 @@ public static class InterfacePlayChecks
             {
                 target.transform.position=manager.jogador.transform.position+manager.jogador.transform.forward*1.4f;Physics.SyncTransforms();
                 if(frames==10)typeof(PlayerCombat).GetMethod("SolicitarAtaque",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(manager.jogador.GetComponent<PlayerCombat>(),new object[]{phase-3});
+                if(phase==4&&frames==20)
+                {
+                    var life=manager.jogador.Vida;life.aceitaDano=true;life.invulnerabilidade=0;
+                    float before=life.VidaAtual;life.ReceberDano(50);Assert(Mathf.Abs(before-life.VidaAtual-20)<0.001f,"Defesa real do giro deve reduzir 50 para 20.");life.aceitaDano=false;
+                    Assert(manager.jogador.GetComponent<PlayerMelee>().EmGiro,"Giro precisa continuar durante preparo.");
+                }
+                if(phase==4&&frames==35)Capture("giro_defesa");
                 if(frames<180)return;
                 float expected=phase==3?470:phase==4?425:345;
                 Assert(Mathf.Approximately(target.VidaAtual,expected),"Evento real da habilidade "+(phase-3)+": HP esperado "+expected+", atual "+target.VidaAtual);
@@ -65,11 +73,16 @@ public static class InterfacePlayChecks
             {
                 Assert(GamePause.Pausado&&Time.time==frozen,"Tempo suspenso.");
                 typeof(PlayerCombat).GetMethod("SolicitarAtaque",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(manager.jogador.GetComponent<PlayerCombat>(),new object[]{0});
-                Assert(target.VidaAtual==345,"Pausa sem dano.");GamePause.Definir(false);manager.Reiniciar();Next(7);return;
+                Assert(target.VidaAtual==345,"Pausa sem dano.");
+                var ui=UnityEngine.Object.FindFirstObjectByType<GameInterface>();
+                var panel=(GameObject)typeof(GameInterface).GetField("pause",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+                typeof(GameInterface).GetMethod("Show",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(ui,new object[]{panel});Capture("pause");Click("Continuar");Assert(!GamePause.Pausado,"Botao Continuar deve restaurar jogo.");
+                manager.Reiniciar();Next(7);return;
             }
             if(phase==7)
             {
-                Assert(manager.jogador.GetComponent<PlayerMelee>()!=null&&manager.jogador.Vida.VidaAtual==150,"Reinicio mantem classe e restaura vida.");
+                Assert(manager.jogador.GetComponent<PlayerMelee>()!=null&&manager.jogador.Vida.VidaAtual==175,"Reinicio mantem classe e restaura vida.");
+                Assert(manager.jogador.Vida.ProtecaoAtual==0,"Reinicio limpa defesa.");
                 Assert(manager.melhorias.EscolhasAplicadas==0&&manager.Eliminados==0,"Reinicio sem buffs/contadores residuais.");
                 UnityEngine.Object.FindFirstObjectByType<GameFlow>().Voltar();Next(8);return;
             }
@@ -105,4 +118,19 @@ public static class InterfacePlayChecks
         SessionState.SetInt(Key,0);GamePause.Definir(false);EditorApplication.Exit(code);
     }
     static void Assert(bool condition,string message){if(!condition)throw new Exception(message);}
+    static void Capture(string name,int width=1280,int height=720)
+    {
+        if(!Environment.GetCommandLineArgs().Contains("-polish-captures"))return;
+        var camera=Camera.main;var ui=UnityEngine.Object.FindFirstObjectByType<GameInterface>();if(camera==null||ui==null)return;
+        var canvas=ui.GetComponent<Canvas>();var mode=canvas.renderMode;var oldCamera=canvas.worldCamera;float plane=canvas.planeDistance;
+        var target=new RenderTexture(width,height,24);var oldTarget=camera.targetTexture;var oldActive=RenderTexture.active;
+        var texture=new Texture2D(width,height,TextureFormat.RGB24,false);
+        try
+        {
+            camera.targetTexture=target;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;Canvas.ForceUpdateCanvases();
+            camera.Render();RenderTexture.active=target;texture.ReadPixels(new Rect(0,0,width,height),0,0);texture.Apply();
+            Directory.CreateDirectory("ValidationCaptures");File.WriteAllBytes("ValidationCaptures/"+name+".png",texture.EncodeToPNG());
+        }
+        finally{canvas.renderMode=mode;canvas.worldCamera=oldCamera;canvas.planeDistance=plane;camera.targetTexture=oldTarget;RenderTexture.active=oldActive;UnityEngine.Object.DestroyImmediate(texture);UnityEngine.Object.DestroyImmediate(target);}
+    }
 }

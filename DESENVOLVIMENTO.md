@@ -2,7 +2,7 @@
 
 ## Como retomar
 
-Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP11). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para a expansao atual use Prepare Combat Expansion conforme Docs/CombatExpansion.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
+Leia este arquivo antes de implementar, comecando pelo ultimo checkpoint (CP12). Consulte git status e git log; preserve trabalho local e nao refaca checkpoints concluidos. Nao execute Prepare Survival Game para atualizar sistemas isolados: ele recria a partida. Para o polimento atual use Polish Interface and Warrior conforme Docs/VisualPolish.md; camera, arena, composicao das cinco ondas e HUD existente devem permanecer preservados.
 
 ## CP0 — baseline e analise (2026-11-15)
 
@@ -193,3 +193,25 @@ Arquivos: novos GameDefinition, GameFlow, GameInterface, MenuCameraMotion, GameI
 Aplicacao manual: fora de Play abrir/salvar UnderdogSurvival > Prepare Game Interface and Classes > conferir e confirmar caminhos > abrir MainMenu > Play. A cena original, os prefabs existentes, KayKit e Build Settings permanecem inalterados no workspace ao final dos testes; apenas copias foram configuradas. Nao executar Prepare Survival Game para esta etapa.
 
 Pendentes: aplicar na partida principal; avaliar layout em1280x720/1920x1080, materiais/luzes/particulas/tochas/parallax, rig/espada/rastro/animacoes e game feel; teclado/mouse fisicos, qualidade/resolucao/fullscreen/persistencia real entre sessoes, duas partidas humanas de cinco ondas, pausas em dash/buff e Profiler. Falta roteamento/fontes para volumes separados de musica/SFX. Nao declarar esses itens aprovados pelo batch. Proxima sessao deve consultar CP11 e o guia; nao reimplementar CP10/CP11. Sem push/merge e sem backups nos commits.
+
+## CP12 concluido — polimento visual e giro defensivo (2026-11-21)
+
+Baseline 8b2b47d. Alteracoes locais do usuario preservadas e fora do commit: UnderdogSurvival.unity, EditorBuildSettings, MainMenu nao rastreado, presets GameInterface_20261121_230407 e demais fixtures anteriores, WebP original da logo. Restore point em Temp/restore/VisualPolish; SHA256 de MainMenu, arena e Build Settings iguais ao inicio ao finalizar.
+
+Implementado:
+- GameInterface: logo real, navegacao lateral menor/translucida, bordas douradas em tiras, hover; pause/configuracoes compactos no mesmo estilo. Placas HP/Stamina e onda/inimigos; tres cartoes com icones, cooldown radial/numerico, destaque pronto, flash ao sofrer dano e DEFESA ATIVA. Consultas/logica de HUD e callbacks de menu anteriores preservados.
+- Logo fornecida estava em Underdog3D_Logo.png.webp (DefaultImporter). Criada copia PNG2172x724 com os mesmos pixels/alpha; importacao Sprite e referencia GameDefinition.logo. Original preservado. Pillow foi usado so como conversor temporario em Temp/LogoCodec, sem dependencia de jogo/pacote novo.
+- PlayerMelee: giro visual360 no pivo do rig, separado da mira/CharacterController; clip horizontal existente copiado/sincronizado e evento LancarMagia unico. Arco fisico fino/tapered MeleeSweepEffect substitui a explosao principal do circular, com rastro. Dano45/raio/cooldown4 anteriores mantidos; deduplicacao e LOS preservadas. Novo ataque bloqueado durante0.65s do giro, movimento/dash mantidos.
+- Defesa durante circular:50% adicional por0.85s via Vida.Proteger/CancelarProtecao, com tempo escalado, expiracao/cancelamento/morte/reinicio. Combina com resistencia sem sobrescreve-la. Preset default150HP/10% passa175HP/20% (somente quando HP nos dois componentes ainda padrao); customizacoes preservadas. Nenhum comando/habilidade/custo de Stamina novo. Mago/ondas/buffs/inimigos/camera de gameplay inalterados.
+- VisualPolishSetup: Tools > Underdog > Polish Interface and Warrior, com confirmacao dos caminhos e backups/rollback das cenas. Copia GameDefinition/Guerreiro/Controller/clips/efeito. Menu frontal ortografico com parede, personagens Idle a direita, piso aberto desativado, parallax menor e luz frontal suave; reutiliza Portrait Fill e nao multiplica escala da parede em repeticao. Build Settings e assets KayKit nao modificados. Nao reaplicar Prepare Game Interface and Classes para esta atualizacao.
+
+Validacoes concluidas:
+- Compilacao Roslyn + compilacao nativa Unity2022.3.62f3 PASS; avisos antigos NavigationStatic/ItemEffect.
+- Edit Mode na copia: aplicacao do polimento duas vezes, camera/ondas/referencias iguais, logoSprite, pivo/efeito, preset175/20%, eventos unicos; VisualPolishChecks prova100 ->40 com defesa,80 sem defesa, expiracao/cancelamento/buffs/morte.
+- Play Mode nativo: menu/selecao, combo30/circular45/pesado80 por Animation Events reais, defesa reduzindo50 ->20 durante giro, pause/Continuar, restart175HP sem protecao residual, Mago100HP, derrota/menu. Regressao BuffChecks (40 spawns/quatro escolhas/cinco ondas), SurvivalChecks (inclui projeteis60/10FPS), CombatExpansionChecks, EnemyNavigationChecks (25 agentes), PlayerMovementChecks PASS.
+- Capturas com dispositivo grafico e RenderTexture revistas: menu1280x720/1920x1080, configuracoes, HUD, giro/defesa e pause. Corrigidos pelos resultados visuais: Outline em quad transparente preenchia centro com dourado (trocado por tiras de borda); personagens escuros (luz frontal no menu); arco grosso parecia magico (afinado e afunilado). Imagens/relatorio em Docs/Validation/VisualPolish. Nao sao testes de mouse/teclado fisicos ou monitor real.
+- Primeiro runner parou ao escrever relatorio porque Unity limpou a Temp interna no startup; fixture agora cria a pasta. Capturas passaram a ValidationCaptures fora da Temp interna para sobreviver ao encerramento. Nao houve falha de gameplay nos runs finais. Editor principal aberto nao foi comandado; tudo validado em Temp/PolishVerification.
+
+Arquivos: GameInterface.cs, GameDefinition.cs, PlayerMelee.cs, PlayerCombat.cs, Vida.cs; novos MeleeSweepEffect.cs, VisualPolishSetup.cs, VisualPolishChecks.cs (+ metas); GameInterfaceChecks.cs e InterfacePlayChecks.cs; PNG/metadados de branding; Docs/VisualPolish.md, relatorio/capturas e este checkpoint. Backups, fixtures e fontes/presets locais fora dos commits. Sem push/merge.
+
+Retomada: nao refazer CP10-CP12. Aplicar manualmente na arena principal fora de Play: salvar > Polish Interface and Warrior > confirmar caminhos > abrir MainMenu > nova sessao Play. Guia em Docs/VisualPolish.md. Pendente: controle fisico, feel/balanceamento do tanque/giro, pausas/dash/grupos reais, duas partidas humanas de cinco ondas, layout em monitores/resolucoes reais e Profiler. Aparencia capturada foi revista, mas nao declarar esses testes humanos concluidos. Nao usar o runner batch que encerra o Editor na sessao interativa.

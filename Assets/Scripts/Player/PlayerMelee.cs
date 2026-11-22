@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Reutiliza o ciclo de solicitacao/evento/cancelamento e os atributos do PlayerCombat.
+[DefaultExecutionOrder(50)]
 [RequireComponent(typeof(PlayerCombat))]
 public class PlayerMelee : MonoBehaviour
 {
@@ -12,10 +13,21 @@ public class PlayerMelee : MonoBehaviour
     [Min(0)] public float alcancePesado = 3.5f;
     public TrailRenderer rastro;
     public GameObject impacto;
+    [Header("Giro e defesa do circular")]
+    public Transform pivoVisual;
+    [Min(0.1f)] public float duracaoGiro = 0.65f;
+    [Range(0,0.75f)] public float mitigacaoCircular = 0.5f;
+    [Min(0)] public float duracaoDefesa = 0.85f;
+    float inicioGiro = float.NegativeInfinity;
+    Quaternion rotacaoVisual;
+    bool girando;
+    Vida vida;
+    public bool EmGiro => girando && Time.time < inicioGiro + duracaoGiro;
+    public bool Defendendo => vida != null && vida.ProtecaoAtual > 0;
     int combo;
     float ultimo = float.NegativeInfinity;
     PlayerCombat combat;
-    void Awake() { combat = GetComponent<PlayerCombat>(); }
+    void Awake() { combat = GetComponent<PlayerCombat>(); vida = GetComponent<Vida>(); }
     public string EstadoCombo()
     {
         if(Time.time-ultimo>intervaloReset) combo=0;
@@ -24,12 +36,32 @@ public class PlayerMelee : MonoBehaviour
     public void Aceitar(int tipo)
     {
         if(tipo==0) { combo++; ultimo=Time.time; }
+        if(tipo==1)
+        {
+            inicioGiro=Time.time;girando=true;
+            if(pivoVisual!=null)rotacaoVisual=pivoVisual.localRotation;
+            if(vida!=null)vida.Proteger(mitigacaoCircular,duracaoDefesa);
+        }
         if(rastro!=null) { rastro.Clear(); rastro.emitting=true; }
     }
-    public void Cancelar() { if(rastro!=null) rastro.emitting=false; }
+    public void Cancelar()
+    {
+        if(rastro!=null)rastro.emitting=false;
+        if(girando&&pivoVisual!=null)pivoVisual.localRotation=rotacaoVisual;
+        girando=false;
+        if(vida!=null)vida.CancelarProtecao();
+    }
+    void LateUpdate()
+    {
+        if(GamePause.Pausado||!girando)return;
+        if(vida!=null&&vida.EstaMorto){Cancelar();return;}
+        float t=Mathf.Clamp01((Time.time-inicioGiro)/Mathf.Max(0.1f,duracaoGiro));
+        if(pivoVisual!=null)pivoVisual.localRotation=rotacaoVisual*Quaternion.Euler(0,t*360,0);
+        if(t>=1){girando=false;if(pivoVisual!=null)pivoVisual.localRotation=rotacaoVisual;if(rastro!=null)rastro.emitting=false;}
+    }
     public void Golpear(int tipo)
     {
-        Cancelar();
+        if(tipo!=1&&rastro!=null)rastro.emitting=false;
         float radius=tipo==0?alcance:tipo==1?combat.explosao.raio:alcancePesado;
         float cone=tipo==1?360:tipo==0?angulo:90;
         float damage=tipo==0?combat.danoPrimario:tipo==1?combat.explosao.dano:combat.rajada.dano;
