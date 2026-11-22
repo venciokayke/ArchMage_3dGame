@@ -24,7 +24,7 @@ public static class BuffChecks
     [MenuItem("Tools/Underdog/Check Buffs And Five Waves (Play Mode)")]
     public static void Run()
     {
-        if(!Application.isPlaying||EditorApplication.isPaused||Running){Debug.LogWarning("Execute em Play Mode sem pausa.");return;}
+        if(!Application.isPlaying||EditorApplication.isPaused||GamePause.Pausado||Time.timeScale<=0||Running){Debug.LogWarning("Execute em Play Mode sem pausa.");return;}
         Passed=false;checks=Suite();EditorApplication.update+=Tick;
     }
     static void Tick()
@@ -33,13 +33,14 @@ public static class BuffChecks
         {
             Assert(Application.isPlaying,"Play Mode interrompido.");
             if(checks.MoveNext())return;
-            Passed=true;Debug.Log("PASS Buffs: seis efeitos/acumulos/limites, escolhas unicas, morte, 40 spawns, quatro selecoes e quinta onda/vitoria.");
+            Passed=true;Debug.Log("PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, countdown3s nao escalonado, morte, 40 spawns/quatro escolhas/cinco ondas.");
         }
         catch(Exception error){Debug.LogException(error);}
         EditorApplication.update-=Tick;checks=null;Cleanup();
     }
     static void Cleanup()
     {
+        GamePause.Definir(false);
         if(root!=null)UnityEngine.Object.DestroyImmediate(root);
         if(controller!=null)UnityEngine.Object.DestroyImmediate(controller);
         if(nav.valid)nav.Remove();
@@ -77,8 +78,13 @@ public static class BuffChecks
         Assert(buffs.Oferecer(wave),"Oferta precisa ser criada.");
         var all=(DefinicaoBuff[])Get(buffs,"definitions");
         Set(buffs,"ofertas",new[]{all[(int)type],all[((int)type+1)%6],all[((int)type+2)%6]});
-        Assert(buffs.Escolher(0),"Escolha valida deve aplicar.");
-        Assert(!buffs.Escolher(0),"Escolha duplicada deve ser rejeitada.");
+        // Fixture de atributos simula soltura anterior; a integracao abaixo testa os tempos reais.
+        var gate=(ReleaseInputGate)Get(buffs,"entrada");gate.Reiniciar(Time.unscaledTime-1,0);gate.Atualizar(Time.unscaledTime,Time.frameCount-1,false);
+        int count=buffs.EscolhasAplicadas;
+        Assert(buffs.Escolher(0)&&buffs.EscolhasAplicadas==count,"Selecionar nao pode aplicar.");
+        gate=(ReleaseInputGate)Get(buffs,"confirmacao");gate.Atualizar(Time.unscaledTime,Time.frameCount-1,false);
+        Assert(buffs.Confirmar(),"Confirmacao valida deve aplicar.");
+        Assert(!buffs.Confirmar(),"Confirmacao duplicada deve ser rejeitada.");
     }
     static IEnumerator Suite()
     {
@@ -108,8 +114,9 @@ public static class BuffChecks
         Debug.Log("PASS: seis buffs, acumulos aditivos, limites, vitalidade e resistencia.");
 
         Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
-        manager.Iniciar();var seen=new HashSet<int>();var choices=new HashSet<int>();end=Time.time+40;
-        while(manager.Situacao!=WaveManager.Estado.Vitoria&&Time.time<end)
+        manager.Iniciar();var seen=new HashSet<int>();var choices=new HashSet<int>();end=Time.unscaledTime+120;
+        bool avisoVisto=false;float inicioAviso=-1;
+        while(manager.Situacao!=WaveManager.Estado.Vitoria&&Time.unscaledTime<end)
         {
             var alive=(List<EnemyAI>)Get(manager,"vivos");
             foreach(var ai in alive.ToArray())
@@ -118,33 +125,91 @@ public static class BuffChecks
                 Assert(ai.OndaAtual==manager.OndaAtual,"Spawn precisa receber sua onda sem mudar a ordem.");
                 if((bool)Get(ai,"inicializado"))ai.GetComponent<Vida>().ReceberDano(1000);
             }
+            if(manager.Situacao==WaveManager.Estado.OndaConcluida)
+            {
+                if(inicioAviso<0)inicioAviso=Time.unscaledTime;
+                if(!avisoVisto)
+                {
+                    var attack=player.GetComponent<PlayerCombat>();
+                    for(int spam=0;spam<12;spam++)attack.GetType().GetMethod("Atacar",Private).Invoke(attack,null);
+                    Assert(!(bool)Get(attack,"ataquePendente"),"Ataques repetidos apos ultimo inimigo nao podem ficar pendentes.");
+                }
+                avisoVisto=true;int count=manager.melhorias.EscolhasAplicadas;
+                manager.EscolherBuff(0);manager.ConfirmarBuff();
+                Assert(!manager.melhorias.Pendente&&manager.melhorias.EscolhasAplicadas==count,"Spam ao matar ultimo inimigo nao deve oferecer/aplicar antes do aviso.");
+                Assert(!player.GetComponent<PlayerCombat>().enabled,"Combate bloqueado durante aviso.");
+            }
             if(manager.Situacao==WaveManager.Estado.EscolhendoBuff)
             {
                 int wave=manager.OndaAtual;Assert(choices.Add(wave),"Selecao nao pode aparecer duas vezes para a mesma onda.");
+                Assert(inicioAviso>=0&&Time.unscaledTime-inicioAviso>=0.95f,"Aviso deve aparecer por aproximadamente1s antes das cartas.");
                 Assert(wave<5&&manager.Restantes==0&&!manager.Surgindo,"Escolha somente entre ondas, sem spawns.");
                 Assert(manager.melhorias.Ofertas.Select(o=>o.tipo).Distinct().Count()==3,"Oferta precisa ter tres buffs diferentes.");
-                float wait=Time.time+0.3f;while(Time.time<wait)yield return null;
-                Assert(manager.OndaAtual==wave&&manager.Restantes==0,"Proxima onda nao pode avancar sem escolha.");
                 int count=manager.melhorias.EscolhasAplicadas;
+                var ui=manager.GetComponentInChildren<BuffSelectionUI>();
+                var buttons=(UnityEngine.UI.Button[])Get(ui,"buttons");
+                float desbloqueio=(float)Get(Get(manager.melhorias,"entrada"),"liberadoEm");
+                while(Time.unscaledTime<desbloqueio)
+                {
+                    foreach(var button in buttons)button.onClick.Invoke();manager.ConfirmarBuff();
+                    Assert(manager.melhorias.Selecionado==-1&&manager.melhorias.EscolhasAplicadas==count,"Spam inicial deve ser ignorado por pelo menos0.75s.");
+                    yield return null;
+                }
+                // O relogio e os controles de selecao devem funcionar com timeScale zero.
+                Time.timeScale=0;
+                float timeout=Time.unscaledTime+2;
+                while(!manager.melhorias.PodeSelecionar&&Time.unscaledTime<timeout)yield return null;
+                Assert(manager.melhorias.PodeSelecionar,"Janela de leitura deve usar tempo nao escalonado.");
+                GamePause.Definir(true);buttons[0].onClick.Invoke();
+                Assert(manager.melhorias.Selecionado==-1,"Pause manual nao deve selecionar cartas por eventos de UI.");
+                GamePause.Definir(false);Time.timeScale=0;
+                Assert(manager.OndaAtual==wave&&manager.Restantes==0,"Proxima onda nao pode avancar sem confirmar.");
                 manager.EscolherBuff(-1);manager.EscolherBuff(3);
                 Assert(manager.Situacao==WaveManager.Estado.EscolhendoBuff&&manager.melhorias.EscolhasAplicadas==count,"Indice invalido deve ser rejeitado.");
-                var ui=manager.GetComponentInChildren<BuffSelectionUI>();
-                var buttons=(UnityEngine.UI.Button[])Get(ui,"buttons");buttons[0].onClick.Invoke();buttons[0].onClick.Invoke();
-                Assert(manager.Situacao==WaveManager.Estado.Jogando&&manager.melhorias.EscolhasAplicadas==count+1,"Botao deve aplicar exatamente uma escolha.");
+                buttons[0].onClick.Invoke();buttons[2].onClick.Invoke();
+                Assert(manager.melhorias.Selecionado==2&&manager.melhorias.EscolhasAplicadas==count,"Cartas devem somente selecionar, permitindo troca.");
+                manager.ConfirmarBuff();Assert(manager.Situacao==WaveManager.Estado.EscolhendoBuff,"Mesmo clique da selecao nao confirma.");
+                while(!manager.melhorias.PodeConfirmar)yield return null;
+                var chosen=manager.melhorias.Ofertas[2].tipo;int antes=manager.melhorias.Acumulos(chosen);
+                var confirm=(UnityEngine.UI.Button)Get(ui,"confirmar");confirm.onClick.Invoke();confirm.onClick.Invoke();
+                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1,"Confirmacao aplica exatamente uma vez e nao retoma combate imediatamente.");
+                Assert(manager.melhorias.Acumulos(chosen)==antes+1,"Confirmacao deve aplicar somente a ultima opcao selecionada.");
+                float confirmed=Time.unscaledTime;
+                float remaining=manager.TempoAteProximaOnda;
+                GamePause.Definir(true);float pauseEnd=Time.unscaledTime+0.2f;
+                while(Time.unscaledTime<pauseEnd)yield return null;
+                Assert(Mathf.Abs(manager.TempoAteProximaOnda-remaining)<0.02f,"Pause manual deve suspender contagem.");
+                GamePause.Definir(false);Time.timeScale=0;
+                while(manager.Situacao==WaveManager.Estado.PreparandoOnda)
+                {
+                    manager.EscolherBuff(1);confirm.onClick.Invoke();
+                    Assert(!player.GetComponent<PlayerCombat>().enabled&&manager.OndaAtual==wave,"Countdown nao pode gerar inimigos nem aceitar ataque.");
+                    yield return null;
+                }
+                Assert(Time.unscaledTime-confirmed>=2.95f,"Contagem deve aguardar3s nao escalonados.");
+                Time.timeScale=1;
+                Assert(GamePause.BloqueiaCombate,"Retorno deve aguardar soltura e bloquear clique da interface.");
+                inicioAviso=-1;
             }
             yield return null;
         }
         Assert(manager.Situacao==WaveManager.Estado.Vitoria&&manager.OndaAtual==5,"Quinta onda deve concluir em vitoria.");
-        Assert(seen.Count==40&&choices.SetEquals(new[]{1,2,3,4})&&manager.melhorias.EscolhasAplicadas==4,"Quantidades aprovadas e quatro selecoes devem ser preservadas.");
+        Assert(avisoVisto&&seen.Count==40&&choices.SetEquals(new[]{1,2,3,4})&&manager.melhorias.EscolhasAplicadas==4,"Quantidades aprovadas e quatro selecoes devem ser preservadas.");
         Debug.Log("PASS: 40 spawns, quatro pausas sem spawn, selecao unica por botao e quinta onda/vitoria.");
 
         Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
         for(int i=0;i<5;i++)manager.ondas[i]=new WaveManager.Onda{basicos=0};manager.Iniciar();
-        end=Time.time+2;while(manager.Situacao!=WaveManager.Estado.EscolhendoBuff&&Time.time<end)yield return null;
+        end=Time.unscaledTime+5;while(manager.Situacao!=WaveManager.Estado.EscolhendoBuff&&Time.unscaledTime<end)yield return null;
         Assert(manager.Situacao==WaveManager.Estado.EscolhendoBuff,"Precisa chegar a selecao.");player.Vida.ReceberDano(1000);
         Assert(manager.Situacao==WaveManager.Estado.Derrota&&!manager.melhorias.Pendente,"Morte deve cancelar selecao.");manager.EscolherBuff(0);
         Assert(manager.Situacao==WaveManager.Estado.Derrota&&manager.melhorias.EscolhasAplicadas==0,"Morto nao pode selecionar nem reiniciar ondas.");
         Debug.Log("PASS: morte durante selecao cancela e bloqueia escolha tardia.");
+        Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
+        for(int i=0;i<5;i++)manager.ondas[i]=new WaveManager.Onda{basicos=0};manager.Iniciar();
+        end=Time.unscaledTime+5;while(manager.Situacao!=WaveManager.Estado.OndaConcluida&&Time.unscaledTime<end)yield return null;
+        Assert(manager.Situacao==WaveManager.Estado.OndaConcluida,"Deve chegar ao aviso.");player.Vida.ReceberDano(1000);
+        Assert(manager.Situacao==WaveManager.Estado.Derrota,"Morte durante aviso deve encerrar partida.");
+        Debug.Log("PASS: morte durante aviso cancela transicao.");
     }
     static object Get(object target,string name)=>target.GetType().GetField(name,Private).GetValue(target);
     static void Set(object target,string name,object value)=>target.GetType().GetField(name,Private).SetValue(target,value);

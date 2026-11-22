@@ -165,6 +165,7 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
+        if (GamePause.Pausado || Time.deltaTime <= 0) return;
         if (estado == Estado.Morto || suspenso) return;
         Vector3 direcao = Vector3.zero;
         bool alvoValido = alvo != null && alvo.gameObject.activeInHierarchy && (vidaAlvo == null || !vidaAlvo.EstaMorto);
@@ -465,6 +466,7 @@ public class EnemyAI : MonoBehaviour
 
     private void ExecutarGolpe()
     {
+        if (GamePause.Pausado) return;
         if (momentoDoGolpe < 0 || estado == Estado.Morto || suspenso) return;
         momentoDoGolpe = -1f;
         if (alvo == null || !alvo.gameObject.activeInHierarchy || (vidaAlvo != null && vidaAlvo.EstaMorto)) return;

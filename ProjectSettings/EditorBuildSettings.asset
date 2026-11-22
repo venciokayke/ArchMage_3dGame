@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 3b24ee0d75f59ca469b8ef1d9c55e3ac
+  - enabled: 1
     path: Assets/Scenes/UnderdogSurvival.unity
     guid: 90b4781b819e4d446b5cccd3339d8d06
   - enabled: 1

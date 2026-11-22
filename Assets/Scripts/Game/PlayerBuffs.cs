@@ -18,6 +18,12 @@ public class DefinicaoBuff
 
 public class PlayerBuffs : MonoBehaviour
 {
+    [Min(0)] public float atrasoInteracao=0.75f;
+    readonly ReleaseInputGate entrada=new ReleaseInputGate();
+    readonly ReleaseInputGate confirmacao=new ReleaseInputGate();
+    public int Selecionado { get; private set; } = -1;
+    public bool PodeSelecionar => initialized&&Pendente&&!player.Vida.EstaMorto&&!GamePause.Pausado&&entrada.Atualizar(Time.unscaledTime,Time.frameCount,ReleaseInputGate.Pressionado());
+    public bool PodeConfirmar => PodeSelecionar&&Selecionado>=0&&confirmacao.Atualizar(Time.unscaledTime,Time.frameCount,ReleaseInputGate.Pressionado());
     public DefinicaoBuff[] catalogo = Padroes();
     [Header("Limites por partida")]
     [Min(0)] public float bonusDanoMaximo = 1.5f;
@@ -68,6 +74,14 @@ public class PlayerBuffs : MonoBehaviour
             .GroupBy(d=>d.tipo).ToDictionary(g=>g.Key,g=>g.First());
         definitions=Padroes();
         for(int i=0;i<definitions.Length;i++) if(valid.TryGetValue((TipoBuff)i,out var custom)) definitions[i]=custom;
+        // Copias por partida: renomear a apresentacao nao altera o catalogo serializado.
+        definitions=definitions.Select(d=>new DefinicaoBuff{tipo=d.tipo,nome=d.nome,descricao=d.descricao,valor=d.valor,valorSecundario=d.valorSecundario,maxAcumulos=d.maxAcumulos}).ToArray();
+        if(combat!=null&&combat.CorpoACorpo)
+        {
+            definitions[0].nome="Poder de Ataque";definitions[0].descricao=$"+{definitions[0].valor:P0} de dano dos ataques";
+            definitions[3].nome="Recarga Rápida";definitions[3].descricao=$"-{definitions[3].valor:P0} de cooldown";
+            definitions[4].nome="Golpe Circular Aprimorado";definitions[4].descricao=$"+{definitions[4].valor:P0} de dano circular e +{definitions[4].valorSecundario:P0} de empurrão";
+        }
         initialized=true;
     }
 
@@ -77,7 +91,8 @@ public class PlayerBuffs : MonoBehaviour
         var available=definitions.Where(d=>acumulos[(int)d.tipo]<Mathf.Max(1,d.maxAcumulos)).ToList();
         if(available.Count<3) { Debug.LogError("Catalogo de buffs sem tres opcoes disponiveis.",this); return false; }
         for(int i=available.Count-1;i>0;i--) { int j=UnityEngine.Random.Range(0,i+1); var temp=available[i];available[i]=available[j];available[j]=temp; }
-        ofertas=available.Take(3).ToArray(); ondaOferecida=onda; Pendente=true;
+        ofertas=available.Take(3).ToArray(); ondaOferecida=onda; Pendente=true;Selecionado=-1;
+        entrada.Reiniciar(Time.unscaledTime,atrasoInteracao);
         if(ui==null) ui=BuffSelectionUI.Criar(manager);
         ui.Mostrar(this);
         return true;
@@ -85,8 +100,16 @@ public class PlayerBuffs : MonoBehaviour
 
     public bool Escolher(int index)
     {
-        if(!Pendente || index<0 || index>=ofertas.Length || player.Vida.EstaMorto || ultimaOndaEscolhida>=ondaOferecida) return false;
-        var selected=ofertas[index]; int type=(int)selected.tipo;
+        if(!PodeSelecionar || index<0 || index>=ofertas.Length || ultimaOndaEscolhida>=ondaOferecida) return false;
+        if(Selecionado==index)return true;
+        Selecionado=index;confirmacao.Reiniciar(Time.unscaledTime,0);
+        if(ui!=null)ui.Selecionar(index);
+        return true;
+    }
+    public bool Confirmar()
+    {
+        if(!PodeConfirmar||ultimaOndaEscolhida>=ondaOferecida)return false;
+        var selected=ofertas[Selecionado]; int type=(int)selected.tipo;
         if(acumulos[type]>=Mathf.Max(1,selected.maxAcumulos)) return false;
         Pendente=false; ultimaOndaEscolhida=ondaOferecida; acumulos[type]++;
         if(selected.tipo==TipoBuff.Vitalidade) player.AumentarVidaMaxima(Mathf.RoundToInt(Valor(selected.valor)));
@@ -114,5 +137,8 @@ public class PlayerBuffs : MonoBehaviour
         player.Vida.reducaoDano=Mathf.Max(baseResistance,Mathf.Clamp(baseResistance+Bonus(TipoBuff.Resistencia),0,resistenciaMaxima));
     }
     static float Valor(float value)=>float.IsNaN(value)||float.IsInfinity(value)?0:Mathf.Max(0,value);
-    public void Cancelar() { Pendente=false; if(ui!=null) ui.Ocultar(); }
+    public void Aviso(string texto)
+    {if(ui==null)ui=BuffSelectionUI.Criar(manager);ui.Avisar(texto);}
+    public void OcultarAviso(){if(ui!=null)ui.Ocultar();}
+    public void Cancelar() { Pendente=false;Selecionado=-1; if(ui!=null) ui.Ocultar(); }
 }

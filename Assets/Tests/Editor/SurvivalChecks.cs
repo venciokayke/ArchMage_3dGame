@@ -165,10 +165,10 @@ public static class SurvivalChecks
         int frame = Time.frameCount;
         while (Time.frameCount <= frame + 1) yield return null;
         waves.Iniciar();
-        double end = EditorApplication.timeSinceStartup + 10;
-        while ((waves.Situacao == WaveManager.Estado.Jogando || waves.Situacao == WaveManager.Estado.EscolhendoBuff) && EditorApplication.timeSinceStartup < end)
+        double end = EditorApplication.timeSinceStartup + 90;
+        while (waves.Situacao != WaveManager.Estado.Vitoria && waves.Situacao != WaveManager.Estado.Derrota && EditorApplication.timeSinceStartup < end)
         {
-            if (waves.Situacao == WaveManager.Estado.EscolhendoBuff) waves.EscolherBuff(0);
+            if (waves.Situacao == WaveManager.Estado.EscolhendoBuff) {waves.EscolherBuff(0);waves.ConfirmarBuff();}
             yield return null;
         }
         Assert(waves.Situacao == WaveManager.Estado.Vitoria && waves.OndaAtual == 5 && waves.Restantes == 0, "Cinco ondas concluidas devem produzir vitoria.");

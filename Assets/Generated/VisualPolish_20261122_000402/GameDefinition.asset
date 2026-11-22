@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90297c2f0d27caa429bb538ce63e048d, type: 3}
+  m_Name: GameDefinition
+  m_EditorClassIdentifier: 
+  logo: {fileID: 21300000, guid: f73a23f1f549ddb45bd0ca2b8c0ac49a, type: 3}
+  cenaMenu: Assets/Scenes/MainMenu.unity
+  cenaArena: Assets/Scenes/UnderdogSurvival.unity
+  mago: {fileID: 2668346120759292703, guid: fd0eacf7452e34146b13b5e64c56e66b, type: 3}
+  guerreiro: {fileID: 3334114123238076844, guid: 7a66e76b6029a844680426e2e5648aa5,
+    type: 3}
+  creditos: "Assets: KayKit\nEquipe: configure os cr\xE9ditos no GameDefinition."

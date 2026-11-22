@@ -54,6 +54,8 @@ public class PlayerCombat : MonoBehaviour
     private GameObject preparoAtual;
     [SerializeField] private int versaoExplosao;
     private int frameHabilitado;
+    private PlayerMelee melee;
+    public bool CorpoACorpo => GetComponent<PlayerMelee>() != null;
     void OnEnable() { frameHabilitado = Time.frameCount; }
 
     void Awake()
@@ -68,11 +70,12 @@ public class PlayerCombat : MonoBehaviour
 
     void Start()
     {
+        melee = GetComponent<PlayerMelee>();
         animator = GetComponent<Animator>();
         vida = GetComponent<Vida>();
         if (animator == null || animator.runtimeAnimatorController == null ||
             !animator.HasState(camadaAtaque, Animator.StringToHash(estadoPrimario)) ||
-            cajado == null || projectilePrefab == null || spellSpawnPoint == null)
+            (melee == null && (cajado == null || projectilePrefab == null || spellSpawnPoint == null)))
         { Debug.LogError("PlayerCombat: referencias ou estado primario invalidos.", this); enabled = false; return; }
         direcaoMira = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         if (direcaoMira.sqrMagnitude < 0.000001f) direcaoMira = Vector3.forward;
@@ -80,8 +83,9 @@ public class PlayerCombat : MonoBehaviour
 
     void Update()
     {
+        if (GamePause.BloqueiaComandos) return;
         AtualizarMira();
-        if (Time.frameCount == frameHabilitado) return;
+        if (GamePause.BloqueiaCombate || Time.frameCount == frameHabilitado) return;
         if (Input.GetMouseButtonDown(0)) Atacar();
         if (Input.GetMouseButtonDown(1)) SolicitarAtaque(1);
         if (Input.GetKeyDown(KeyCode.Q)) SolicitarAtaque(2);
@@ -89,6 +93,7 @@ public class PlayerCombat : MonoBehaviour
 
     void LateUpdate()
     {
+        if (GamePause.Pausado) return;
         AplicarMira();
         if (camadaAtaque > 0 && animator != null)
         {
@@ -132,7 +137,7 @@ public class PlayerCombat : MonoBehaviour
         if (direcaoMira.sqrMagnitude < 0.000001f) return;
         var rotation = Quaternion.LookRotation(direcaoMira);
         transform.rotation = rotation;
-        if (cajado != null) cajado.rotation = rotation * Quaternion.Euler(offsetRotacaoCajado);
+        if (cajado != null && melee == null) cajado.rotation = rotation * Quaternion.Euler(offsetRotacaoCajado);
     }
 
     void Atacar() { SolicitarAtaque(0); }
@@ -149,12 +154,15 @@ public class PlayerCombat : MonoBehaviour
         solicitacao++;
         Diagnostico("SOLICITACAO " + solicitacao + " tipo=" + tipo);
         string estado = tipo == 0 ? estadoPrimario : tipo == 1 ? explosao.estado : rajada.estado;
+        if (tipo == 0 && melee != null) estado = melee.EstadoCombo();
+        if (GamePause.BloqueiaCombate) return;
+        if (melee != null && melee.EmGiro) return;
         if (!isActiveAndEnabled || animator == null || !animator.isActiveAndEnabled || (vida != null && vida.EstaMorto)) return;
         if (TempoRestante(tipo) > 0) { Diagnostico("REJEITADO cooldown"); return; }
         if (ataquePendente || executandoRajada) { Diagnostico("REJEITADO pendente"); return; }
-        if (!miraValida || cajado == null || spellSpawnPoint == null || projectilePrefab == null) return;
+        if (!miraValida || (melee == null && (cajado == null || spellSpawnPoint == null || projectilePrefab == null))) return;
         if (!animator.HasState(camadaAtaque, Animator.StringToHash(estado))) { Diagnostico("REJEITADO estado ausente"); return; }
-        if (tipo == 2 && rajada.projetil == null) return;
+        if (tipo == 2 && melee == null && rajada.projetil == null) return;
         if (tipo == 0) ultimoAtaque = Time.time;
         else if (tipo == 1) ultimaExplosao = Time.time;
         else ultimaRajada = Time.time;
@@ -163,10 +171,11 @@ public class PlayerCombat : MonoBehaviour
         ataqueAtual = solicitacao;
         ataquePendente = true;
         entrouNoAtaque = false;
+        if (melee != null) melee.Aceitar(tipo);
         if (camadaAtaque > 0) animator.SetLayerWeight(camadaAtaque, 1);
         animator.Play(estadoPendente, camadaAtaque, 0);
         var preparo = tipo == 0 ? preparoPrimario : tipo == 1 ? explosao.preparo : rajada.preparo;
-        if (preparo != null)
+        if (preparo != null && spellSpawnPoint != null)
         {
             preparoAtual = Instantiate(preparo, spellSpawnPoint.position, Quaternion.identity);
             preparoAtual.transform.SetParent(spellSpawnPoint, true);
@@ -178,13 +187,14 @@ public class PlayerCombat : MonoBehaviour
     public void LancarMagia()
     {
         Diagnostico("EVENTO " + ataqueAtual);
-        if (!isActiveAndEnabled || !ataquePendente) return;
-        if (!animator.isActiveAndEnabled || (vida != null && vida.EstaMorto) || spellSpawnPoint == null || projectilePrefab == null)
+        if (!isActiveAndEnabled || !ataquePendente || GamePause.Pausado) return;
+        if (!animator.isActiveAndEnabled || (vida != null && vida.EstaMorto) || (melee == null && (spellSpawnPoint == null || projectilePrefab == null)))
         { CancelarAtaque("referencia/inativo"); return; }
         ataquePendente = false;
         if (preparoAtual != null) Destroy(preparoAtual);
         AplicarMira();
-        if (tipoPendente == 0) Emitir(projectilePrefab, danoPrimario, velocidadePrimario, direcaoMira);
+        if (melee != null) melee.Golpear(tipoPendente);
+        else if (tipoPendente == 0) Emitir(projectilePrefab, danoPrimario, velocidadePrimario, direcaoMira);
         else if (tipoPendente == 1) Explodir();
         else StartCoroutine(Rajada());
     }
@@ -250,6 +260,7 @@ public class PlayerCombat : MonoBehaviour
 
     void CancelarAtaque(string motivo)
     {
+        if (melee != null) melee.Cancelar();
         if (ataquePendente) Diagnostico("CANCELADO " + motivo);
         ataquePendente = false;
         entrouNoAtaque = false;

@@ -1,0 +1,8 @@
+﻿CP10 - 2026-11-21 - Unity 2022.3.62f3
+Roslyn runtime/Editor: PASS (avisos anteriores NavigationStatic, ItemEffect).
+Native Unity batch Edit Mode: PlayerMeleeChecks.Run PASS; exit 0.
+Asserts: cone frontal; alvo traseiro excluido; dano unico por Vida com collider extra;
+circular em ambos; pesado bloqueado por parede; morto sem dano; pausa/timeScale/retorno.
+Fonte: Assets/Tests/Editor/PlayerMeleeChecks.cs
+Log temporario: Temp/InterfaceClasses/melee.log
+Nao executado: Play Mode, Animator Knight, teclado/mouse, render e balanceamento.
