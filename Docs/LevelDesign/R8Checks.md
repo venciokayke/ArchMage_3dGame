@@ -1,0 +1,1 @@
+PASS R8: bau visualZ33.42/colliderZ28 reproduzido; collider sincronizado, posicao antiga livre do collider do bau, nova posicao solida; visual/rotacao/escala preservados; NavMesh reconstruido. Teste Edit Mode em copia salva, nao teste humano da ultima edicao.

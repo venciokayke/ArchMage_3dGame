@@ -17,6 +17,8 @@ Sincroniza as caixas dos modulos de Walls/Floors/Corridors com o FBX corresponde
 
 CP19: a limpeza de caixas orfas tambem cobre Props e Architecture. Somente nomes de modulos reais do catalogo KayKit e sem MeshRenderer, inclusive inativos, sao tratados como removidos. Volumes customizados sem visual ficam preservados; props existentes nao sao reposicionados nem tem suas caixas recalculadas por esta extensao. No snapshot mais recente foram encontrados6 colliders de pilares/colunas removidos:2 em R4,2 em R8,1 em R7 e1 nos corredores. O teste nativo desativou os seis e reconstruiu o NavMesh, sem mover os modelos restantes. Resultado em RemovedPropsChecks.md.
 
+CP20: props/arquitetura com visual deslocado mais de0.1m do centro da caixa tambem sao sincronizados, sem mover o modelo. Caso confirmado em R8:bau dourado movido paraZ33.42 mas caixa emZ28. O ajuste considera corpo e tampa juntos. Props alinhados mantem suas caixas existentes. Repetir o mesmo comando apos salvar a ultima cena. A porta terminal da R8 continua fechada e solida por projeto, sem transicao implementada. Ver R8Checks.md.
+
 Reutiliza o bake nativo do DungeonGenerator, com bounds calculados dos colliders atuais, em vez de volume fixo da arena antiga. Configuracao Humanoid/raio0.45/altura2/degrau0.3/voxel0.1 preservada. WaveManager, quantidades, inimigos, magias e camera nao mudam.
 
 ## Cuidados

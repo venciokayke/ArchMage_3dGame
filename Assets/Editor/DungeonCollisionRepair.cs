@@ -49,7 +49,13 @@ public static class DungeonCollisionRepair
                     {Undo.RecordObject(box,"Disable orphan collider");box.enabled=false;result.orphaned++;}
                     continue;
                 }
-                if(!InScope(box.transform,root))continue;
+                if(!InScope(box.transform,root))
+                {
+                    var visuals=OwnRenderers(model);if(visuals.Length==0)continue;
+                    var visualBounds=visuals[0].bounds;foreach(var r in visuals.Skip(1))visualBounds.Encapsulate(r.bounds);
+                    // Preserve existing prop shapes unless the visual was actually displaced from its box.
+                    if(Vector3.Distance(box.bounds.center,visualBounds.center)<=.1f)continue;
+                }
                 covered.Add(model);
                 if(Fit(box,model))result.updated++;
             }
