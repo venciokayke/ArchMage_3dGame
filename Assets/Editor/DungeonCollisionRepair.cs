@@ -32,7 +32,8 @@ public static class DungeonCollisionRepair
     {
         var root=scene.GetRootGameObjects().Single(g=>g.name=="Dungeon").transform;
         var models=root.GetComponentsInChildren<Transform>().Where(t=>ModelPath(t)!=null).ToArray();
-        var boxes=root.GetComponentsInChildren<BoxCollider>().Where(c=>c.enabled&&!c.isTrigger&&InScope(c.transform,root)).ToArray();
+        var boxes=root.GetComponentsInChildren<BoxCollider>().Where(c=>c.enabled&&!c.isTrigger&&InScope(c.transform,root,true)).ToArray();
+        var known=new HashSet<string>(JsonUtility.FromJson<DungeonAssetCatalog.Catalog>(File.ReadAllText("Docs/LevelDesign/KayKitCatalog.json")).entries.Select(e=>e.name));
         var covered=new HashSet<Transform>();var result=new Result();
         Undo.IncrementCurrentGroup();int undo=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Sync Dungeon Collision and Navigation");
         try
@@ -43,10 +44,12 @@ public static class DungeonCollisionRepair
                 var model=models.FirstOrDefault(m=>m.GetComponentInParent<BoxCollider>()==box);
                 if(model==null)
                 {
-                    if(box.GetComponentsInChildren<MeshRenderer>().Length==0&&(box.name.StartsWith("wall")||box.name.StartsWith("floor")))
+                    string name=box.name.Replace("_Module","");int suffix=name.IndexOf(" (");if(suffix>=0)name=name.Substring(0,suffix);
+                    if(box.GetComponentsInChildren<MeshRenderer>(true).Length==0&&known.Contains(name))
                     {Undo.RecordObject(box,"Disable orphan collider");box.enabled=false;result.orphaned++;}
                     continue;
                 }
+                if(!InScope(box.transform,root))continue;
                 covered.Add(model);
                 if(Fit(box,model))result.updated++;
             }
@@ -88,10 +91,10 @@ public static class DungeonCollisionRepair
         }
         catch {Undo.RevertAllDownToGroup(undo);throw;}
     }
-    static bool InScope(Transform t,Transform root)
+    static bool InScope(Transform t,Transform root,bool includeRemovedProps=false)
     {
         while(t.parent!=null&&t.parent!=root)t=t.parent;
-        return t.parent==root&&(t.name=="Walls"||t.name=="Floors"||t.name=="Corridors");
+        return t.parent==root&&(t.name=="Walls"||t.name=="Floors"||t.name=="Corridors"||includeRemovedProps&&(t.name=="Props"||t.name=="Architecture"));
     }
     static string ModelPath(Transform t)
     {
