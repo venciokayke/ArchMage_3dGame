@@ -324,3 +324,11 @@ DungeonVisibility mantém spherecast/overlap existentes e agora interpola opacid
 Validação: compilação nativa Unity2022.3.62f3 PASS em Temp/ControlVerification, DungeonFadeChecks.Run PASS (alpha intermediário, reversão, material original, collider preservado, restauração). Verificação Edit Mode com métodos reais; não é captura/renderização nem teste humano. Conferir fade/sombras/sorting em Game e Player compilado; transparência parcial pode ter sobreposição visual entre módulos.
 
 Próximo: concluir planta determinística do Pátio das Ruínas, integrar chave/porta e persistência da partida, tutorial e gerador seguro, testes reais de progressão em cópia. Pendentes ações no Editor principal e avaliação visual. Cena manual/arquivos locais existentes preservados fora do commit; sem push/merge.
+
+## CP22 — planta do mapa aberto concluída ANTES da cena (2026-11-23)
+
+CourtyardPlan.json/SVG e CourtyardDesign.md: Pátio das Ruínas, 60×52m de envelope de piso, centro32×28m, seis setores abertos, conexões20–28m e retorno lateral8m, 17 props/estruturas com coordenadas explícitas, entrada/player e candidatos de spawn. Sem corredores estreitos/tetos ou props no centro. Referência obrigatória para geração; nenhuma alteração da dungeon manual. Modelos reais/caminhos/bounds em CourtyardAssets.md, resolvidos por GUID no AssetDatabase.
+
+CourtyardLayout.Export PASS nativoUnity2022.3.62f3 na cópia:580 células conectadas por BFS,18 modelos reais confirmados e SVG/catálogo exportados antes da montagem. Compilação dos scripts em desenvolvimento também passou; não considerar sistemas de progressão concluídos só por compilar. Metas de beleza, movimentação/NavMesh físico, fade renderizado e combate continuam pendentes. Dimensões medem piso: paredes externas acrescentam espessura.
+
+Arquivos deste checkpoint: CourtyardLayout.cs/meta, CourtyardPlan.json/svg, CourtyardAssets.md, CourtyardDesign.md, este documento. Próximo checkpoint: montar conforme essa planta reutilizando DungeonGenerator, validar bake/passagens, concluir saída/chave/tutorial/transporte de buffs/vida e preparar os mapas existentes por ferramenta com backup. Sem push/merge.
