@@ -371,12 +371,20 @@ public static class DungeonGenerator
     }
     static NavMeshData Bake(string folder)
     {
+        return BakeNavigation(dungeon,folder);
+    }
+    public static NavMeshData BakeNavigation(Transform root,string folder)
+    {
         Physics.SyncTransforms();var sources=new List<NavMeshBuildSource>();
-        var marks=new[]{"Walls","Architecture","Props","Interactables"}.Select(g=>new NavMeshBuildMarkup{root=parents[g],overrideArea=true,area=1}).ToList();
-        NavMeshBuilder.CollectSources(dungeon,~0,NavMeshCollectGeometry.PhysicsColliders,0,marks,sources);
+        var marks=new[]{"Walls","Architecture","Props","Interactables"}.Select(root.Find).Where(t=>t!=null)
+            .Select(t=>new NavMeshBuildMarkup{root=t,overrideArea=true,area=1}).ToList();
+        NavMeshBuilder.CollectSources(root,~0,NavMeshCollectGeometry.PhysicsColliders,0,marks,sources);
         var settings=NavMesh.GetSettingsByIndex(0);settings.agentRadius=.45f;settings.agentHeight=2;settings.agentClimb=.3f;settings.agentSlope=45;
         settings.overrideVoxelSize=true;settings.voxelSize=.1f;
-        var data=NavMeshBuilder.BuildNavMeshData(settings,sources,new Bounds(new Vector3(0,2,4),new Vector3(82,14,82)),Vector3.zero,Quaternion.identity);
+        var colliders=root.GetComponentsInChildren<Collider>().Where(c=>c.enabled&&!c.isTrigger).ToArray();
+        if(colliders.Length==0)throw new InvalidOperationException("Dungeon sem colliders para assar.");
+        var bounds=colliders[0].bounds;foreach(var c in colliders.Skip(1))bounds.Encapsulate(c.bounds);bounds.Expand(new Vector3(4,8,4));
+        var data=NavMeshBuilder.BuildNavMeshData(settings,sources,bounds,Vector3.zero,Quaternion.identity);
         if(data==null)throw new InvalidOperationException("Bake falhou.");
         AssetDatabase.CreateAsset(data,folder+"/DungeonNavigation.asset");return data;
     }

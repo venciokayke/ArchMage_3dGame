@@ -1,0 +1,2 @@
+PASS snapshot manual: 10 caixas sincronizadas; 27 pisos novos; 0 paredes novas; 4 orfaos. Posicoes/rotacoes/escalas dos modelos intactas. Parede antiga livre, parede nova solida, piso novo com apoio e NavMesh conectado. CharacterController atravessa linha antiga e deslocamento8m para na parede nova. Segunda execucao sem duplicar colliders.
+Validacao Edit Mode nativa, nao teste humano de dash/combate.

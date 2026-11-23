@@ -6,6 +6,8 @@ Abra `Assets/Scenes/DungeonGuarnicao.unity` e entre em **Play**. A partida inici
 
 Correção CP17: o gerador antigo arquivava `GameInterface` em `SourceArena_Disabled`, porque procurava um Canvas que só é criado em runtime. Isso impedia HUD/início automático e mantinha comandos desativados. O gerador agora preserva o componente de interface e valida sua ativação. A cena entregue foi reparada sem reconstruir o mapa. Para reparar uma cópia local antiga, saia do Play, abra somente DungeonGuarnicao salva e execute **Tools → Underdog → Dungeon → Repair Dungeon Interface**; o comando cria backup antes de retirar apenas a interface do grupo arquivado. Não ative `SourceArena_Disabled` inteiro.
 
+**Edições manuais posteriores:** para atualizar paredes, pisos e navegação sem reconstruir o mapa, salve a cena e use **Tools → Underdog → Dungeon → Sync Colliders and Rebuild Navigation**. Consulte `ManualCollisionRepair.md`. O gerador da planta continua representando o layout CP16; ele não incorpora automaticamente as suas alterações manuais.
+
 Para testar a seleção das duas classes manualmente sem regravar o menu original:
 
 1. Adicione `DungeonGuarnicao.unity` às cenas habilitadas em **File → Build Settings**. Não precisa mudar a primeira cena.
