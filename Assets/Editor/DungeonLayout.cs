@@ -21,7 +21,7 @@ public static class DungeonLayout
     [Serializable] public class Placement
     {
         public string region, model, group;
-        public float x, z, yaw, scale = 1;
+        public float x, y, z, yaw, scale = 1;
     }
     [Serializable] public class Gate { public string id; public float x, z, yaw; public bool terminal; }
     [Serializable] public class Plan

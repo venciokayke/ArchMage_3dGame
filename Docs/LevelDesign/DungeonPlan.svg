@@ -20,7 +20,7 @@
 <rect x='96' y='568' width='208' height='182' fill='#5b4d40'/>
 <rect x='434' y='490' width='260' height='234' fill='#485c68'/>
 <rect x='824' y='672' width='182' height='156' fill='#635841'/>
-<rect x='824' y='334' width='182' height='182' fill='#4d4169'/>
+<rect x='824' y='334' width='182' height='234' fill='#4d4169'/>
 <rect x='122' y='230' width='208' height='156' fill='#414d4b'/>
 <rect x='512' y='126' width='260' height='182' fill='#635440'/>
 <path d='M408,1010 L408,984' stroke='#a89b7c' stroke-width='3'/>
@@ -99,7 +99,7 @@
 <path d='M1006,724 L1006,698' stroke='#a89b7c' stroke-width='3'/>
 <path d='M1006,698 L1006,672' stroke='#a89b7c' stroke-width='3'/>
 <path d='M980,672 L1006,672' stroke='#a89b7c' stroke-width='3'/>
-<path d='M824,516 L850,516' stroke='#a89b7c' stroke-width='3'/>
+<path d='M824,568 L850,568' stroke='#a89b7c' stroke-width='3'/>
 <path d='M824,490 L824,464' stroke='#a89b7c' stroke-width='3'/>
 <path d='M824,464 L824,438' stroke='#a89b7c' stroke-width='3'/>
 <path d='M824,438 L824,412' stroke='#a89b7c' stroke-width='3'/>
@@ -107,12 +107,14 @@
 <path d='M824,386 L824,360' stroke='#a89b7c' stroke-width='3'/>
 <path d='M824,334 L850,334' stroke='#a89b7c' stroke-width='3'/>
 <path d='M824,360 L824,334' stroke='#a89b7c' stroke-width='3'/>
-<path d='M850,516 L876,516' stroke='#a89b7c' stroke-width='3'/>
+<path d='M850,568 L876,568' stroke='#a89b7c' stroke-width='3'/>
 <path d='M850,334 L876,334' stroke='#a89b7c' stroke-width='3'/>
-<path d='M954,516 L980,516' stroke='#a89b7c' stroke-width='3'/>
+<path d='M954,568 L980,568' stroke='#a89b7c' stroke-width='3'/>
 <path d='M954,334 L980,334' stroke='#a89b7c' stroke-width='3'/>
+<path d='M1006,568 L1006,542' stroke='#a89b7c' stroke-width='3'/>
+<path d='M980,568 L1006,568' stroke='#a89b7c' stroke-width='3'/>
+<path d='M1006,542 L1006,516' stroke='#a89b7c' stroke-width='3'/>
 <path d='M1006,516 L1006,490' stroke='#a89b7c' stroke-width='3'/>
-<path d='M980,516 L1006,516' stroke='#a89b7c' stroke-width='3'/>
 <path d='M1006,490 L1006,464' stroke='#a89b7c' stroke-width='3'/>
 <path d='M1006,464 L1006,438' stroke='#a89b7c' stroke-width='3'/>
 <path d='M1006,438 L1006,412' stroke='#a89b7c' stroke-width='3'/>
@@ -245,14 +247,10 @@
 <path d='M876,646 L876,620' stroke='#a89b7c' stroke-width='3'/>
 <path d='M876,620 L876,594' stroke='#a89b7c' stroke-width='3'/>
 <path d='M876,594 L876,568' stroke='#a89b7c' stroke-width='3'/>
-<path d='M876,568 L876,542' stroke='#a89b7c' stroke-width='3'/>
-<path d='M876,542 L876,516' stroke='#a89b7c' stroke-width='3'/>
 <path d='M954,672 L954,646' stroke='#a89b7c' stroke-width='3'/>
 <path d='M954,646 L954,620' stroke='#a89b7c' stroke-width='3'/>
 <path d='M954,620 L954,594' stroke='#a89b7c' stroke-width='3'/>
 <path d='M954,594 L954,568' stroke='#a89b7c' stroke-width='3'/>
-<path d='M954,568 L954,542' stroke='#a89b7c' stroke-width='3'/>
-<path d='M954,542 L954,516' stroke='#a89b7c' stroke-width='3'/>
 <path d='M694,568 L720,568' stroke='#a89b7c' stroke-width='3'/>
 <path d='M694,490 L720,490' stroke='#a89b7c' stroke-width='3'/>
 <path d='M720,568 L746,568' stroke='#a89b7c' stroke-width='3'/>
@@ -261,9 +259,7 @@
 <path d='M746,490 L772,490' stroke='#a89b7c' stroke-width='3'/>
 <path d='M772,568 L798,568' stroke='#a89b7c' stroke-width='3'/>
 <path d='M772,490 L798,490' stroke='#a89b7c' stroke-width='3'/>
-<path d='M824,568 L824,542' stroke='#a89b7c' stroke-width='3'/>
 <path d='M798,568 L824,568' stroke='#a89b7c' stroke-width='3'/>
-<path d='M824,542 L824,516' stroke='#a89b7c' stroke-width='3'/>
 <path d='M798,490 L824,490' stroke='#a89b7c' stroke-width='3'/>
 <path d='M174,568 L174,542' stroke='#a89b7c' stroke-width='3'/>
 <path d='M174,542 L174,516' stroke='#a89b7c' stroke-width='3'/>
@@ -347,17 +343,17 @@
 <circle cx='278' cy='594' r='7' fill='#c0a369'><title>pillar</title></circle>
 <circle cx='148' cy='659' r='4' fill='#c0a369'><title>table_long_decorated_A</title></circle>
 <circle cx='174' cy='659' r='4' fill='#c0a369'><title>chair</title></circle>
-<circle cx='135' cy='607' r='4' fill='#c0a369'><title>sword_shield</title></circle>
+<circle cx='132.4' cy='594' r='4' fill='#c0a369'><title>sword_shield</title></circle>
 <circle cx='265' cy='607' r='4' fill='#c0a369'><title>barrel_large</title></circle>
 <circle cx='265' cy='711' r='4' fill='#c0a369'><title>box_stacked</title></circle>
 <circle cx='473' cy='685' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
-<circle cx='473' cy='607' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
+<circle cx='473' cy='581' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='473' cy='529' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='655' cy='685' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
-<circle cx='655' cy='607' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
+<circle cx='655' cy='581' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='655' cy='529' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
-<circle cx='460' cy='568' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
-<circle cx='668' cy='568' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
+<circle cx='487.95' cy='581' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
+<circle cx='640.05' cy='581' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
 <circle cx='473' cy='633' r='4' fill='#c0a369'><title>chest</title></circle>
 <circle cx='655' cy='633' r='4' fill='#c0a369'><title>table_small_decorated_B</title></circle>
 <circle cx='987.8' cy='789' r='4' fill='#c0a369'><title>shelves</title></circle>
@@ -370,9 +366,9 @@
 <circle cx='850' cy='360' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='980' cy='490' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='980' cy='360' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
-<circle cx='915' cy='425' r='4' fill='#c0a369'><title>table_small_decorated_B</title></circle>
+<circle cx='915' cy='425' r='4' fill='#c0a369'><title>table_small_decorated_A</title></circle>
 <circle cx='915' cy='399' r='4' fill='#c0a369'><title>candle_triple</title></circle>
-<circle cx='980' cy='425' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
+<circle cx='965.05' cy='360' r='4' fill='#c0a369'><title>banner_shield_blue</title></circle>
 <circle cx='148' cy='256' r='4' fill='#c0a369'><title>rubble_half</title></circle>
 <circle cx='304' cy='360' r='4' fill='#c0a369'><title>rubble_half</title></circle>
 <circle cx='161' cy='360' r='4' fill='#c0a369'><title>sword_shield_broken</title></circle>
@@ -384,8 +380,8 @@
 <circle cx='733' cy='282' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='733' cy='217' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
 <circle cx='733' cy='152' r='7' fill='#c0a369'><title>pillar_decorated</title></circle>
-<circle cx='564' cy='152' r='4' fill='#c0a369'><title>banner_shield_yellow</title></circle>
-<circle cx='720' cy='152' r='4' fill='#c0a369'><title>banner_shield_yellow</title></circle>
+<circle cx='565.95' cy='152' r='4' fill='#c0a369'><title>banner_shield_yellow</title></circle>
+<circle cx='718.05' cy='152' r='4' fill='#c0a369'><title>banner_shield_yellow</title></circle>
 <circle cx='720' cy='256' r='4' fill='#c0a369'><title>chest_gold</title></circle>
 <circle cx='200' cy='844.9' r='7' fill='#c0a369'><title>column</title></circle>
 <circle cx='330' cy='844.9' r='7' fill='#c0a369'><title>column</title></circle>
@@ -473,7 +469,8 @@
 <circle cx='577' cy='555' r='2.5' fill='#6bc8c2'/>
 <circle cx='629' cy='555' r='2.5' fill='#6bc8c2'/>
 <circle cx='681' cy='555' r='2.5' fill='#6bc8c2'/>
-<circle cx='915' cy='555' r='2.5' fill='#6bc8c2'/>
+<circle cx='889' cy='555' r='2.5' fill='#6bc8c2'/>
+<circle cx='941' cy='555' r='2.5' fill='#6bc8c2'/>
 <circle cx='213' cy='529' r='2.5' fill='#6bc8c2'/>
 <circle cx='733' cy='529' r='2.5' fill='#6bc8c2'/>
 <circle cx='785' cy='529' r='2.5' fill='#6bc8c2'/>
@@ -481,6 +478,7 @@
 <circle cx='473' cy='503' r='2.5' fill='#6bc8c2'/>
 <circle cx='577' cy='503' r='2.5' fill='#6bc8c2'/>
 <circle cx='629' cy='503' r='2.5' fill='#6bc8c2'/>
+<circle cx='837' cy='503' r='2.5' fill='#6bc8c2'/>
 <circle cx='889' cy='503' r='2.5' fill='#6bc8c2'/>
 <circle cx='941' cy='503' r='2.5' fill='#6bc8c2'/>
 <circle cx='213' cy='477' r='2.5' fill='#6bc8c2'/>
@@ -555,8 +553,8 @@
 <text x='564' y='620' text-anchor='middle' class='small'>20 × 18 m</text>
 <text x='915' y='743' text-anchor='middle' class='label'>R5 · Depósito / arquivo</text>
 <text x='915' y='763' text-anchor='middle' class='small'>14 × 12 m</text>
-<text x='915' y='418' text-anchor='middle' class='label'>R6 · Câmara ritual</text>
-<text x='915' y='438' text-anchor='middle' class='small'>14 × 14 m</text>
+<text x='915' y='444' text-anchor='middle' class='label'>R6 · Câmara ritual</text>
+<text x='915' y='464' text-anchor='middle' class='small'>14 × 18 m</text>
 <text x='226' y='301' text-anchor='middle' class='label'>R7 · Galeria em ruínas</text>
 <text x='226' y='321' text-anchor='middle' class='small'>16 × 12 m</text>
 <text x='642' y='210' text-anchor='middle' class='label'>R8 · Salão final</text>

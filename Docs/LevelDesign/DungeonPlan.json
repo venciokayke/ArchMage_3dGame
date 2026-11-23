@@ -42,9 +42,9 @@
       "title": "Câmara ritual",
       "theme": "ritual",
       "x": 20,
-      "z": 8,
+      "z": 4,
       "width": 14,
-      "depth": 14
+      "depth": 18
     },
     {
       "id": "R7",
@@ -297,10 +297,11 @@
       "region": "R3",
       "model": "sword_shield",
       "group": "Props",
-      "x": -33,
-      "z": 1,
-      "yaw": 0,
-      "scale": 0.65
+      "x": -33.2,
+      "z": 2,
+      "yaw": 90,
+      "scale": 0.65,
+      "y": 1.1
     },
     {
       "region": "R3",
@@ -334,7 +335,7 @@
       "model": "pillar_decorated",
       "group": "Architecture",
       "x": -7,
-      "z": 1,
+      "z": 3,
       "yaw": 0,
       "scale": 1
     },
@@ -361,7 +362,7 @@
       "model": "pillar_decorated",
       "group": "Architecture",
       "x": 7,
-      "z": 1,
+      "z": 3,
       "yaw": 0,
       "scale": 1
     },
@@ -378,19 +379,21 @@
       "region": "R4",
       "model": "banner_shield_blue",
       "group": "Props",
-      "x": -8,
-      "z": 4,
+      "x": -5.85,
+      "z": 3,
       "yaw": 90,
-      "scale": 0.65
+      "scale": 0.65,
+      "y": 1.1
     },
     {
       "region": "R4",
       "model": "banner_shield_blue",
       "group": "Props",
-      "x": 8,
-      "z": 4,
+      "x": 5.85,
+      "z": 3,
       "yaw": 270,
-      "scale": 0.65
+      "scale": 0.65,
+      "y": 1.1
     },
     {
       "region": "R4",
@@ -502,7 +505,7 @@
     },
     {
       "region": "R6",
-      "model": "table_small_decorated_B",
+      "model": "table_small_decorated_A",
       "group": "Props",
       "x": 27,
       "z": 15,
@@ -522,10 +525,11 @@
       "region": "R6",
       "model": "banner_shield_blue",
       "group": "Props",
-      "x": 32,
-      "z": 15,
+      "x": 30.85,
+      "z": 20,
       "yaw": 270,
-      "scale": 0.6
+      "scale": 0.6,
+      "y": 1.1
     },
     {
       "region": "R7",
@@ -630,19 +634,21 @@
       "region": "R8",
       "model": "banner_shield_yellow",
       "group": "Props",
-      "x": 0,
+      "x": 0.15,
       "z": 36,
-      "yaw": 180,
-      "scale": 0.6
+      "yaw": 90,
+      "scale": 0.6,
+      "y": 1.1
     },
     {
       "region": "R8",
       "model": "banner_shield_yellow",
       "group": "Props",
-      "x": 12,
+      "x": 11.85,
       "z": 36,
-      "yaw": 180,
-      "scale": 0.6
+      "yaw": 270,
+      "scale": 0.6,
+      "y": 1.1
     },
     {
       "region": "R8",
