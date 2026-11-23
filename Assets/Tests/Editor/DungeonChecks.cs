@@ -87,6 +87,7 @@ public static class DungeonChecks
                 var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
                 typeof(DungeonVisibility).GetMethod("Awake",flags).Invoke(visibility,null);
                 typeof(DungeonVisibility).GetMethod("LateUpdate",flags).Invoke(visibility,null);
+                typeof(DungeonVisibility).GetMethod("AtualizarFade",flags).Invoke(visibility,new object[]{visibility.duracaoFade});
                 Assert(visibility.modulos.SelectMany(m=>m.renderers).Any(r=>r.forceRenderingOff),"Parede entre camera e jogador deve ser ocultada.");
                 Assert(front.enabled,"Ocultacao nunca desabilita collider.");
                 typeof(DungeonVisibility).GetMethod("OnDisable",flags).Invoke(visibility,null);
@@ -94,6 +95,7 @@ public static class DungeonChecks
                 waves.jogador.transform.position=new Vector3(front.bounds.center.x,.08f,front.bounds.center.z+.8f);
                 typeof(DungeonVisibility).GetField("updateAt",flags).SetValue(visibility,0f);
                 typeof(DungeonVisibility).GetMethod("LateUpdate",flags).Invoke(visibility,null);
+                typeof(DungeonVisibility).GetMethod("AtualizarFade",flags).Invoke(visibility,new object[]{visibility.duracaoFade});
                 Assert(visibility.modulos.SelectMany(m=>m.renderers).Any(r=>r.forceRenderingOff),"Ocultacao deve funcionar junto a parede com esfera inicialmente sobreposta.");
                 typeof(DungeonVisibility).GetMethod("OnDisable",flags).Invoke(visibility,null);
                 report.AppendLine("PASS: ocultação dirigida entre câmera/jogador e restauração, preservando collider (métodos reais em Edit Mode).");

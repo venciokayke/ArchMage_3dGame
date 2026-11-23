@@ -314,3 +314,13 @@ Usuario relatou outro bloqueio na R8, perto da saida/laterais. Inspecao nativa d
 DungeonCollisionRepair agora sincroniza caixas de Props/Architecture somente quando centro visual agregado difere mais de0.1m da caixa. Props alinhados mantidos; sem mover modelos ou apagar objetos. Mesmo comando de sincronizacao/rebake,backup/Undo e preservacao das edicoes. Novo DungeonR8Checks.cs (+meta) considera corpo+tampa do bau. PASS nativo2022.3.62f3 em copia:reproduz distancia>4m,caixa passa a coincidir com visual,lugar antigo livre dessa caixa,novo lugar solido,pose/rotacao/escala iguais,NavMesh reconstruido. Relatorio Docs/LevelDesign/R8Checks.md; compilacao passou, nao teste humano.
 
 Aplicacao na cena atual PENDENTE pelo usuario:salvar,sairPlay,repetir Sync Colliders and Rebuild Navigation. Edicoes do mapa preservadas fora do checkpoint; nenhuma cena da copia sobrescreveu a principal. Sem push/merge. Retomada:nao refazer CP17-20; confirmar area do antigo bau e distinguir esse caso de barreira intencional da porta final.
+
+## CP21 — ocultação gradual e decisões de progressão (2026-11-23)
+
+Usuário confirmou satisfação com mapa reparado. Próxima sequência APROVADA: UnderdogSurvival tutorial → DungeonGuarnicao manual atual → novo mapa aberto. Não regenerar a dungeon manual. Iniciado Docs/GDD_Notes.md com estados implementado/em andamento/planejado/descartado, identidade, mecânicas, dimensões e fontes das plantas; não é GDD final.
+
+DungeonVisibility mantém spherecast/overlap existentes e agora interpola opacidade por 0,3s com tempo não escalonado, inclusive ao reaparecer/inverter. Cópias transparentes URP dos materiais somente para renderers ocultados; originais intactos/restaurados, colisão/NavMesh mantidos. OnDisable restaura materiais/visibilidade e libera cópias temporárias. Nenhuma cena alterada neste checkpoint. DungeonChecks adaptado para aguardar duração visual antes de exigir forceRenderingOff.
+
+Validação: compilação nativa Unity2022.3.62f3 PASS em Temp/ControlVerification, DungeonFadeChecks.Run PASS (alpha intermediário, reversão, material original, collider preservado, restauração). Verificação Edit Mode com métodos reais; não é captura/renderização nem teste humano. Conferir fade/sombras/sorting em Game e Player compilado; transparência parcial pode ter sobreposição visual entre módulos.
+
+Próximo: concluir planta determinística do Pátio das Ruínas, integrar chave/porta e persistência da partida, tutorial e gerador seguro, testes reais de progressão em cópia. Pendentes ações no Editor principal e avaliação visual. Cena manual/arquivos locais existentes preservados fora do commit; sem push/merge.
