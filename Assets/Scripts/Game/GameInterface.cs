@@ -7,7 +7,7 @@ public class GameInterface : MonoBehaviour
 {
     public GameFlow fluxo;
     GameObject home,select,settings,pause,result,hud;
-    UnityEngine.UI.Text status,health,skills,buffs,summary,selection;
+    UnityEngine.UI.Text status,health,skills,buffs,summary,selection,objective;
     UnityEngine.UI.Image hpFill,staminaFill;
     readonly UnityEngine.UI.Image[] cooldowns=new UnityEngine.UI.Image[3];
     readonly UnityEngine.UI.Text[] skillLabels=new UnityEngine.UI.Text[3];
@@ -145,6 +145,7 @@ public class GameInterface : MonoBehaviour
             skillLabels[i]=Text(card.transform,abilityNames[i],13,new Vector2(0.03f,0.02f),new Vector2(0.97f,0.28f));
         }
         buffs=Text(hud.transform,"",16,new Vector2(0.72f,0.74f),new Vector2(0.99f,0.93f));
+        if(manager.saida!=null) objective=Text(hud.transform,"",17,new Vector2(0.17f,0.80f),new Vector2(0.83f,0.89f));
         pause=Panel("Pause","PAUSA");Button(pause.transform,"Continuar",0.59f,Resume);Button(pause.transform,"Configurações",0.47f,()=>Show(settings));Button(pause.transform,"Reiniciar",0.35f,Restart);Button(pause.transform,"Menu principal",0.23f,()=>fluxo.Voltar());
         result=Panel("Result","FIM DA PARTIDA");summary=Text(result.transform,"",28,new Vector2(0.15f,0.43f),new Vector2(0.85f,0.76f));Button(result.transform,"Reiniciar",0.27f,Restart);Button(result.transform,"Menu principal",0.13f,()=>fluxo.Voltar());
     }
@@ -159,7 +160,7 @@ public class GameInterface : MonoBehaviour
     void Update()
     {
         if(manager==null)return;
-        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda))
+        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda||manager.Situacao==WaveManager.Estado.Explorando))
         {if(GamePause.Pausado)Resume();else {GamePause.Definir(true);Show(pause);} }
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
@@ -169,6 +170,8 @@ public class GameInterface : MonoBehaviour
         health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
         hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
         status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.TempoAteProximaOnda>0?$"\nPróxima onda em {Mathf.CeilToInt(manager.TempoAteProximaOnda)}":"");
+        if(objective!=null) {objective.text=manager.saida.Objetivo;objective.enabled=manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.Explorando;}
+        if(manager.Situacao==WaveManager.Estado.Explorando)status.text="ÁREA CONCLUÍDA • SAÍDA LIBERADA";
         string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {

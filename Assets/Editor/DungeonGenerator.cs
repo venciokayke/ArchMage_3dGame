@@ -75,18 +75,22 @@ public static class DungeonGenerator
     }
     static void Build(Scene source,bool confirmed=false)
     {
+        DungeonLayout.Export();
+        BuildPlanned(source,DungeonLayout.Read(),Destination,DungeonLayout.PlanPath,"Docs/LevelDesign/DungeonBuildReport.md",confirmed);
+    }
+    public static void BuildPlanned(Scene source,DungeonLayout.Plan plan,string destination,string planPath,string reportPath,bool confirmed=false)
+    {
         if (Application.unityVersion != "2022.3.62f3" || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Requer Unity 2022.3.62f3 fora do Play Mode.");
         if (GraphicsSettings.currentRenderPipeline == null || !GraphicsSettings.currentRenderPipeline.GetType().Name.Contains("Universal"))
             throw new InvalidOperationException("Ative a configuracao URP existente.");
-        var plan = DungeonLayout.Read();
-        if (!File.Exists("Docs/LevelDesign/DungeonPlan.svg") || !File.Exists("Docs/LevelDesign/DungeonDesign.md"))
+        DungeonLayout.Validate(plan);
+        if (!File.Exists(Path.ChangeExtension(planPath,"svg")))
             throw new InvalidOperationException("Conclua e exporte o planejamento antes de construir.");
-        DungeonLayout.Export();
-        bool exists = File.Exists(Destination);
+        bool exists = File.Exists(destination);
         if (exists && !confirmed && (Application.isBatchMode || !EditorUtility.DisplayDialog("Substituir masmorra?",
             "O destino sera copiado para UserSettings/UnderdogBackups antes da substituicao. Origem, menu e prefabs permanecem intactos.", "Backup e substituir", "Cancelar"))) return;
-        if (SceneManager.GetSceneByPath(Destination).isLoaded) throw new InvalidOperationException("Feche a cena de destino antes de reconstruir.");
+        if (SceneManager.GetSceneByPath(destination).isLoaded) throw new InvalidOperationException("Feche a cena de destino antes de reconstruir.");
         LoadModels(plan);
         var sourceCamera = Objects<CinemachineVirtualCamera>(source).Single();
         var cameraRotation=sourceCamera.transform.rotation;
@@ -97,7 +101,7 @@ public static class DungeonGenerator
         string wavesBefore = JsonUtility.ToJson(new Waves { values = sourceWaves.ondas });
         var protectedPaths = new[] {source.path, "Assets/Scenes/MainMenu.unity", "ProjectSettings/EditorBuildSettings.asset"};
         var hashes = protectedPaths.ToDictionary(p=>p, Hash);
-        string folder = NewFolder();
+        string folder = NewFolder(destination);
         string temporary = AssetDatabase.GenerateUniqueAssetPath("Assets/Scenes/Dungeon_build.unity");
         try
         {
@@ -135,6 +139,7 @@ public static class DungeonGenerator
             }
             Lighting(plan);
             var waves = Objects<WaveManager>(building).Single();
+            waves.saida=null;
             MovePlayer(waves.jogador,plan.player);
             var camera = Objects<Camera>(building).Single(c=>c.isActiveAndEnabled);
             var nav = dungeon.gameObject.AddComponent<ArenaNavigation>();
@@ -150,12 +155,12 @@ public static class DungeonGenerator
             finally { navInstance.Remove(); }
             var director = dungeon.gameObject.AddComponent<DungeonSpawnDirector>();
             director.partida=waves;director.pontos=waves.spawnPoints;director.cameraJogo=camera;
-            var visibility = camera.gameObject.AddComponent<DungeonVisibility>();
+            var visibility = camera.GetComponent<DungeonVisibility>()??camera.gameObject.AddComponent<DungeonVisibility>();
             visibility.partida=waves;visibility.cameraJogo=camera;visibility.modulos=occluders.ToArray();
             var flow = Objects<GameFlow>(building).Single(f=>!f.menu);
             if(flow.definicao!=null)
             {
-                var definition=UnityEngine.Object.Instantiate(flow.definicao);definition.cenaArena=Destination;
+                var definition=UnityEngine.Object.Instantiate(flow.definicao);definition.cenaArena=destination;
                 AssetDatabase.CreateAsset(definition,folder+"/DungeonGameDefinition.asset");flow.definicao=definition;
             }
             if (JsonUtility.ToJson(new Waves {values=waves.ondas})!=wavesBefore)throw new InvalidOperationException("Ondas alteradas.");
@@ -168,12 +173,12 @@ public static class DungeonGenerator
             foreach(var p in protectedPaths)if(Hash(p)!=hashes[p])throw new InvalidOperationException("Arquivo protegido alterado: "+p);
             if(exists)
             {
-                BackupScene(Destination);
+                BackupScene(destination);
             }
-            if(!EditorSceneManager.SaveScene(building,Destination))throw new IOException("Falha ao salvar nova cena.");
+            if(!EditorSceneManager.SaveScene(building,destination))throw new IOException("Falha ao salvar nova cena.");
             AssetDatabase.SaveAssets();
-            Report(plan,waves,folder,hashes);
-            Debug.Log("Dungeon gerada e validada: "+Destination+". Menu, arena e Build Settings preservados.");
+            Report(plan,waves,folder,hashes,destination,planPath,reportPath);
+            Debug.Log("Mapa gerado e validado: "+destination+". Origem, menu e Build Settings preservados.");
         }
         catch
         {
@@ -185,9 +190,9 @@ public static class DungeonGenerator
     [Serializable] class Waves { public WaveManager.Onda[] values; }
     static T[] Objects<T>(Scene s) where T:Component => s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
     static string Hash(string path) { using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-",""); }
-    static string NewFolder()
+    static string NewFolder(string destination)
     {
-        string path=AssetDatabase.GenerateUniqueAssetPath("Assets/Generated/DungeonGuarnicao_v1");
+        string path=AssetDatabase.GenerateUniqueAssetPath("Assets/Generated/"+Path.GetFileNameWithoutExtension(destination)+"_v1");
         AssetDatabase.CreateFolder("Assets/Generated",Path.GetFileName(path));return path;
     }
     static void LoadModels(DungeonLayout.Plan plan)
@@ -411,8 +416,10 @@ public static class DungeonGenerator
             var a=center-direction*1.5f;var b=center+direction*1.5f;
             if(!NavMesh.SamplePosition(a,out var from,.6f,NavMesh.AllAreas)||!NavMesh.SamplePosition(b,out var to,.6f,NavMesh.AllAreas)||
                 NavMesh.Raycast(from.position,to.position,out _,NavMesh.AllAreas))throw new InvalidOperationException("Portal sem passagem direta no NavMesh: "+gate.id);
-            if(Physics.CapsuleCast(a+Vector3.up*.5f,a+Vector3.up*1.5f,.4f,direction,out var hit,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-                throw new InvalidOperationException("Portal bloqueado: "+gate.id+" por "+AnimationUtility.CalculateTransformPath(hit.collider.transform,root));
+            var obstruction=Physics.CapsuleCastAll(a+Vector3.up*.5f,a+Vector3.up*1.5f,.4f,direction,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                .FirstOrDefault(h=>h.collider.GetComponentInParent<PlayerHp>()==null);
+            if(obstruction.collider!=null)
+                throw new InvalidOperationException("Portal bloqueado: "+gate.id+" por "+AnimationUtility.CalculateTransformPath(obstruction.collider.transform,root));
         }
     }
     static void ValidateNavigation(DungeonLayout.Plan plan,WaveManager waves)
@@ -426,15 +433,15 @@ public static class DungeonGenerator
                 throw new InvalidOperationException("Ponto desconectado no bake: "+destination);
         }
     }
-    static void Report(DungeonLayout.Plan plan,WaveManager waves,string folder,Dictionary<string,string> hashes)
+    static void Report(DungeonLayout.Plan plan,WaveManager waves,string folder,Dictionary<string,string> hashes,string destination,string planPath,string reportPath)
     {
         var b=new StringBuilder("# Relatório da masmorra\n\n");
-        b.AppendLine("Unity "+Application.unityVersion+"; planta SHA256 `"+Hash(DungeonLayout.PlanPath)+"`; cena `"+Destination+"`; assets `"+folder+"`.\n");
+        b.AppendLine("Unity "+Application.unityVersion+"; planta SHA256 `"+Hash(planPath)+"`; cena `"+destination+"`; assets `"+folder+"`.\n");
         b.AppendLine($"{plan.rooms.Length} salas; {DungeonLayout.Cells(plan).Count} células conectadas; {waves.spawnPoints.Length} spawns aprovados; {occluders.Count} módulos de ocultação. NavMesh Humanoid: raio0.45, altura2, voxel0.1, degrau0.3. Cinco ondas preservadas.\n");
         b.AppendLine("| Modelo real | Instâncias |\n|---|---|");foreach(var pair in counts.OrderBy(k=>k.Key))b.AppendLine($"| `{pair.Key}` | {pair.Value} |");
         b.AppendLine("\n## Spawns aprovados\n");foreach(var t in waves.spawnPoints)b.AppendLine("- "+t.parent.name+"/"+t.name+": "+t.position);
         b.AppendLine("\n## Arquivos protegidos (SHA256 inalterado)\n");foreach(var h in hashes)b.AppendLine("- `"+h.Key+"`: `"+h.Value+"`");
         b.AppendLine("\nValidado automaticamente: união de células, caminho completo de todas as salas e spawns, zero scripts ausentes, ondas e câmera preservadas. Pendente: avaliação visual, colisões em movimento, cinco ondas e desempenho humano no Play Mode.");
-        File.WriteAllText("Docs/LevelDesign/DungeonBuildReport.md",b.ToString());
+        File.WriteAllText(reportPath,b.ToString());
     }
 }

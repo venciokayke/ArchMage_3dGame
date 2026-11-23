@@ -49,4 +49,8 @@ public class Vida : MonoBehaviour
         vidaMaxima = Mathf.Max(1, maximo);
         if (!EstaMorto) VidaAtual = preencher ? vidaMaxima : Mathf.Min(VidaAtual, vidaMaxima);
     }
+    public void RestaurarVida(float atual)
+    {
+        if(!EstaMorto && !float.IsNaN(atual) && !float.IsInfinity(atual)) VidaAtual=Mathf.Clamp(atual,1,vidaMaxima);
+    }
 }

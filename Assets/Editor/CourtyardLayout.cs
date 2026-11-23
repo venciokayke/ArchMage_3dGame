@@ -19,7 +19,8 @@ public static class CourtyardLayout
         var plan=Read();var cells=DungeonLayout.Cells(plan);
         var catalog=JsonUtility.FromJson<DungeonAssetCatalog.Catalog>(File.ReadAllText("Docs/LevelDesign/KayKitCatalog.json"));
         var names=plan.props.Select(p=>p.model).Concat(new[]{"floor_tile_large","floor_tile_small","floor_tile_small_broken_A","floor_tile_small_broken_B",
-            "floor_tile_big_grate","floor_dirt_large","wall","wall_cracked","wall_half","wall_corner_small","wall_doorway_sides","torch_mounted"}).Distinct().ToArray();
+            "floor_tile_big_grate","floor_tile_small_decorated","floor_dirt_large","floor_dirt_small_A","floor_wood_large_dark","floor_wood_small_dark",
+            "wall","wall_cracked","wall_half","wall_corner_small","wall_doorway_sides","torch_mounted"}).Distinct().ToArray();
         foreach(var name in names)
         {
             var entry=catalog.entries.Single(e=>e.name==name);

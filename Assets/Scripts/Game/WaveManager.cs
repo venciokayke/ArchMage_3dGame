@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 
 public class WaveManager : MonoBehaviour
 {
-    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda }
+    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda, Explorando }
+    public LevelExit saida;
     [System.Serializable]
     public class Onda
     {
@@ -43,6 +44,7 @@ public class WaveManager : MonoBehaviour
     private readonly List<EnemyAI> vivos = new List<EnemyAI>();
     private PlayerMovement movement;
     private PlayerCombat combat;
+    Vector3 ultimaEliminacao;
 
     void Awake()
     {
@@ -77,6 +79,7 @@ public class WaveManager : MonoBehaviour
         { Debug.LogError("Partida nao preparada: prefabs, ondas, spawns ou NavMesh ausentes.", this); return; }
         Situacao = Estado.Jogando;
         melhorias.Inicializar(jogador, this);
+        GameFlow.RestaurarProgressao(this);
         jogador.Vida.aceitaDano = true;
         Comandos(true);
         StartCoroutine(Partida());
@@ -155,7 +158,7 @@ public class WaveManager : MonoBehaviour
             if (!NavMesh.CalculatePath(hit.position, target.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
             var instance = Instantiate(prefab, position, Quaternion.identity);
             instance.ConfigurarOnda(OndaAtual);
-            instance.GetComponent<Vida>().aoMorrer.AddListener(ContarEliminado);
+            instance.GetComponent<Vida>().aoMorrer.AddListener(()=>ContarEliminado(instance));
             vivos.Add(instance);
             return true;
         }
@@ -163,7 +166,7 @@ public class WaveManager : MonoBehaviour
     }
 
     void Perder() { Encerrar(false); }
-    void ContarEliminado() { if (Situacao == Estado.Jogando) Eliminados++; }
+    void ContarEliminado(EnemyAI enemy) { if (Situacao == Estado.Jogando) {Eliminados++;ultimaEliminacao=enemy.transform.position;} }
     public void EscolherBuff(int indice)
     {
         if(Situacao==Estado.EscolhendoBuff&&melhorias!=null&&!jogador.Vida.EstaMorto)melhorias.Escolher(indice);
@@ -177,6 +180,11 @@ public class WaveManager : MonoBehaviour
     void Encerrar(bool venceu)
     {
         if (Situacao == Estado.Inicio || Situacao == Estado.Vitoria || Situacao == Estado.Derrota) return;
+        if(venceu && saida!=null && saida.Configurada)
+        {
+            Situacao=Estado.Explorando;Surgindo=false;melhorias.Cancelar();StopAllCoroutines();
+            saida.Liberar(Eliminados>0?ultimaEliminacao:jogador.transform.position);Comandos(true);return;
+        }
         Situacao = venceu ? Estado.Vitoria : Estado.Derrota;
         Comandos(false);
         jogador.Vida.aceitaDano = false;
@@ -188,6 +196,8 @@ public class WaveManager : MonoBehaviour
 
     public void Reiniciar()
     {
+        var flow=FindFirstObjectByType<GameFlow>();
+        if(flow!=null&&!flow.menu) {flow.ReiniciarPartida();return;}
         Time.timeScale = 1;
         int index = gameObject.scene.buildIndex;
         if (index < 0) { Debug.LogError("Cena fora dos Build Settings; execute Prepare Survival Game.", this); return; }

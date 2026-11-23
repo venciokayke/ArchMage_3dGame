@@ -79,15 +79,15 @@ public static class DungeonPlayChecks
                 foreach(var a in UnityEngine.Object.FindObjectsOfType<EnemyAI>())if(!a.Inativo)a.GetComponent<Vida>().ReceberDano(100000);
                 if(waves.Situacao==WaveManager.Estado.EscolhendoBuff)
                 {waves.EscolherBuff(0);waves.ConfirmarBuff();}
-                if(waves.Situacao!=WaveManager.Estado.Vitoria)return;
+                if(waves.Situacao!=WaveManager.Estado.Vitoria&&waves.Situacao!=WaveManager.Estado.Explorando)return;
                 Assert(waves.OndaAtual==5&&waves.Eliminados==40&&waves.melhorias.EscolhasAplicadas==4,"Cinco ondas,40 inimigos,4 melhorias por classe.");
                 if(phase==3)
                 {
-                    File.WriteAllText("Docs/LevelDesign/DungeonPlayChecks.md","# Play Mode automatizado\n\nPASS Mago: abertura direta/inicio automatico/HUD/comandos liberados sem Iniciar artificial; frames reais, movimento/dash por entradas simuladas, colisao com parede, projetil80m/s com passo0.1s, grupo15 inimigos mistos,5 ondas/40 eliminados/4 buffs/vitoria.\n");
+                    File.WriteAllText("Docs/LevelDesign/DungeonPlayChecks.md","# Play Mode automatizado\n\nPASS Mago: abertura direta/inicio automatico/HUD/comandos liberados sem Iniciar artificial; frames reais, movimento/dash por entradas simuladas, colisao com parede, projetil80m/s com passo0.1s, grupo15 inimigos mistos,5 ondas/40 eliminados/4 buffs/conclusao do encontro.\n");
                     SessionState.SetInt(Key,4);frames=0;UnityEngine.Object.FindFirstObjectByType<GameFlow>().Jogar(1);return;
                 }
-                File.AppendAllText("Docs/LevelDesign/DungeonPlayChecks.md","\nPASS Guerreiro: selecao/troca pelo GameFlow,HUD/comandos liberados sem Iniciar artificial,move/dash/colisao,5 ondas/40 eliminados/4 buffs/vitoria. Suites aceleram timeScale3 e aplicam dano de teste para encerrar ondas; NAO comprovam balanceamento, FPS ou jogabilidade humana. Ataques, mira e entrada fisica precisam de teste humano.\n");
-                Debug.Log("PASS DungeonPlayChecks: Mago/Guerreiro, navegacao15, colisao,80 spawns e8 buffs,2 vitorias.");Finish(0);
+                File.AppendAllText("Docs/LevelDesign/DungeonPlayChecks.md","\nPASS Guerreiro: selecao/troca pelo GameFlow,HUD/comandos liberados sem Iniciar artificial,move/dash/colisao,5 ondas/40 eliminados/4 buffs/conclusao do encontro. Suites aceleram timeScale3 e aplicam dano de teste para encerrar ondas; NAO comprovam balanceamento, FPS ou jogabilidade humana. Ataques, mira e entrada fisica precisam de teste humano.\n");
+                Debug.Log("PASS DungeonPlayChecks: Mago/Guerreiro, navegacao15, colisao,80 spawns e8 buffs,2 encontros concluidos.");Finish(0);
             }
         }
         catch(Exception e){Debug.LogException(e);Finish(1);}

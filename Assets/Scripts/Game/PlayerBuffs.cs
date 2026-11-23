@@ -49,6 +49,15 @@ public class PlayerBuffs : MonoBehaviour
     public string UltimaEscolha { get; private set; }
     public int EscolhasAplicadas => acumulos.Sum();
     public int Acumulos(TipoBuff tipo) => acumulos[(int)tipo];
+    public int[] ExportarAcumulos() => (int[])acumulos.Clone();
+    public void RestaurarAcumulos(int[] salvos)
+    {
+        if(!initialized || EscolhasAplicadas!=0 || salvos==null || salvos.Length!=acumulos.Length) return;
+        for(int i=0;i<acumulos.Length;i++)acumulos[i]=Mathf.Clamp(salvos[i],0,definitions[i].maxAcumulos);
+        int vidaExtra=Mathf.RoundToInt(acumulos[(int)TipoBuff.Vitalidade]*Valor(definitions[(int)TipoBuff.Vitalidade].valor));
+        if(vidaExtra>0)player.AumentarVidaMaxima(vidaExtra);
+        Recalcular();
+    }
 
     public static DefinicaoBuff[] Padroes() => new[] {
         new DefinicaoBuff { tipo=TipoBuff.PoderArcano, nome="Poder Arcano", descricao="+20% de dano das magias", valor=0.2f },
