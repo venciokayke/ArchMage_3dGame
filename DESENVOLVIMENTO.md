@@ -332,3 +332,11 @@ CourtyardPlan.json/SVG e CourtyardDesign.md: Pátio das Ruínas, 60×52m de enve
 CourtyardLayout.Export PASS nativoUnity2022.3.62f3 na cópia:580 células conectadas por BFS,18 modelos reais confirmados e SVG/catálogo exportados antes da montagem. Compilação dos scripts em desenvolvimento também passou; não considerar sistemas de progressão concluídos só por compilar. Metas de beleza, movimentação/NavMesh físico, fade renderizado e combate continuam pendentes. Dimensões medem piso: paredes externas acrescentam espessura.
 
 Arquivos deste checkpoint: CourtyardLayout.cs/meta, CourtyardPlan.json/svg, CourtyardAssets.md, CourtyardDesign.md, este documento. Próximo checkpoint: montar conforme essa planta reutilizando DungeonGenerator, validar bake/passagens, concluir saída/chave/tutorial/transporte de buffs/vida e preparar os mapas existentes por ferramenta com backup. Sem push/merge.
+
+## CP23 — edição manual aprovada da DungeonGuarnicao preservada (2026-11-23)
+
+Usuário confirmou que o resultado ficou ótimo após sincronizações de paredes/props removidos/baú R8 e passou ao próximo mapa. Este checkpoint registra SUA cena salva atual e somente o NavMesh manual efetivamente referenciado (DungeonManualNavigation 2/DungeonNavigation.asset, GUID64420fbf7402b8c41a00f303e87c52aa) com metas. Versões manuais antigas e backups continuam locais, sem inclusão indiscriminada. Nenhum modelo movido por código, nenhuma regeneração da dungeon.
+
+Validação nativa da ferramenta seguinte, na cópia, confirmou que adicionar progressão preserva todas as matrizes dos MeshRenderers existentes, rotação/lente da câmera e caminho do NavMesh manual. MainMenu permaneceu byte a byte; SampleScene não existe atualmente e não foi criada. Verificações de colisão CP18–20 e retorno positivo do usuário são evidências anteriores; este checkpoint não promete uma nova partida humana.
+
+Próximo: finalizar testes Play Mode das três fases e registrar ferramentas/scripts/cena nova no CP24. Não refazer a edição manual pelo JSON inicial. Sem push/merge.
