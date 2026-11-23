@@ -2,7 +2,9 @@
 
 ## Cena pronta
 
-Abra `Assets/Scenes/DungeonGuarnicao.unity`, entre em Play e use **Iniciar/Enter**. A cena reaproveita jogador, câmera, interface, inimigos, habilidades e cinco ondas da arena original. Ela é um mapa independente de teste; a seleção normal do menu continua apontando para a arena aprovada.
+Abra `Assets/Scenes/DungeonGuarnicao.unity` e entre em **Play**. A partida inicia automaticamente, o HUD aparece e movimento/mira ficam disponíveis; a primeira onda mantém o intervalo inicial existente. Não é necessário passar pelo menu principal nem clicar em Iniciar. Dê foco à janela Game para usar WASD. A cena reaproveita jogador, câmera, interface, inimigos, habilidades e cinco ondas da arena original. Ela é um mapa independente de teste; a seleção normal do menu continua apontando para a arena aprovada.
+
+Correção CP17: o gerador antigo arquivava `GameInterface` em `SourceArena_Disabled`, porque procurava um Canvas que só é criado em runtime. Isso impedia HUD/início automático e mantinha comandos desativados. O gerador agora preserva o componente de interface e valida sua ativação. A cena entregue foi reparada sem reconstruir o mapa. Para reparar uma cópia local antiga, saia do Play, abra somente DungeonGuarnicao salva e execute **Tools → Underdog → Dungeon → Repair Dungeon Interface**; o comando cria backup antes de retirar apenas a interface do grupo arquivado. Não ative `SourceArena_Disabled` inteiro.
 
 Para testar a seleção das duas classes manualmente sem regravar o menu original:
 

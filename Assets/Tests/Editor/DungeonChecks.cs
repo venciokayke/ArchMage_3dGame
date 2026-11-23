@@ -20,6 +20,7 @@ public static class DungeonChecks
         string previous=scene.path;
         if(opened)scene=EditorSceneManager.OpenScene(DungeonGenerator.Destination);
         var plan=DungeonLayout.Read();
+        DungeonGenerator.ValidateInterface(scene);
         var dungeon=scene.GetRootGameObjects().Single(g=>g.name=="Dungeon");
         var navigation=dungeon.GetComponent<ArenaNavigation>();
         var waves=UnityEngine.Object.FindFirstObjectByType<WaveManager>();

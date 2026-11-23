@@ -39,6 +39,40 @@ public static class DungeonGenerator
         if (File.Exists(Destination)&&!confirmed) throw new InvalidOperationException("Batch nao sobrescreve cenas sem -underdog-confirm-replace explicito.");
         Build(EditorSceneManager.OpenScene(Source),confirmed);
     }
+    [MenuItem("Tools/Underdog/Dungeon/Repair Dungeon Interface")]
+    public static void RepairInterface()
+    {
+        var scene=SceneManager.GetActiveScene();
+        if(EditorApplication.isPlayingOrWillChangePlaymode || Application.unityVersion!="2022.3.62f3" ||
+            scene.path!=Destination || scene.isDirty || SceneManager.sceneCount!=1)
+            throw new InvalidOperationException("Saia do Play e abra somente DungeonGuarnicao salva. Nenhuma alteracao aberta sera descartada.");
+        var ui=Objects<GameInterface>(scene).Single();
+        if(ui.enabled&&ui.gameObject.activeInHierarchy) {ValidateInterface(scene);Debug.Log("Interface da dungeon ja esta ativa; nenhuma alteracao necessaria.");return;}
+        if(!ui.enabled || !ui.gameObject.activeSelf || ui.transform.root.name!="SourceArena_Disabled" || ui.fluxo==null || ui.fluxo.menu)
+            throw new InvalidOperationException("Interface nao corresponde ao caso de arquivamento; cena preservada.");
+        BackupScene(scene.path);
+        Undo.SetTransformParent(ui.transform,null,"Restore Dungeon Interface");
+        ValidateInterface(scene);
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene))throw new IOException("Falha ao salvar reparo da interface.");
+        Debug.Log("PASS Dungeon interface repaired: HUD e inicio automatico restaurados; mapa/camera preservados.");
+    }
+    public static void RepairInterfaceBatch()
+    {
+        EditorSceneManager.OpenScene(Destination,OpenSceneMode.Single);
+        RepairInterface();
+    }
+    public static void ValidateInterface(Scene scene)
+    {
+        var ui=Objects<GameInterface>(scene).SingleOrDefault();
+        if(ui==null || !ui.enabled || !ui.gameObject.activeInHierarchy || ui.fluxo==null || !ui.fluxo.enabled || !ui.fluxo.gameObject.activeInHierarchy || ui.fluxo.menu)
+            throw new InvalidOperationException("GameInterface da dungeon precisa estar ativa fora de SourceArena_Disabled para criar o HUD e iniciar a partida.");
+    }
+    static void BackupScene(string path)
+    {
+        string backup="UserSettings/UnderdogBackups/"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(backup);
+        File.Copy(path,backup+"/"+Path.GetFileName(path));File.Copy(path+".meta",backup+"/"+Path.GetFileName(path)+".meta");
+    }
     static void Build(Scene source,bool confirmed=false)
     {
         if (Application.unityVersion != "2022.3.62f3" || EditorApplication.isPlayingOrWillChangePlaymode)
@@ -72,6 +106,7 @@ public static class DungeonGenerator
             building = EditorSceneManager.OpenScene(temporary,OpenSceneMode.Single);
             SceneManager.SetActiveScene(building);
             ArchiveSource();
+            ValidateInterface(building);
             dungeon = Group("Dungeon",null);
             parents.Clear(); counts.Clear(); occluders.Clear();
             foreach(var group in groups) parents[group] = Group(group,dungeon);
@@ -133,8 +168,7 @@ public static class DungeonGenerator
             foreach(var p in protectedPaths)if(Hash(p)!=hashes[p])throw new InvalidOperationException("Arquivo protegido alterado: "+p);
             if(exists)
             {
-                string backup="UserSettings/UnderdogBackups/"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(backup);
-                File.Copy(Destination,backup+"/DungeonGuarnicao.unity");File.Copy(Destination+".meta",backup+"/DungeonGuarnicao.unity.meta");
+                BackupScene(Destination);
             }
             if(!EditorSceneManager.SaveScene(building,Destination))throw new IOException("Falha ao salvar nova cena.");
             AssetDatabase.SaveAssets();
@@ -190,8 +224,9 @@ public static class DungeonGenerator
         foreach(var root in building.GetRootGameObjects())
         {
             if(root==archive.gameObject)continue;
+            // GameInterface creates its Canvas in Start; it must survive before that Canvas exists.
             bool keep=root.GetComponentsInChildren<Component>(true).Any(c=>c is PlayerHp || c is WaveManager || c is Camera || c is CinemachineVirtualCameraBase ||
-                c is GameFlow || c is Canvas || c is UnityEngine.EventSystems.EventSystem);
+                c is GameFlow || c is GameInterface || c is Canvas || c is UnityEngine.EventSystems.EventSystem);
             if(!keep)root.transform.SetParent(archive,true);
         }
         archive.gameObject.SetActive(false);

@@ -91836,7 +91836,6 @@ Transform:
   - {fileID: 1204808505}
   - {fileID: 1621746526}
   - {fileID: 655130161}
-  - {fileID: 2114420460}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1448262234
@@ -131043,7 +131042,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1447103554}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -132479,3 +132478,4 @@ SceneRoots:
   - {fileID: 327582717}
   - {fileID: 1447103554}
   - {fileID: 1738545365}
+  - {fileID: 2114420460}
