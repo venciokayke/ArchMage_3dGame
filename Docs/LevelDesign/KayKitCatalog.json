@@ -1,0 +1,3380 @@
+{
+    "entries": [
+        {
+            "name": "banner_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_blue.fbx",
+            "guid": "821f73c58a240e44f94a2c814f59308b",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_brown.fbx",
+            "guid": "d214461f448feb54bb57509ee4b67236",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_green.fbx",
+            "guid": "e9787b84acadc2649beba27e68517ce8",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_blue.fbx",
+            "guid": "8a4535cd51e328947a9cd65df6b27c98",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_brown.fbx",
+            "guid": "320fbe5c0a8c15646a45ff2256fa3dc2",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_green.fbx",
+            "guid": "37a870d4e5e71614b9f93f082ae95c55",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_red.fbx",
+            "guid": "d54443e7f1b810c4da9929d7ee09e5cb",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_white.fbx",
+            "guid": "b0f000dbed6bcfa48ae00775472b59dc",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternA_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternA_yellow.fbx",
+            "guid": "56dc64390ba04ea4f9b94e83c3d06cd5",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_blue.fbx",
+            "guid": "ade903147de15ed4a88a98566db09fe3",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_brown.fbx",
+            "guid": "ec986359302e3184a87bc3ba70c25227",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_green.fbx",
+            "guid": "8d5b021b0cdcf624cb4e58ff4424d572",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_red.fbx",
+            "guid": "3eb0581e708d89f429736e873892b863",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_white.fbx",
+            "guid": "5de911be35cb79448977d6b68eaf4c29",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternB_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternB_yellow.fbx",
+            "guid": "a680fdefb0c28934e985b7a527ba6e02",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_blue.fbx",
+            "guid": "a18d282e157dcad44a9bae60d12ba7bb",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_brown.fbx",
+            "guid": "5332134ba93a8dc44a2d6a685cf534f5",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_green.fbx",
+            "guid": "67af5f6e582a3c54fa48cbbc40759734",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_red.fbx",
+            "guid": "e838097ff4c9c1549ad185b5aee97851",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_white.fbx",
+            "guid": "d92385560bffc724095a5e500d5e62c7",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_patternC_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_patternC_yellow.fbx",
+            "guid": "583e96956875d0b40b6308bbaaa6a9ee",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_red.fbx",
+            "guid": "2cf2c72e85bf37841a6c2e922dd380b6",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_shield_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_blue.fbx",
+            "guid": "78e15d852bb9dd94abab728c4cf828a9",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_shield_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_brown.fbx",
+            "guid": "d5ba80b2200fc2a4383ff7fe20fc2990",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_shield_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_green.fbx",
+            "guid": "e7c01864576a79f4b8ae059e9c214c00",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_shield_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_red.fbx",
+            "guid": "13ef1e78772220842b2f558ff4d84095",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_shield_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_white.fbx",
+            "guid": "e2695696f3c79854a90675c2136c03b2",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_shield_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_shield_yellow.fbx",
+            "guid": "027a4aa8c23c30540a65c64d31811066",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 3.1960768699645998,
+                "z": 0.37410151958465578
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 2.1294314861297609,
+                "z": 0.5024768114089966
+            }
+        },
+        {
+            "name": "banner_thin_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_blue.fbx",
+            "guid": "11dc3ba21d9e6f34982ec98089a0ce4e",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_thin_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_brown.fbx",
+            "guid": "7f0ba0914bdd9e14982548be3b3c4633",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_thin_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_green.fbx",
+            "guid": "917fd97d14420e54b9ab97070588cec3",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_thin_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_red.fbx",
+            "guid": "663d43c5485c3804cb16e4311c3d52ae",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_thin_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_white.fbx",
+            "guid": "f137ef825eb712e4d8244a5d55c22790",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_thin_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_thin_yellow.fbx",
+            "guid": "0a2334856cd07e248b72ade5c960beaf",
+            "category": "Props",
+            "size": {
+                "x": 1.1000003814697266,
+                "y": 3.171128749847412,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1419055461883547,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_blue",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_blue.fbx",
+            "guid": "8746cd9f71a02fc44b12901696ac6f2e",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_brown.fbx",
+            "guid": "16503d0aca4f5b746b11cd74238b76bd",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_green.fbx",
+            "guid": "8286827ca72bda7438111fc3db0fe0a9",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_red",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_red.fbx",
+            "guid": "585e7f43c647d8a44bd3cb106ea9d2c7",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_white.fbx",
+            "guid": "5f0e17451b44f5344bd8735c999e8f36",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_triple_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_triple_yellow.fbx",
+            "guid": "763add3f0b2877741b25061cedd2e0d3",
+            "category": "Props",
+            "size": {
+                "x": 3.6999881267547609,
+                "y": 3.1960768699645998,
+                "z": 0.36231136322021487
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5344583988189697
+            }
+        },
+        {
+            "name": "banner_white",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_white.fbx",
+            "guid": "c31750bb567bb5f4ca1465ef54f6c11e",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "banner_yellow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/banner_yellow.fbx",
+            "guid": "3848e6ac85e48fe4080e7028efbb905b",
+            "category": "Props",
+            "size": {
+                "x": 1.5000004768371583,
+                "y": 3.1960768699645998,
+                "z": 0.3118899464607239
+            },
+            "center": {
+                "x": -0.0000073909759521484379,
+                "y": 2.1294314861297609,
+                "z": 0.5335826277732849
+            }
+        },
+        {
+            "name": "barrel_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrel_large.fbx",
+            "guid": "f704b0a2937d2f147b2984e579bd723c",
+            "category": "Props",
+            "size": {
+                "x": 1.7999999523162842,
+                "y": 2.000000238418579,
+                "z": 1.8000003099441529
+            },
+            "center": {
+                "x": 2.9802322387695315e-8,
+                "y": 1.0000009536743165,
+                "z": 3.715371121870703e-7
+            }
+        },
+        {
+            "name": "barrel_large_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrel_large_decorated.fbx",
+            "guid": "a1e5f49a98fb0864c89d087f40ec1cdc",
+            "category": "Props",
+            "size": {
+                "x": 1.9379570484161378,
+                "y": 2.5564534664154054,
+                "z": 1.8554450273513795
+            },
+            "center": {
+                "x": -0.05028367042541504,
+                "y": 1.276235818862915,
+                "z": 0.009028135798871518
+            }
+        },
+        {
+            "name": "barrel_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrel_small.fbx",
+            "guid": "99f3e7748496c1145928973d4a8bc126",
+            "category": "Props",
+            "size": {
+                "x": 1.0013641119003297,
+                "y": 1.017663836479187,
+                "z": 1.0013643503189088
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.5088318586349487,
+                "z": -0.000001198600671159511
+            }
+        },
+        {
+            "name": "barrel_small_stack",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrel_small_stack.fbx",
+            "guid": "d3d5ce0367f5c604f87a465e219a1862",
+            "category": "Props",
+            "size": {
+                "x": 1.8501403331756592,
+                "y": 1.7701382637023926,
+                "z": 1.0000003576278687
+            },
+            "center": {
+                "x": 0.0000012218952178955079,
+                "y": 0.8850699067115784,
+                "z": 3.9888064407023197e-8
+            }
+        },
+        {
+            "name": "barrier",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrier.fbx",
+            "guid": "4ceb3b186511c274b8c879b24493a8b3",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 1.1000001430511475,
+                "z": 0.5000003576278687
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.550000011920929,
+                "z": 1.9941381879107213e-10
+            }
+        },
+        {
+            "name": "barrier_colum_half",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrier_colum_half.fbx",
+            "guid": "c53a26ec2de50174fa9beacf84bc375e",
+            "category": "Architecture",
+            "size": {
+                "x": 2.3499999046325685,
+                "y": 1.4000002145767213,
+                "z": 0.700000524520874
+            },
+            "center": {
+                "x": -0.824999988079071,
+                "y": 0.7000000476837158,
+                "z": 9.736361050727283e-9
+            }
+        },
+        {
+            "name": "barrier_column",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrier_column.fbx",
+            "guid": "cc9be1095542cea4aa794570d3c78990",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 1.4000002145767213,
+                "z": 0.7000004053115845
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.7000000476837158,
+                "z": 9.736361050727283e-9
+            }
+        },
+        {
+            "name": "barrier_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrier_corner.fbx",
+            "guid": "4bf49a1a0673b3b49953b93f1e95a88f",
+            "category": "Architecture",
+            "size": {
+                "x": 2.394974708557129,
+                "y": 1.4000005722045899,
+                "z": 2.394975185394287
+            },
+            "center": {
+                "x": 0.8025126457214356,
+                "y": 0.6999998688697815,
+                "z": 0.8025126457214356
+            }
+        },
+        {
+            "name": "barrier_half",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/barrier_half.fbx",
+            "guid": "a48a79fc0fbd9c249b3ec61930d9483c",
+            "category": "Architecture",
+            "size": {
+                "x": 2.0,
+                "y": 1.1000001430511475,
+                "z": 0.5000004172325134
+            },
+            "center": {
+                "x": -1.0,
+                "y": 0.550000011920929,
+                "z": -4.4504069762751899e-8
+            }
+        },
+        {
+            "name": "bed_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bed_decorated.fbx",
+            "guid": "a8ce0925a5ad50543b569ef23ab690f3",
+            "category": "Props",
+            "size": {
+                "x": 2.6063222885131838,
+                "y": 1.7007958889007569,
+                "z": 3.0572478771209719
+            },
+            "center": {
+                "x": -0.5531611442565918,
+                "y": 0.8503974676132202,
+                "z": -0.02862374112010002
+            }
+        },
+        {
+            "name": "bed_floor",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bed_floor.fbx",
+            "guid": "2f6bd5c63c20b154f9bf33ce7f86b9e5",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 0.56263267993927,
+                "z": 3.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.2813158631324768,
+                "z": 4.583217361187053e-8
+            }
+        },
+        {
+            "name": "bed_frame",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bed_frame.fbx",
+            "guid": "137b2c45e7385b54b92581e34b3865a0",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 1.0626325607299805,
+                "z": 3.000000238418579
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.5313159227371216,
+                "z": -3.264693759774673e-8
+            }
+        },
+        {
+            "name": "bottle_A_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_A_brown.fbx",
+            "guid": "85413fd93044f1c42a4a3e440c1bd7da",
+            "category": "Props",
+            "size": {
+                "x": 0.36841005086898806,
+                "y": 0.8857132792472839,
+                "z": 0.36841025948524477
+            },
+            "center": {
+                "x": 7.450580596923828e-9,
+                "y": 0.4428579807281494,
+                "z": 3.478222083685978e-7
+            }
+        },
+        {
+            "name": "bottle_A_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_A_green.fbx",
+            "guid": "9ccec6ad40ae4f342825c3a95cb5acc8",
+            "category": "Props",
+            "size": {
+                "x": 0.36841005086898806,
+                "y": 0.8857132792472839,
+                "z": 0.36841025948524477
+            },
+            "center": {
+                "x": 7.450580596923828e-9,
+                "y": 0.4428579807281494,
+                "z": 3.478222083685978e-7
+            }
+        },
+        {
+            "name": "bottle_A_labeled_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_A_labeled_brown.fbx",
+            "guid": "1b3164a9389d4ef469510f887feef5b1",
+            "category": "Props",
+            "size": {
+                "x": 0.36841005086898806,
+                "y": 0.8857132792472839,
+                "z": 0.36841025948524477
+            },
+            "center": {
+                "x": 7.450580596923828e-9,
+                "y": 0.4428579807281494,
+                "z": 3.478222083685978e-7
+            }
+        },
+        {
+            "name": "bottle_A_labeled_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_A_labeled_green.fbx",
+            "guid": "8fa342609994e2e4a93ac6802cc1cd6f",
+            "category": "Props",
+            "size": {
+                "x": 0.36841005086898806,
+                "y": 0.8857132792472839,
+                "z": 0.36841025948524477
+            },
+            "center": {
+                "x": 7.450580596923828e-9,
+                "y": 0.4428579807281494,
+                "z": 3.478222083685978e-7
+            }
+        },
+        {
+            "name": "bottle_B_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_B_brown.fbx",
+            "guid": "de6e3af3ed06f9343a9b352508d3dd80",
+            "category": "Props",
+            "size": {
+                "x": 0.5527547001838684,
+                "y": 0.8857133984565735,
+                "z": 0.552754819393158
+            },
+            "center": {
+                "x": 2.9802322387695315e-8,
+                "y": 0.442857950925827,
+                "z": 3.1056930538397867e-7
+            }
+        },
+        {
+            "name": "bottle_B_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_B_green.fbx",
+            "guid": "57f97abbf770cda448c0d798f377c7e2",
+            "category": "Props",
+            "size": {
+                "x": 0.5527547001838684,
+                "y": 0.8857133984565735,
+                "z": 0.552754819393158
+            },
+            "center": {
+                "x": 2.9802322387695315e-8,
+                "y": 0.442857950925827,
+                "z": 3.1056930538397867e-7
+            }
+        },
+        {
+            "name": "bottle_C_brown",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_C_brown.fbx",
+            "guid": "389742446418d704ebb832b5f9fb1c59",
+            "category": "Props",
+            "size": {
+                "x": 0.7370062470436096,
+                "y": 0.9061973094940186,
+                "z": 0.737006425857544
+            },
+            "center": {
+                "x": 2.9802322387695315e-8,
+                "y": 0.45309990644454958,
+                "z": 4.016449111077236e-7
+            }
+        },
+        {
+            "name": "bottle_C_green",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/bottle_C_green.fbx",
+            "guid": "b8004bed21a0c4a43ac5571017d7dd53",
+            "category": "Props",
+            "size": {
+                "x": 0.7370062470436096,
+                "y": 0.9061973094940186,
+                "z": 0.737006425857544
+            },
+            "center": {
+                "x": 2.9802322387695315e-8,
+                "y": 0.45309990644454958,
+                "z": 4.016449111077236e-7
+            }
+        },
+        {
+            "name": "box_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/box_large.fbx",
+            "guid": "a3d8fe4def0c4194bb080d8f8aa5d259",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 1.5000003576278687,
+                "z": 1.5000005960464478
+            },
+            "center": {
+                "x": -2.9802322387695315e-8,
+                "y": 0.7500000596046448,
+                "z": 2.9812383672833677e-9
+            }
+        },
+        {
+            "name": "box_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/box_small.fbx",
+            "guid": "6be0ce2db091d3549aa926211480267d",
+            "category": "Props",
+            "size": {
+                "x": 1.0,
+                "y": 1.000000238418579,
+                "z": 1.0000003576278687
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.5000000596046448,
+                "z": -7.946617586185312e-9
+            }
+        },
+        {
+            "name": "box_small_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/box_small_decorated.fbx",
+            "guid": "fe09771a489cca34a9a2a6690f598ddf",
+            "category": "Props",
+            "size": {
+                "x": 1.4898664951324463,
+                "y": 1.482832431793213,
+                "z": 1.4872496128082276
+            },
+            "center": {
+                "x": -0.13306856155395509,
+                "y": 0.7414153814315796,
+                "z": 0.11085361242294312
+            }
+        },
+        {
+            "name": "box_stacked",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/box_stacked.fbx",
+            "guid": "ba063813df27b9848b84f0795bbaaf46",
+            "category": "Props",
+            "size": {
+                "x": 3.4752750396728517,
+                "y": 3.308906078338623,
+                "z": 3.6347479820251467
+            },
+            "center": {
+                "x": 0.012763798236846924,
+                "y": 1.6544523239135743,
+                "z": 0.04389384388923645
+            }
+        },
+        {
+            "name": "candle",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle.fbx",
+            "guid": "dc5c3683c66587e439876c3cf3842796",
+            "category": "Lighting",
+            "size": {
+                "x": 0.33437108993530276,
+                "y": 0.8729820847511292,
+                "z": 0.3292914927005768
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.4364910125732422,
+                "z": -0.005119028966873884
+            }
+        },
+        {
+            "name": "candle_lit",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle_lit.fbx",
+            "guid": "84e9a18931c80d444b3ff965a747885d",
+            "category": "Lighting",
+            "size": {
+                "x": 0.33437108993530276,
+                "y": 1.0510810613632203,
+                "z": 0.32929152250289919
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.5255405306816101,
+                "z": -0.005119014531373978
+            }
+        },
+        {
+            "name": "candle_melted",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle_melted.fbx",
+            "guid": "462754e6c9428e7478587dd8b1dfc3a3",
+            "category": "Lighting",
+            "size": {
+                "x": 0.33437108993530276,
+                "y": 0.7015395164489746,
+                "z": 0.329291433095932
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.3507697284221649,
+                "z": -0.00511902803555131
+            }
+        },
+        {
+            "name": "candle_thin",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle_thin.fbx",
+            "guid": "a81958c4d6856cf4fb5d5ac4a961f7aa",
+            "category": "Lighting",
+            "size": {
+                "x": 0.19318893551826478,
+                "y": 0.8729820847511292,
+                "z": 0.19025424122810365
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.4364910125732422,
+                "z": -0.002957612043246627
+            }
+        },
+        {
+            "name": "candle_thin_lit",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle_thin_lit.fbx",
+            "guid": "fabff611c0c78364789600336a2bb742",
+            "category": "Lighting",
+            "size": {
+                "x": 0.19318893551826478,
+                "y": 1.0510810613632203,
+                "z": 0.19025425612926484
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.5255405306816101,
+                "z": -0.0029575973749160768
+            }
+        },
+        {
+            "name": "candle_triple",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/candle_triple.fbx",
+            "guid": "7e8dab26dda6e514fa3d0753faeb0b9a",
+            "category": "Lighting",
+            "size": {
+                "x": 0.5011786222457886,
+                "y": 0.8729820847511292,
+                "z": 0.38992440700531008
+            },
+            "center": {
+                "x": -0.08340379595756531,
+                "y": 0.4364910125732422,
+                "z": 0.0354355089366436
+            }
+        },
+        {
+            "name": "ceiling_tile",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/ceiling_tile.fbx",
+            "guid": "57d82dfdea692c245ac8705e91716bb4",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.35000288486480715,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.07500023394823075,
+                "z": -1.2219089740028722e-8
+            }
+        },
+        {
+            "name": "chair",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/chair.fbx",
+            "guid": "c360a4139a9954f458bda724fe20bd5b",
+            "category": "Props",
+            "size": {
+                "x": 0.7500000596046448,
+                "y": 1.2265057563781739,
+                "z": 0.7500137686729431
+            },
+            "center": {
+                "x": -0.0012931227684020997,
+                "y": 0.6132528185844421,
+                "z": 9.194754397867655e-7
+            }
+        },
+        {
+            "name": "chest",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/chest.fbx",
+            "guid": "ca8029c285f758e48a177b8402f727b7",
+            "category": "Props",
+            "size": {
+                "x": 1.7000000476837159,
+                "y": 1.3000006675720215,
+                "z": 1.4458039999008179
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.6499998569488525,
+                "z": 0.02290111780166626
+            }
+        },
+        {
+            "name": "chest_gold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/chest_gold.fbx",
+            "guid": "fa79fdb89e4b8bb4c9ea44386b071a48",
+            "category": "Props",
+            "size": {
+                "x": 1.7000000476837159,
+                "y": 1.3000006675720215,
+                "z": 1.4458039999008179
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.6499998569488525,
+                "z": 0.02290111780166626
+            }
+        },
+        {
+            "name": "coin",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/coin.fbx",
+            "guid": "0c05a17f89fcccb4194d53e8db37e320",
+            "category": "Props",
+            "size": {
+                "x": 0.36001163721084597,
+                "y": 0.1250060498714447,
+                "z": 0.3600116968154907
+            },
+            "center": {
+                "x": -0.000009767711162567139,
+                "y": -7.115269227142562e-7,
+                "z": -0.000021725893020629883
+            }
+        },
+        {
+            "name": "coin_stack_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/coin_stack_large.fbx",
+            "guid": "cc80f83593b4dba4c95d69413e8fac54",
+            "category": "Props",
+            "size": {
+                "x": 1.436499834060669,
+                "y": 1.1568889617919922,
+                "z": 1.6586822271347047
+            },
+            "center": {
+                "x": 0.0010539889335632325,
+                "y": 0.578444242477417,
+                "z": 0.013761674053966999
+            }
+        },
+        {
+            "name": "coin_stack_medium",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/coin_stack_medium.fbx",
+            "guid": "2b792a80b223367478376e6ab1b0054f",
+            "category": "Props",
+            "size": {
+                "x": 0.9933726787567139,
+                "y": 0.6406731009483337,
+                "z": 1.0341086387634278
+            },
+            "center": {
+                "x": -0.05034828186035156,
+                "y": 0.32033586502075198,
+                "z": 0.009663872420787812
+            }
+        },
+        {
+            "name": "coin_stack_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/coin_stack_small.fbx",
+            "guid": "671dc4a963a93e24ab44ccdd0d4e70b3",
+            "category": "Props",
+            "size": {
+                "x": 0.9591118097305298,
+                "y": 0.4782337248325348,
+                "z": 0.8963456749916077
+            },
+            "center": {
+                "x": -0.03430832922458649,
+                "y": 0.23911619186401368,
+                "z": -0.01265648566186428
+            }
+        },
+        {
+            "name": "column",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/column.fbx",
+            "guid": "d56a33050a160b44d8ecb2c1e6ba61d2",
+            "category": "Architecture",
+            "size": {
+                "x": 0.7000000476837158,
+                "y": 1.4000002145767213,
+                "z": 0.700000524520874
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.7000000476837158,
+                "z": 9.736361050727283e-9
+            }
+        },
+        {
+            "name": "crates_stacked",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/crates_stacked.fbx",
+            "guid": "2ad365a7cf40fb64ba89bf97238c64d2",
+            "category": "Props",
+            "size": {
+                "x": 2.0891835689544679,
+                "y": 2.142296552658081,
+                "z": 2.249401569366455
+            },
+            "center": {
+                "x": 0.045412272214889529,
+                "y": 1.0711437463760377,
+                "z": -0.032547060400247577
+            }
+        },
+        {
+            "name": "floor_dirt_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_large.fbx",
+            "guid": "e09b687843dd64d47af1ad5765044976",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.20860694348812104,
+                "z": 4.0
+            },
+            "center": {
+                "x": -2.384185791015625e-7,
+                "y": 0.004302822053432465,
+                "z": 0.000012338862688920926
+            }
+        },
+        {
+            "name": "floor_dirt_large_rocky",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_large_rocky.fbx",
+            "guid": "f3cf4f425010c1a43a400414897b7a19",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.392793744802475,
+                "z": 4.0
+            },
+            "center": {
+                "x": -2.384185791015625e-7,
+                "y": 0.09639622271060944,
+                "z": 0.000012353866623016074
+            }
+        },
+        {
+            "name": "floor_dirt_small_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_A.fbx",
+            "guid": "2afb936d8a5cd77458053d086718879f",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.18640577793121339,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.00001239776611328125,
+                "y": -0.006797436624765396,
+                "z": -3.5873532056029946e-7
+            }
+        },
+        {
+            "name": "floor_dirt_small_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_B.fbx",
+            "guid": "b53d97701b623db41aedf8ae39acff6a",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.18863534927368165,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.00001239776611328125,
+                "y": -0.005682650953531265,
+                "z": -2.393443878645485e-7
+            }
+        },
+        {
+            "name": "floor_dirt_small_C",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_C.fbx",
+            "guid": "f82e12c45ddb45d4ca6c0b42154983a9",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.20860660076141358,
+                "z": 1.9999998807907105
+            },
+            "center": {
+                "x": 0.00001239776611328125,
+                "y": 0.0043029822409152988,
+                "z": -2.973221739921428e-7
+            }
+        },
+        {
+            "name": "floor_dirt_small_D",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_D.fbx",
+            "guid": "a8aa769a0aedefb4a80595a89fd93ed8",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.1384383738040924,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.00001239776611328125,
+                "y": -0.030781136825680734,
+                "z": -3.626427655945008e-7
+            }
+        },
+        {
+            "name": "floor_dirt_small_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_corner.fbx",
+            "guid": "cf12c52ef1d7e61418fee8b40d638b16",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0000123977661135,
+                "y": 0.1537916660308838,
+                "z": 2.000000238418579
+            },
+            "center": {
+                "x": 0.000006198883056640625,
+                "y": -0.023104503750801088,
+                "z": -1.229734891694534e-7
+            }
+        },
+        {
+            "name": "floor_dirt_small_weeds",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_dirt_small_weeds.fbx",
+            "guid": "3b04b732478ec584c817c8ff6cec7bb5",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.2954762876033783,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.00001239776611328125,
+                "y": 0.04773782938718796,
+                "z": -3.498503815535514e-7
+            }
+        },
+        {
+            "name": "floor_foundation_allsides",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_allsides.fbx",
+            "guid": "a7d4403edc1ab30409e5168dc1a4d29c",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.200000047683716,
+                "y": 2.0000009536743166,
+                "z": 2.200000524520874
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": -1.589324938322534e-8
+            }
+        },
+        {
+            "name": "floor_foundation_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_corner.fbx",
+            "guid": "5d625eab9f1920248a9c28c6bc837ae3",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0999999046325685,
+                "y": 2.0000007152557375,
+                "z": 2.1000006198883058
+            },
+            "center": {
+                "x": 0.050000011920928958,
+                "y": 1.0,
+                "z": 0.04999999701976776
+            }
+        },
+        {
+            "name": "floor_foundation_diagonal_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_diagonal_corner.fbx",
+            "guid": "9353ceb37c265f54398a39dee9a37cac",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0999999046325685,
+                "y": 2.0000007152557375,
+                "z": 2.1000006198883058
+            },
+            "center": {
+                "x": 0.050000011920928958,
+                "y": 1.0,
+                "z": 0.04999999701976776
+            }
+        },
+        {
+            "name": "floor_foundation_front",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_front.fbx",
+            "guid": "4e18baa514db1c44b935e611d498f418",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 2.0000007152557375,
+                "z": 2.1000006198883058
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.04999999701976776
+            }
+        },
+        {
+            "name": "floor_foundation_front_and_back",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_front_and_back.fbx",
+            "guid": "10682f20b72f35d448519775f39d31ac",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 2.0000009536743166,
+                "z": 2.200000524520874
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": -1.589324938322534e-8
+            }
+        },
+        {
+            "name": "floor_foundation_front_and_sides",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_foundation_front_and_sides.fbx",
+            "guid": "ad653b8a5e255694ca4eb2cb54addf58",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.200000047683716,
+                "y": 2.0000007152557375,
+                "z": 2.1000006198883058
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.04999999701976776
+            }
+        },
+        {
+            "name": "floor_tile_big_grate",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_big_grate.fbx",
+            "guid": "9fc06a4019b95644a9822c2edf747f7c",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 1.0500011444091797,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.47499996423721316,
+                "z": -7.738731966355772e-8
+            }
+        },
+        {
+            "name": "floor_tile_big_grate_open",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_big_grate_open.fbx",
+            "guid": "7d8bc2b6e8c8a2b4bb748b799494905b",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 1.0500011444091797,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.47499996423721316,
+                "z": -7.738731966355772e-8
+            }
+        },
+        {
+            "name": "floor_tile_big_spikes",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_big_spikes.fbx",
+            "guid": "96bba743f12bc97439f7847da31222b7",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 2.100001096725464,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.9499998688697815,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "floor_tile_extralarge_grates",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_extralarge_grates.fbx",
+            "guid": "08006cfd9a552c644b924ee79af9c983",
+            "category": "Surfaces",
+            "size": {
+                "x": 8.0,
+                "y": 1.1300020217895508,
+                "z": 8.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.41500020027160647,
+                "z": -6.761212034689379e-8
+            }
+        },
+        {
+            "name": "floor_tile_extralarge_grates_open",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_extralarge_grates_open.fbx",
+            "guid": "4f44a0ed4ff216c4682ccfa2d31dbfc6",
+            "category": "Surfaces",
+            "size": {
+                "x": 8.0,
+                "y": 1.1300020217895508,
+                "z": 8.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.41500020027160647,
+                "z": -6.761212034689379e-8
+            }
+        },
+        {
+            "name": "floor_tile_grate",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_grate.fbx",
+            "guid": "b6887d4ab358c3f48af15f53728addd0",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 1.0300005674362183,
+                "z": 2.000000238418579
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.4649999737739563,
+                "z": -7.575811622473339e-8
+            }
+        },
+        {
+            "name": "floor_tile_grate_open",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_grate_open.fbx",
+            "guid": "a3d710f3d2fe8a945840f2296b3145f3",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 1.0300005674362183,
+                "z": 2.000000238418579
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.4649999737739563,
+                "z": -7.575811622473339e-8
+            }
+        },
+        {
+            "name": "floor_tile_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_large.fbx",
+            "guid": "53df1be3c736d1e44b15d8cad938cee1",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.15000131726264954,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000409781933,
+                "z": -4.073017922934241e-9
+            }
+        },
+        {
+            "name": "floor_tile_large_rocks",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_large_rocks.fbx",
+            "guid": "c174acb104cff9248a3f6c788243472a",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.6361749768257141,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.218086838722229,
+                "z": 3.5530856479226716e-8
+            }
+        },
+        {
+            "name": "floor_tile_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small.fbx",
+            "guid": "429828ed7fc2cfe4cadecf337d7f8257",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.150000661611557,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000223517418,
+                "z": -4.073017478845031e-9
+            }
+        },
+        {
+            "name": "floor_tile_small_broken_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_broken_A.fbx",
+            "guid": "bb4764317d101574db1435debd0e25fb",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.150000661611557,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000223517418,
+                "z": -4.073017478845031e-9
+            }
+        },
+        {
+            "name": "floor_tile_small_broken_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_broken_B.fbx",
+            "guid": "17068adde642abb43bac8245969eb5bd",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.150000661611557,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000223517418,
+                "z": -4.073017478845031e-9
+            }
+        },
+        {
+            "name": "floor_tile_small_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_corner.fbx",
+            "guid": "f7d67b1b838066f4188d936ecd6a1ec9",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.150000661611557,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000223517418,
+                "z": -4.073017478845031e-9
+            }
+        },
+        {
+            "name": "floor_tile_small_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_decorated.fbx",
+            "guid": "74ee363dfe013fa418fe035b65d0d499",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.7729825377464294,
+                "z": 2.000000238418579
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.28649091720581057,
+                "z": 4.667529651669611e-8
+            }
+        },
+        {
+            "name": "floor_tile_small_weeds_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_weeds_A.fbx",
+            "guid": "189147f34cc64364c91166624ea91cdf",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.2954762279987335,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.04773777723312378,
+                "z": 7.77747111158078e-9
+            }
+        },
+        {
+            "name": "floor_tile_small_weeds_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_tile_small_weeds_B.fbx",
+            "guid": "ea21ff6ed738f0e4fac521e7e88010bf",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.29547634720802309,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": 0.04773782938718796,
+                "z": 7.777479993364978e-9
+            }
+        },
+        {
+            "name": "floor_wood_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_wood_large.fbx",
+            "guid": "547c48f35941fe24a931f182ba9f1546",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.15000130236148835,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.025000005960464479,
+                "z": -4.073017922934241e-9
+            }
+        },
+        {
+            "name": "floor_wood_large_dark",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_wood_large_dark.fbx",
+            "guid": "b67fe638fd8432c42a61500a7983e84f",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 0.15000130236148835,
+                "z": 4.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.025000005960464479,
+                "z": -4.073017922934241e-9
+            }
+        },
+        {
+            "name": "floor_wood_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_wood_small.fbx",
+            "guid": "6c8ddf0d1b3e2bb41b8d467bf166ced1",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.1500006467103958,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000409781933,
+                "z": -4.073017922934241e-9
+            }
+        },
+        {
+            "name": "floor_wood_small_dark",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/floor_wood_small_dark.fbx",
+            "guid": "a1362b14046406b4c88854581c5e00e7",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 0.1500006467103958,
+                "z": 2.0
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.02500000409781933,
+                "z": -4.073017922934241e-9
+            }
+        },
+        {
+            "name": "keg",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/keg.fbx",
+            "guid": "8c56b2c47fedbea4e87a868acf4ea3ac",
+            "category": "Props",
+            "size": {
+                "x": 1.7999999523162842,
+                "y": 2.050724506378174,
+                "z": 2.000000476837158
+            },
+            "center": {
+                "x": 9.834766387939454e-7,
+                "y": 1.0253623723983765,
+                "z": 0.024392087012529374
+            }
+        },
+        {
+            "name": "keg_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/keg_decorated.fbx",
+            "guid": "4fe8031ee627f6541b4e575472ee8d24",
+            "category": "Props",
+            "size": {
+                "x": 3.5193920135498049,
+                "y": 2.050724744796753,
+                "z": 2.000000476837158
+            },
+            "center": {
+                "x": 0.059693872928619388,
+                "y": 1.025362253189087,
+                "z": 0.024392087012529374
+            }
+        },
+        {
+            "name": "key",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/key.fbx",
+            "guid": "7ada2ad49b5d0d34baf98cd46b8e626c",
+            "category": "Props",
+            "size": {
+                "x": 0.8956595063209534,
+                "y": 0.4028790593147278,
+                "z": 0.14180314540863038
+            },
+            "center": {
+                "x": -0.2528665363788605,
+                "y": -7.301568984985352e-7,
+                "z": 1.862633247640133e-8
+            }
+        },
+        {
+            "name": "keyring",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/keyring.fbx",
+            "guid": "73ca8f94fd327a84f84f4a1f3dfa4be6",
+            "category": "Props",
+            "size": {
+                "x": 1.0310029983520508,
+                "y": 0.26137879490852358,
+                "z": 1.2093489170074463
+            },
+            "center": {
+                "x": -0.06840139627456665,
+                "y": 0.1108146384358406,
+                "z": -0.06739036738872528
+            }
+        },
+        {
+            "name": "keyring_hanging",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/keyring_hanging.fbx",
+            "guid": "d248c45cf52e7b045a89c5d5f64d524e",
+            "category": "Props",
+            "size": {
+                "x": 0.6796609163284302,
+                "y": 1.219533085823059,
+                "z": 0.3834982216358185
+            },
+            "center": {
+                "x": 0.0000017583370208740235,
+                "y": -0.586570143699646,
+                "z": 0.03276427835226059
+            }
+        },
+        {
+            "name": "pillar",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/pillar.fbx",
+            "guid": "49a500b71f2aa3f43a7f6bd2dd5bc6bd",
+            "category": "Architecture",
+            "size": {
+                "x": 1.5,
+                "y": 4.000000476837158,
+                "z": 1.5000011920928956
+            },
+            "center": {
+                "x": 0.000012040138244628906,
+                "y": 1.9999998807907105,
+                "z": 2.7818117587230519e-8
+            }
+        },
+        {
+            "name": "pillar_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/pillar_decorated.fbx",
+            "guid": "144e3a5d881b7414085657c952dafd1c",
+            "category": "Architecture",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 4.000000476837158,
+                "z": 1.7101644277572632
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 1.9999998807907105,
+                "z": 0.10508164763450623
+            }
+        },
+        {
+            "name": "plate",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/plate.fbx",
+            "guid": "523b4bc8b62be574c9472fb7f94e531b",
+            "category": "Props",
+            "size": {
+                "x": 0.9705765247344971,
+                "y": 0.12940934300422669,
+                "z": 0.9705765247344971
+            },
+            "center": {
+                "x": 0.00017373263835906982,
+                "y": 0.06470537930727005,
+                "z": -0.0005555196548812091
+            }
+        },
+        {
+            "name": "plate_food_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/plate_food_A.fbx",
+            "guid": "de3a4346399640648a8a9f40a8552cf7",
+            "category": "Props",
+            "size": {
+                "x": 1.0249786376953126,
+                "y": 0.7875463366508484,
+                "z": 0.9706047773361206
+            },
+            "center": {
+                "x": 0.02737477421760559,
+                "y": 0.3937738537788391,
+                "z": -0.0005695178406313062
+            }
+        },
+        {
+            "name": "plate_food_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/plate_food_B.fbx",
+            "guid": "b347f228a140c254d90f6b145e73b321",
+            "category": "Props",
+            "size": {
+                "x": 0.9705765247344971,
+                "y": 0.2361053079366684,
+                "z": 0.9705765843391419
+            },
+            "center": {
+                "x": 0.00017373263835906982,
+                "y": 0.1180533617734909,
+                "z": -0.000555510981939733
+            }
+        },
+        {
+            "name": "plate_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/plate_small.fbx",
+            "guid": "47bf5abf59a6b3849b190d549aacc878",
+            "category": "Props",
+            "size": {
+                "x": 0.48528826236724856,
+                "y": 0.12940919399261475,
+                "z": 0.4852882921695709
+            },
+            "center": {
+                "x": 0.0001669749617576599,
+                "y": 0.06470537930727005,
+                "z": -0.0005509822512976825
+            }
+        },
+        {
+            "name": "plate_stack",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/plate_stack.fbx",
+            "guid": "5f54e6c1cca37f540b13fb89c64f2888",
+            "category": "Props",
+            "size": {
+                "x": 0.9970544576644898,
+                "y": 0.5638734698295593,
+                "z": 1.001969337463379
+            },
+            "center": {
+                "x": -0.006311178207397461,
+                "y": 0.2819374203681946,
+                "z": -0.0012856262037530542
+            }
+        },
+        {
+            "name": "rubble_half",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/rubble_half.fbx",
+            "guid": "f32fc37e92c75384b99d263e8ab47bec",
+            "category": "Props",
+            "size": {
+                "x": 3.9996535778045656,
+                "y": 3.5000007152557375,
+                "z": 3.0000007152557375
+            },
+            "center": {
+                "x": -1.9998267889022828,
+                "y": 1.7499998807907105,
+                "z": -0.016303373500704767
+            }
+        },
+        {
+            "name": "rubble_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/rubble_large.fbx",
+            "guid": "7039579d03e18394d98808d7ba27e7a6",
+            "category": "Props",
+            "size": {
+                "x": 8.129274368286133,
+                "y": 3.496088743209839,
+                "z": 3.183109998703003
+            },
+            "center": {
+                "x": 0.004219770431518555,
+                "y": 1.7480438947677613,
+                "z": 0.005900906398892403
+            }
+        },
+        {
+            "name": "shelf_large",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/shelf_large.fbx",
+            "guid": "d31b1a077c257924f952e3484cb56aaa",
+            "category": "Props",
+            "size": {
+                "x": 2.0,
+                "y": 0.44999995827674868,
+                "z": 0.5000000596046448
+            },
+            "center": {
+                "x": 0.0,
+                "y": -0.1250004917383194,
+                "z": 0.2499999701976776
+            }
+        },
+        {
+            "name": "shelf_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/shelf_small.fbx",
+            "guid": "84e798949054d4d4d9a301e3551960b2",
+            "category": "Props",
+            "size": {
+                "x": 1.0,
+                "y": 0.40000006556510928,
+                "z": 0.5000001192092896
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": -0.1000000536441803,
+                "z": 0.2499999701976776
+            }
+        },
+        {
+            "name": "shelf_small_candles",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/shelf_small_candles.fbx",
+            "guid": "1a21ba5aa34c58848a45db24d20dcbd6",
+            "category": "Props",
+            "size": {
+                "x": 1.0,
+                "y": 0.994198739528656,
+                "z": 0.5000002384185791
+            },
+            "center": {
+                "x": 1.4901161193847657e-8,
+                "y": 0.19709928333759309,
+                "z": 0.2500000298023224
+            }
+        },
+        {
+            "name": "shelves",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/shelves.fbx",
+            "guid": "b4fd204ef04deef49a8548adcd1fb6b1",
+            "category": "Props",
+            "size": {
+                "x": 2.0,
+                "y": 1.9499999284744263,
+                "z": 0.500000536441803
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.7249997854232789,
+                "z": 0.4999999701976776
+            }
+        },
+        {
+            "name": "stairs",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs.fbx",
+            "guid": "29205cff4fd1664409dc04f4fb580322",
+            "category": "Surfaces",
+            "size": {
+                "x": 5.0,
+                "y": 5.100000381469727,
+                "z": 4.000001907348633
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.549999713897705,
+                "z": 1.9999998807907105
+            }
+        },
+        {
+            "name": "stairs_long",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_long.fbx",
+            "guid": "2ad5c73ad57820241b026cdb733e534c",
+            "category": "Surfaces",
+            "size": {
+                "x": 5.0,
+                "y": 5.100001335144043,
+                "z": 8.000001907348633
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.549999237060547,
+                "z": 4.0
+            }
+        },
+        {
+            "name": "stairs_long_modular_center",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_long_modular_center.fbx",
+            "guid": "d735a218997a47542aa34480e7e0c28b",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 4.000001430511475,
+                "z": 8.000001907348633
+            },
+            "center": {
+                "x": -2.9802322387695315e-8,
+                "y": 1.9999994039535523,
+                "z": 4.0
+            }
+        },
+        {
+            "name": "stairs_long_modular_left",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_long_modular_left.fbx",
+            "guid": "911de909be910f24db5de3f3160a9943",
+            "category": "Surfaces",
+            "size": {
+                "x": 1.500000238418579,
+                "y": 5.100001335144043,
+                "z": 8.000001907348633
+            },
+            "center": {
+                "x": 1.7500001192092896,
+                "y": 2.549999237060547,
+                "z": 4.0
+            }
+        },
+        {
+            "name": "stairs_long_modular_right",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_long_modular_right.fbx",
+            "guid": "85a55b89d45018e48879d12f93adeb0d",
+            "category": "Surfaces",
+            "size": {
+                "x": 1.5,
+                "y": 5.100001335144043,
+                "z": 8.000001907348633
+            },
+            "center": {
+                "x": -1.75,
+                "y": 2.549999237060547,
+                "z": 4.0
+            }
+        },
+        {
+            "name": "stairs_modular_center",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_modular_center.fbx",
+            "guid": "fbb59101ad6a09e418155af1165b2866",
+            "category": "Surfaces",
+            "size": {
+                "x": 2.0,
+                "y": 4.000000476837158,
+                "z": 4.000000953674316
+            },
+            "center": {
+                "x": -2.9802322387695315e-8,
+                "y": 1.9999996423721314,
+                "z": 2.0
+            }
+        },
+        {
+            "name": "stairs_modular_left",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_modular_left.fbx",
+            "guid": "c1bcc55b0977eaf4d850898210dd21c2",
+            "category": "Surfaces",
+            "size": {
+                "x": 1.500000238418579,
+                "y": 5.100000381469727,
+                "z": 4.000001907348633
+            },
+            "center": {
+                "x": 1.7500001192092896,
+                "y": 2.549999713897705,
+                "z": 1.9999998807907105
+            }
+        },
+        {
+            "name": "stairs_modular_right",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_modular_right.fbx",
+            "guid": "fc627c709b05f7f43971b5804b7c5a7a",
+            "category": "Surfaces",
+            "size": {
+                "x": 1.5,
+                "y": 5.100000381469727,
+                "z": 4.000001907348633
+            },
+            "center": {
+                "x": -1.75,
+                "y": 2.549999713897705,
+                "z": 2.0
+            }
+        },
+        {
+            "name": "stairs_narrow",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_narrow.fbx",
+            "guid": "8df4207bbbffa0e45bd63e550b73f0a5",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 5.100000381469727,
+                "z": 4.000001907348633
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.549999713897705,
+                "z": 1.9999998807907105
+            }
+        },
+        {
+            "name": "stairs_wall_left",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_wall_left.fbx",
+            "guid": "efd4f38d9af2338499e0c9b2ea1d8264",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 5.100001335144043,
+                "z": 5.000001430511475
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.549999952316284,
+                "z": 2.0
+            }
+        },
+        {
+            "name": "stairs_wall_right",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_wall_right.fbx",
+            "guid": "712f6fc98ac3103478931acfe18a7b77",
+            "category": "Surfaces",
+            "size": {
+                "x": 4.0,
+                "y": 5.100001335144043,
+                "z": 5.000001430511475
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.549999952316284,
+                "z": 2.0
+            }
+        },
+        {
+            "name": "stairs_walled",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_walled.fbx",
+            "guid": "be97efeab0ab172428ad8f939732f302",
+            "category": "Surfaces",
+            "size": {
+                "x": 5.0,
+                "y": 4.000000953674316,
+                "z": 4.000001430511475
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 1.9999998807907105,
+                "z": 2.0
+            }
+        },
+        {
+            "name": "stairs_wide",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_wide.fbx",
+            "guid": "3f73ac675beef56479703ccc171e7a0f",
+            "category": "Surfaces",
+            "size": {
+                "x": 7.0,
+                "y": 5.100000381469727,
+                "z": 4.000001907348633
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.549999713897705,
+                "z": 1.9999998807907105
+            }
+        },
+        {
+            "name": "stairs_wood",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_wood.fbx",
+            "guid": "a08070fdff7a8ae4e983656e8c4e3497",
+            "category": "Surfaces",
+            "size": {
+                "x": 3.299999952316284,
+                "y": 4.05000114440918,
+                "z": 6.000000953674316
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0249996185302736,
+                "z": 3.0
+            }
+        },
+        {
+            "name": "stairs_wood_decorated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stairs_wood_decorated.fbx",
+            "guid": "d89585656047dbd4998576e3fbaace6b",
+            "category": "Surfaces",
+            "size": {
+                "x": 3.299999952316284,
+                "y": 4.05000114440918,
+                "z": 6.000000953674316
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0249996185302736,
+                "z": 3.0
+            }
+        },
+        {
+            "name": "stool",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/stool.fbx",
+            "guid": "42e336cdd1fa3e34192aee3a04835c63",
+            "category": "Props",
+            "size": {
+                "x": 0.7500000596046448,
+                "y": 0.5000001788139343,
+                "z": 0.7500115633010864
+            },
+            "center": {
+                "x": -0.0012931227684020997,
+                "y": 0.2500000298023224,
+                "z": 0.0000018884741166402819
+            }
+        },
+        {
+            "name": "sword_shield",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/sword_shield.fbx",
+            "guid": "28a5828369ecbe34aa0eb728cc107d0b",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 1.6674466133117676,
+                "z": 0.335742712020874
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 0.018711911514401437,
+                "z": 0.08329753577709198
+            }
+        },
+        {
+            "name": "sword_shield_broken",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/sword_shield_broken.fbx",
+            "guid": "69a818564206f9a41ba48c68ccbe7c4d",
+            "category": "Props",
+            "size": {
+                "x": 1.4256415367126465,
+                "y": 1.962296962738037,
+                "z": 0.3357428014278412
+            },
+            "center": {
+                "x": 0.04577937722206116,
+                "y": 0.18815036118030549,
+                "z": 0.08329755812883377
+            }
+        },
+        {
+            "name": "sword_shield_gold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/sword_shield_gold.fbx",
+            "guid": "b97f137508d9d5940bdfe1f8812c5521",
+            "category": "Props",
+            "size": {
+                "x": 2.2320024967193605,
+                "y": 1.6674466133117676,
+                "z": 0.335742712020874
+            },
+            "center": {
+                "x": -0.0000019073486328125,
+                "y": 0.018711911514401437,
+                "z": 0.08329753577709198
+            }
+        },
+        {
+            "name": "table_long",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long.fbx",
+            "guid": "5bd868a23b91c9f4b8662450caa706d8",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.0000011920928956,
+                "z": 4.000000476837158
+            },
+            "center": {
+                "x": 1.7881393432617188e-7,
+                "y": 0.5000000596046448,
+                "z": 8.146034957690063e-8
+            }
+        },
+        {
+            "name": "table_long_broken",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long_broken.fbx",
+            "guid": "5075be61f2b4c564daf759b034d71964",
+            "category": "Props",
+            "size": {
+                "x": 2.4091973304748537,
+                "y": 1.2662690877914429,
+                "z": 4.404514312744141
+            },
+            "center": {
+                "x": 0.18619340658187867,
+                "y": 0.6331339478492737,
+                "z": 0.026232583448290826
+            }
+        },
+        {
+            "name": "table_long_decorated_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long_decorated_A.fbx",
+            "guid": "19987c228ddc9b244a336e64afacb637",
+            "category": "Props",
+            "size": {
+                "x": 2.058642864227295,
+                "y": 1.8857152462005616,
+                "z": 4.000000953674316
+            },
+            "center": {
+                "x": 0.0014972686767578126,
+                "y": 0.9428570866584778,
+                "z": 1.5361092664534227e-7
+            }
+        },
+        {
+            "name": "table_long_decorated_C",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long_decorated_C.fbx",
+            "guid": "62b912ec5020a5944ac0670ab7f0b964",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 2.767568588256836,
+                "z": 4.025070667266846
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 1.3837836980819703,
+                "z": -0.012534631416201592
+            }
+        },
+        {
+            "name": "table_long_tablecloth",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long_tablecloth.fbx",
+            "guid": "e8c380521aa7cc5488d293ae96381c3a",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.0000011920928956,
+                "z": 4.000000476837158
+            },
+            "center": {
+                "x": 1.7881393432617188e-7,
+                "y": 0.5000000596046448,
+                "z": 8.146034957690063e-8
+            }
+        },
+        {
+            "name": "table_long_tablecloth_decorated_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_long_tablecloth_decorated_A.fbx",
+            "guid": "c264fa006227cc04bab483fd9bb5e057",
+            "category": "Props",
+            "size": {
+                "x": 2.058642864227295,
+                "y": 1.8857152462005616,
+                "z": 4.000000953674316
+            },
+            "center": {
+                "x": 0.0014972686767578126,
+                "y": 0.9428570866584778,
+                "z": 1.5361092664534227e-7
+            }
+        },
+        {
+            "name": "table_medium",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_medium.fbx",
+            "guid": "5b5c83fdd0e69c14d8ff95eaa8a86cb9",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.0000005960464478,
+                "z": 2.0000007152557375
+            },
+            "center": {
+                "x": -1.7881393432617188e-7,
+                "y": 0.5,
+                "z": 2.0066963202225453e-7
+            }
+        },
+        {
+            "name": "table_medium_broken",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_medium_broken.fbx",
+            "guid": "63e497513a41fb146a34fde0a7e4cc9b",
+            "category": "Props",
+            "size": {
+                "x": 2.2767157554626467,
+                "y": 0.9717636108398438,
+                "z": 2.4283928871154787
+            },
+            "center": {
+                "x": -0.08750790357589722,
+                "y": 0.4840555191040039,
+                "z": 0.25356733798980715
+            }
+        },
+        {
+            "name": "table_medium_decorated_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_medium_decorated_A.fbx",
+            "guid": "c09b9ac767cc48e4695dfc4f7877667a",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.8857148885726929,
+                "z": 2.0000007152557375
+            },
+            "center": {
+                "x": -1.7881393432617188e-7,
+                "y": 0.9428571462631226,
+                "z": 2.728202161961235e-7
+            }
+        },
+        {
+            "name": "table_medium_tablecloth",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_medium_tablecloth.fbx",
+            "guid": "d1f4873195dc0264d9e527a2b35b1594",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.0000005960464478,
+                "z": 2.0000007152557375
+            },
+            "center": {
+                "x": -1.7881393432617188e-7,
+                "y": 0.5,
+                "z": 1.410649872468639e-7
+            }
+        },
+        {
+            "name": "table_medium_tablecloth_decorated_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_medium_tablecloth_decorated_B.fbx",
+            "guid": "31b29331c10d5084780f914c864765f5",
+            "category": "Props",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 1.8857148885726929,
+                "z": 2.0000007152557375
+            },
+            "center": {
+                "x": -1.7881393432617188e-7,
+                "y": 0.9428571462631226,
+                "z": 2.1321557142073289e-7
+            }
+        },
+        {
+            "name": "table_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_small.fbx",
+            "guid": "6db264eeaa9c8a04cabb72f298a12303",
+            "category": "Props",
+            "size": {
+                "x": 1.0000001192092896,
+                "y": 1.0000003576278687,
+                "z": 1.0000001192092896
+            },
+            "center": {
+                "x": 0.000818982720375061,
+                "y": 0.5,
+                "z": -0.00020060737733729184
+            }
+        },
+        {
+            "name": "table_small_decorated_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_small_decorated_A.fbx",
+            "guid": "e7fe4335f7f9f514ebb56964f1fd0a71",
+            "category": "Props",
+            "size": {
+                "x": 1.0390169620513917,
+                "y": 1.6213001012802125,
+                "z": 1.2112393379211426
+            },
+            "center": {
+                "x": 0.020327404141426088,
+                "y": 0.8106498122215271,
+                "z": -0.015560435131192208
+            }
+        },
+        {
+            "name": "table_small_decorated_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/table_small_decorated_B.fbx",
+            "guid": "1f091bf3b0ec3024abd306f0560610a9",
+            "category": "Props",
+            "size": {
+                "x": 1.012519121170044,
+                "y": 2.156888723373413,
+                "z": 1.0000003576278687
+            },
+            "center": {
+                "x": -0.0030291378498077394,
+                "y": 1.078444242477417,
+                "z": -0.00020051313913427293
+            }
+        },
+        {
+            "name": "torch",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/torch.fbx",
+            "guid": "463a9c136be194546adf8f49aabd27b8",
+            "category": "Lighting",
+            "size": {
+                "x": 0.5502833127975464,
+                "y": 1.04160475730896,
+                "z": 0.5502834916114807
+            },
+            "center": {
+                "x": -1.4901161193847657e-8,
+                "y": 0.12575663626194,
+                "z": -1.1362209306753357e-7
+            }
+        },
+        {
+            "name": "torch_lit",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/torch_lit.fbx",
+            "guid": "009e36d4f1f36a844ae9b2188c264fb7",
+            "category": "Lighting",
+            "size": {
+                "x": 0.5502833127975464,
+                "y": 1.1257927417755128,
+                "z": 0.5502834916114807
+            },
+            "center": {
+                "x": -1.4901161193847657e-8,
+                "y": 0.16785062849521638,
+                "z": -1.0676411221766102e-7
+            }
+        },
+        {
+            "name": "torch_mounted",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/torch_mounted.fbx",
+            "guid": "776bfc0fd0cb4444a9cef478a5734799",
+            "category": "Lighting",
+            "size": {
+                "x": 0.5502833127975464,
+                "y": 1.0624668598175049,
+                "z": 0.6158406138420105
+            },
+            "center": {
+                "x": -0.000005140900611877441,
+                "y": 0.15042629837989808,
+                "z": 0.3079202473163605
+            }
+        },
+        {
+            "name": "trunk_large_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_large_A.fbx",
+            "guid": "391b27636da73204591d23eff4196a45",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 1.0000003576278687,
+                "z": 1.3000000715255738
+            },
+            "center": {
+                "x": -4.470348358154297e-7,
+                "y": 0.4999997615814209,
+                "z": -7.232023904180096e-7
+            }
+        },
+        {
+            "name": "trunk_large_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_large_B.fbx",
+            "guid": "298778486765241499f488a9b0139211",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 1.0000003576278687,
+                "z": 1.3000000715255738
+            },
+            "center": {
+                "x": -4.470348358154297e-7,
+                "y": 0.4999997615814209,
+                "z": -7.232023904180096e-7
+            }
+        },
+        {
+            "name": "trunk_large_C",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_large_C.fbx",
+            "guid": "42d5b0dbcf7538d41b363e9b0fe461aa",
+            "category": "Props",
+            "size": {
+                "x": 1.5,
+                "y": 1.0000003576278687,
+                "z": 1.3000000715255738
+            },
+            "center": {
+                "x": -4.470348358154297e-7,
+                "y": 0.4999997615814209,
+                "z": -7.232023904180096e-7
+            }
+        },
+        {
+            "name": "trunk_medium_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_medium_A.fbx",
+            "guid": "b699fca4bf3f7b8458070f9ccad19afe",
+            "category": "Props",
+            "size": {
+                "x": 0.9530383348464966,
+                "y": 0.726469099521637,
+                "z": 0.8750506043434143
+            },
+            "center": {
+                "x": -3.129243850708008e-7,
+                "y": 0.3632342517375946,
+                "z": -4.474611046134669e-7
+            }
+        },
+        {
+            "name": "trunk_medium_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_medium_B.fbx",
+            "guid": "38c0ea6186aac4546a186ef51b59c023",
+            "category": "Props",
+            "size": {
+                "x": 0.9530383348464966,
+                "y": 0.726469099521637,
+                "z": 0.8750506043434143
+            },
+            "center": {
+                "x": -3.129243850708008e-7,
+                "y": 0.3632342517375946,
+                "z": -4.474611046134669e-7
+            }
+        },
+        {
+            "name": "trunk_medium_C",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_medium_C.fbx",
+            "guid": "7854a1c110958494281e24d2c28fc59b",
+            "category": "Props",
+            "size": {
+                "x": 0.9530383348464966,
+                "y": 0.726469099521637,
+                "z": 0.8750506043434143
+            },
+            "center": {
+                "x": -3.129243850708008e-7,
+                "y": 0.3632342517375946,
+                "z": -4.474611046134669e-7
+            }
+        },
+        {
+            "name": "trunk_small_A",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_small_A.fbx",
+            "guid": "14b84a790a19cc34dad4c55f517c7021",
+            "category": "Props",
+            "size": {
+                "x": 0.6753588914871216,
+                "y": 0.4843127429485321,
+                "z": 0.5833670496940613
+            },
+            "center": {
+                "x": -2.086162567138672e-7,
+                "y": 0.24215617775917054,
+                "z": -3.1817560852687168e-7
+            }
+        },
+        {
+            "name": "trunk_small_B",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_small_B.fbx",
+            "guid": "f008fe0bdc1148147be6366f6238f443",
+            "category": "Props",
+            "size": {
+                "x": 0.6753588914871216,
+                "y": 0.4843127429485321,
+                "z": 0.5833670496940613
+            },
+            "center": {
+                "x": -2.086162567138672e-7,
+                "y": 0.24215617775917054,
+                "z": -3.1817560852687168e-7
+            }
+        },
+        {
+            "name": "trunk_small_C",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/trunk_small_C.fbx",
+            "guid": "f0e22b82c4b9cc541a984094ae3b7962",
+            "category": "Props",
+            "size": {
+                "x": 0.6753588914871216,
+                "y": 0.4843127429485321,
+                "z": 0.5833670496940613
+            },
+            "center": {
+                "x": -2.086162567138672e-7,
+                "y": 0.24215617775917054,
+                "z": -3.1817560852687168e-7
+            }
+        },
+        {
+            "name": "wall",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall.fbx",
+            "guid": "701d894168141d648bc40de782721d37",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.000001311302185
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": -1.9841763787553647e-9
+            }
+        },
+        {
+            "name": "wall_Tsplit",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_Tsplit.fbx",
+            "guid": "26f50abf7df832e469333823fd90b710",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.000000953674316,
+                "z": 2.500063180923462
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 0.7500301599502564
+            }
+        },
+        {
+            "name": "wall_Tsplit_sloped",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_Tsplit_sloped.fbx",
+            "guid": "f30adee319993d843a9043e443444ab4",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.000000476837158,
+                "z": 2.5000011920928957
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.9999998807907105,
+                "z": 0.7499993443489075
+            }
+        },
+        {
+            "name": "wall_arched",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_arched.fbx",
+            "guid": "9eee3c9f00d5c6640a50e6b901aea81e",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000017881393433
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.0,
+                "z": 3.2584136988589309e-7
+            }
+        },
+        {
+            "name": "wall_archedwindow_gated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_archedwindow_gated.fbx",
+            "guid": "04cf3832b8311644fba9661606c9d8e9",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_archedwindow_gated_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_archedwindow_gated_scaffold.fbx",
+            "guid": "f94ac0df1d2b8084f9768141ee3aa794",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_archedwindow_open",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_archedwindow_open.fbx",
+            "guid": "e6cafad2d6ac5e043be6f4cb27bf830e",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.000001311302185
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": -1.9841763787553647e-9
+            }
+        },
+        {
+            "name": "wall_broken",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_broken.fbx",
+            "guid": "2fb80f97c6783d640a37d315bc8e840b",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_corner",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_corner.fbx",
+            "guid": "b1a5d489be6b774419b66daa0654a951",
+            "category": "Architecture",
+            "size": {
+                "x": 2.5,
+                "y": 4.000000953674316,
+                "z": 2.5000624656677248
+            },
+            "center": {
+                "x": 0.75,
+                "y": 2.0,
+                "z": 0.7500304579734802
+            }
+        },
+        {
+            "name": "wall_corner_gated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_corner_gated.fbx",
+            "guid": "bfb96b8273dcfba4c9a9d4fb90fd7408",
+            "category": "Architecture",
+            "size": {
+                "x": 2.5000152587890627,
+                "y": 4.000000953674316,
+                "z": 2.5000622272491457
+            },
+            "center": {
+                "x": 0.7499923706054688,
+                "y": 2.0,
+                "z": 0.750030517578125
+            }
+        },
+        {
+            "name": "wall_corner_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_corner_scaffold.fbx",
+            "guid": "f878802915d871f498aa1aadd5adcb81",
+            "category": "Architecture",
+            "size": {
+                "x": 2.5,
+                "y": 4.000000953674316,
+                "z": 2.5000622272491457
+            },
+            "center": {
+                "x": 0.75,
+                "y": 2.0,
+                "z": 0.750030517578125
+            }
+        },
+        {
+            "name": "wall_corner_small",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_corner_small.fbx",
+            "guid": "f81d704bae087ee48aca492024bd7a78",
+            "category": "Architecture",
+            "size": {
+                "x": 1.5000014305114747,
+                "y": 4.000000476837158,
+                "z": 1.5000630617141724
+            },
+            "center": {
+                "x": 0.2500007152557373,
+                "y": 2.0,
+                "z": 0.2500309646129608
+            }
+        },
+        {
+            "name": "wall_cracked",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_cracked.fbx",
+            "guid": "e83c1e00926c14d42b5d5948c1a01e36",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.2593902349472047
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 2.6623672511050247e-7
+            }
+        },
+        {
+            "name": "wall_crossing",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_crossing.fbx",
+            "guid": "ecf77c16c19082b41b0b37c06496abdd",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.000000953674316,
+                "z": 4.000062465667725
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.000000238418579,
+                "z": 0.000030485791285173036
+            }
+        },
+        {
+            "name": "wall_doorway",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_doorway.fbx",
+            "guid": "a129eda9f4adc2a449e97f13958fd152",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.9999998807907105,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "wall_doorway_Tsplit",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_doorway_Tsplit.fbx",
+            "guid": "50e908b0d4b2f2e4280e93970fcd56eb",
+            "category": "Architecture",
+            "size": {
+                "x": 8.0,
+                "y": 4.000000953674316,
+                "z": 2.5000624656677248
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 0.7500304579734802
+            }
+        },
+        {
+            "name": "wall_doorway_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_doorway_scaffold.fbx",
+            "guid": "38b715d7ace7d0b44bf4d43114e6041e",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.9999998807907105,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "wall_doorway_sides",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_doorway_sides.fbx",
+            "guid": "ea34d6f4edb28454db3916083180e422",
+            "category": "Architecture",
+            "size": {
+                "x": 5.000000953674316,
+                "y": 4.000001430511475,
+                "z": 4.000001430511475
+            },
+            "center": {
+                "x": 1.1920928955078126e-7,
+                "y": 2.0,
+                "z": -3.178649876645068e-8
+            }
+        },
+        {
+            "name": "wall_endcap",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_endcap.fbx",
+            "guid": "bc82e57a1cf7746459d9af48f782d194",
+            "category": "Architecture",
+            "size": {
+                "x": 1.0669052600860596,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": -0.5334526300430298,
+                "y": 2.0,
+                "z": -4.6687659960298336e-8
+            }
+        },
+        {
+            "name": "wall_gated",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_gated.fbx",
+            "guid": "d432832ff0608ff43995264c1397e8ac",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_half",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_half.fbx",
+            "guid": "0e620387ccb72b2489febd665540c2d9",
+            "category": "Architecture",
+            "size": {
+                "x": 2.000000476837158,
+                "y": 4.0,
+                "z": 1.0000019073486329
+            },
+            "center": {
+                "x": -1.0,
+                "y": 2.0,
+                "z": -3.298097226434038e-7
+            }
+        },
+        {
+            "name": "wall_half_endcap",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_half_endcap.fbx",
+            "guid": "0b690a672dcab0041b05a3cfa2ad29fb",
+            "category": "Architecture",
+            "size": {
+                "x": 2.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 1.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_half_endcap_sloped",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_half_endcap_sloped.fbx",
+            "guid": "fc59757bd7e695f4bb8907f9cafe5e7c",
+            "category": "Architecture",
+            "size": {
+                "x": 2.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 1.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_open_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_open_scaffold.fbx",
+            "guid": "e8af6afb45dd8724fae2a4052004f3a9",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_pillar",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_pillar.fbx",
+            "guid": "e6835343ad998b94f880f5f25523fc03",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.000000476837158,
+                "z": 1.5000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 1.9999998807907105,
+                "z": -3.178652718816011e-8
+            }
+        },
+        {
+            "name": "wall_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_scaffold.fbx",
+            "guid": "14d592947e2dedb4e9851128e82f1a3c",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_shelves",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_shelves.fbx",
+            "guid": "0963d3b1162a07b4d89f7b4464bae48d",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.3676012754440308
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 0.18380004167556764
+            }
+        },
+        {
+            "name": "wall_sloped",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_sloped.fbx",
+            "guid": "073ebaede356d3b429e8ccd60b83345b",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_window_closed",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_window_closed.fbx",
+            "guid": "d4019072b7dde7b449c0e103e5d167a5",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_window_closed_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_window_closed_scaffold.fbx",
+            "guid": "fc7abea86e7b6734dac9457795a7f538",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_window_open",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_window_open.fbx",
+            "guid": "753c48ca95bb64a44be04aaf61f705f2",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        },
+        {
+            "name": "wall_window_open_scaffold",
+            "path": "Assets/Assets_Externos/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/wall_window_open_scaffold.fbx",
+            "guid": "a882dc6e9f4e9d54c9f16e35a95d5360",
+            "category": "Architecture",
+            "size": {
+                "x": 4.0,
+                "y": 4.0,
+                "z": 1.0000011920928956
+            },
+            "center": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 1.2916984815092292e-8
+            }
+        }
+    ]
+}

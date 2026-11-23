@@ -1,0 +1,799 @@
+{
+  "version": 1,
+  "rooms": [
+    {
+      "id": "R1",
+      "title": "Entrada",
+      "theme": "entry",
+      "x": -12,
+      "z": -30,
+      "width": 12,
+      "depth": 10
+    },
+    {
+      "id": "R3",
+      "title": "Guarnição",
+      "theme": "guard",
+      "x": -36,
+      "z": -10,
+      "width": 16,
+      "depth": 14
+    },
+    {
+      "id": "R4",
+      "title": "Salão central",
+      "theme": "hall",
+      "x": -10,
+      "z": -8,
+      "width": 20,
+      "depth": 18
+    },
+    {
+      "id": "R5",
+      "title": "Depósito / arquivo",
+      "theme": "store",
+      "x": 20,
+      "z": -16,
+      "width": 14,
+      "depth": 12
+    },
+    {
+      "id": "R6",
+      "title": "Câmara ritual",
+      "theme": "ritual",
+      "x": 20,
+      "z": 8,
+      "width": 14,
+      "depth": 14
+    },
+    {
+      "id": "R7",
+      "title": "Galeria em ruínas",
+      "theme": "crypt",
+      "x": -34,
+      "z": 18,
+      "width": 16,
+      "depth": 12
+    },
+    {
+      "id": "R8",
+      "title": "Salão final",
+      "theme": "final",
+      "x": -4,
+      "z": 24,
+      "width": 20,
+      "depth": 14
+    }
+  ],
+  "corridors": [
+    {
+      "id": "C01",
+      "title": "Corredor da guarnição",
+      "theme": "corridor",
+      "x": -8,
+      "z": -20,
+      "width": 6,
+      "depth": 12
+    },
+    {
+      "id": "C02",
+      "title": "Corredor da guarnição",
+      "theme": "corridor",
+      "x": -30,
+      "z": -18,
+      "width": 28,
+      "depth": 6
+    },
+    {
+      "id": "C03",
+      "title": "Corredor da guarnição",
+      "theme": "corridor",
+      "x": -30,
+      "z": -12,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "id": "C04",
+      "title": "Corredor da guarnição",
+      "theme": "corridor",
+      "x": -20,
+      "z": -2,
+      "width": 10,
+      "depth": 6
+    },
+    {
+      "id": "C05",
+      "title": "Corredor da guarnição",
+      "theme": "corridor",
+      "x": -2,
+      "z": -18,
+      "width": 28,
+      "depth": 6
+    },
+    {
+      "id": "C06",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 10,
+      "z": -8,
+      "width": 10,
+      "depth": 6
+    },
+    {
+      "id": "C07",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 24,
+      "z": -4,
+      "width": 6,
+      "depth": 12
+    },
+    {
+      "id": "C08",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 10,
+      "z": 4,
+      "width": 10,
+      "depth": 6
+    },
+    {
+      "id": "C09",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": -30,
+      "z": 4,
+      "width": 6,
+      "depth": 14
+    },
+    {
+      "id": "C10",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": -24,
+      "z": 10,
+      "width": 20,
+      "depth": 6
+    },
+    {
+      "id": "C11",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": -24,
+      "z": 16,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "id": "C12",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 0,
+      "z": 10,
+      "width": 6,
+      "depth": 14
+    },
+    {
+      "id": "C13",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": -18,
+      "z": 24,
+      "width": 14,
+      "depth": 6
+    },
+    {
+      "id": "C14",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 14,
+      "z": 24,
+      "width": 12,
+      "depth": 6
+    },
+    {
+      "id": "C15",
+      "title": "Galeria de conexão",
+      "theme": "corridor",
+      "x": 24,
+      "z": 22,
+      "width": 6,
+      "depth": 8
+    }
+  ],
+  "props": [
+    {
+      "region": "R1",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -10,
+      "z": -28,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R1",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -2,
+      "z": -28,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R1",
+      "model": "crates_stacked",
+      "group": "Props",
+      "x": -10,
+      "z": -22,
+      "yaw": 90,
+      "scale": 0.65
+    },
+    {
+      "region": "R1",
+      "model": "barrel_small_stack",
+      "group": "Props",
+      "x": -2,
+      "z": -22,
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "region": "R3",
+      "model": "pillar",
+      "group": "Architecture",
+      "x": -34,
+      "z": -8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R3",
+      "model": "pillar",
+      "group": "Architecture",
+      "x": -22,
+      "z": -8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R3",
+      "model": "pillar",
+      "group": "Architecture",
+      "x": -34,
+      "z": 2,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R3",
+      "model": "pillar",
+      "group": "Architecture",
+      "x": -22,
+      "z": 2,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R3",
+      "model": "table_long_decorated_A",
+      "group": "Props",
+      "x": -32,
+      "z": -3,
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "region": "R3",
+      "model": "chair",
+      "group": "Props",
+      "x": -30,
+      "z": -3,
+      "yaw": 90,
+      "scale": 0.8
+    },
+    {
+      "region": "R3",
+      "model": "sword_shield",
+      "group": "Props",
+      "x": -33,
+      "z": 1,
+      "yaw": 0,
+      "scale": 0.65
+    },
+    {
+      "region": "R3",
+      "model": "barrel_large",
+      "group": "Props",
+      "x": -23,
+      "z": 1,
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "region": "R3",
+      "model": "box_stacked",
+      "group": "Props",
+      "x": -23,
+      "z": -7,
+      "yaw": 90,
+      "scale": 0.7
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -7,
+      "z": -5,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -7,
+      "z": 1,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -7,
+      "z": 7,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 7,
+      "z": -5,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 7,
+      "z": 1,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 7,
+      "z": 7,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R4",
+      "model": "banner_shield_blue",
+      "group": "Props",
+      "x": -8,
+      "z": 4,
+      "yaw": 90,
+      "scale": 0.65
+    },
+    {
+      "region": "R4",
+      "model": "banner_shield_blue",
+      "group": "Props",
+      "x": 8,
+      "z": 4,
+      "yaw": 270,
+      "scale": 0.65
+    },
+    {
+      "region": "R4",
+      "model": "chest",
+      "group": "Props",
+      "x": -7,
+      "z": -1,
+      "yaw": 90,
+      "scale": 0.7
+    },
+    {
+      "region": "R4",
+      "model": "table_small_decorated_B",
+      "group": "Props",
+      "x": 7,
+      "z": -1,
+      "yaw": 0,
+      "scale": 0.7
+    },
+    {
+      "region": "R5",
+      "model": "shelves",
+      "group": "Props",
+      "x": 32.6,
+      "z": -13,
+      "yaw": 270,
+      "scale": 1.1
+    },
+    {
+      "region": "R5",
+      "model": "shelves",
+      "group": "Props",
+      "x": 32.6,
+      "z": -8,
+      "yaw": 270,
+      "scale": 1.1
+    },
+    {
+      "region": "R5",
+      "model": "table_long_decorated_C",
+      "group": "Props",
+      "x": 22.4,
+      "z": -10,
+      "yaw": 0,
+      "scale": 0.7
+    },
+    {
+      "region": "R5",
+      "model": "crates_stacked",
+      "group": "Props",
+      "x": 26,
+      "z": -14,
+      "yaw": 0,
+      "scale": 0.65
+    },
+    {
+      "region": "R5",
+      "model": "keg_decorated",
+      "group": "Props",
+      "x": 30,
+      "z": -14,
+      "yaw": 90,
+      "scale": 0.8
+    },
+    {
+      "region": "R5",
+      "model": "chest",
+      "group": "Props",
+      "x": 31,
+      "z": -6,
+      "yaw": 0,
+      "scale": 0.7
+    },
+    {
+      "region": "R6",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 22,
+      "z": 10,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R6",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 22,
+      "z": 20,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R6",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 32,
+      "z": 10,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R6",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 32,
+      "z": 20,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R6",
+      "model": "table_small_decorated_B",
+      "group": "Props",
+      "x": 27,
+      "z": 15,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R6",
+      "model": "candle_triple",
+      "group": "Props",
+      "x": 27,
+      "z": 17,
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "region": "R6",
+      "model": "banner_shield_blue",
+      "group": "Props",
+      "x": 32,
+      "z": 15,
+      "yaw": 270,
+      "scale": 0.6
+    },
+    {
+      "region": "R7",
+      "model": "rubble_half",
+      "group": "Props",
+      "x": -32,
+      "z": 28,
+      "yaw": 90,
+      "scale": 0.5
+    },
+    {
+      "region": "R7",
+      "model": "rubble_half",
+      "group": "Props",
+      "x": -20,
+      "z": 20,
+      "yaw": 270,
+      "scale": 0.4
+    },
+    {
+      "region": "R7",
+      "model": "sword_shield_broken",
+      "group": "Props",
+      "x": -31,
+      "z": 20,
+      "yaw": 30,
+      "scale": 0.65
+    },
+    {
+      "region": "R7",
+      "model": "table_long_broken",
+      "group": "Props",
+      "x": -31,
+      "z": 25,
+      "yaw": 0,
+      "scale": 0.55
+    },
+    {
+      "region": "R7",
+      "model": "pillar",
+      "group": "Architecture",
+      "x": -20,
+      "z": 28,
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -1,
+      "z": 26,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -1,
+      "z": 31,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": -1,
+      "z": 36,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 13,
+      "z": 26,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 13,
+      "z": 31,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "pillar_decorated",
+      "group": "Architecture",
+      "x": 13,
+      "z": 36,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "R8",
+      "model": "banner_shield_yellow",
+      "group": "Props",
+      "x": 0,
+      "z": 36,
+      "yaw": 180,
+      "scale": 0.6
+    },
+    {
+      "region": "R8",
+      "model": "banner_shield_yellow",
+      "group": "Props",
+      "x": 12,
+      "z": 36,
+      "yaw": 180,
+      "scale": 0.6
+    },
+    {
+      "region": "R8",
+      "model": "chest_gold",
+      "group": "Props",
+      "x": 12,
+      "z": 28,
+      "yaw": 270,
+      "scale": 0.65
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": -28,
+      "z": -17.3,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": -18,
+      "z": -17.3,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": -5,
+      "z": -12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": -29.3,
+      "z": 10,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": 0.7,
+      "z": 18,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": 24.7,
+      "z": 3,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": -11,
+      "z": 24.7,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "region": "Corridors",
+      "model": "column",
+      "group": "Architecture",
+      "x": 20,
+      "z": 24.7,
+      "yaw": 0,
+      "scale": 1
+    }
+  ],
+  "gates": [
+    {
+      "id": "Entrada",
+      "x": -6,
+      "z": -30,
+      "yaw": 0,
+      "terminal": true
+    },
+    {
+      "id": "Guarnição",
+      "x": -27,
+      "z": -10,
+      "yaw": 0,
+      "terminal": false
+    },
+    {
+      "id": "Hall sul",
+      "x": -5,
+      "z": -8,
+      "yaw": 0,
+      "terminal": false
+    },
+    {
+      "id": "Hall oeste",
+      "x": -10,
+      "z": 1,
+      "yaw": 90,
+      "terminal": false
+    },
+    {
+      "id": "Arquivo",
+      "x": 20,
+      "z": -5,
+      "yaw": 90,
+      "terminal": false
+    },
+    {
+      "id": "Ritual",
+      "x": 20,
+      "z": 7,
+      "yaw": 90,
+      "terminal": false
+    },
+    {
+      "id": "Cripta",
+      "x": -27,
+      "z": 18,
+      "yaw": 0,
+      "terminal": false
+    },
+    {
+      "id": "Salão final",
+      "x": 3,
+      "z": 24,
+      "yaw": 0,
+      "terminal": false
+    },
+    {
+      "id": "Saída final",
+      "x": 6,
+      "z": 38,
+      "yaw": 0,
+      "terminal": true
+    }
+  ],
+  "player": {
+    "x": -6,
+    "y": 0.08,
+    "z": -26
+  }
+}
