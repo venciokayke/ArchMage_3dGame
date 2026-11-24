@@ -22,7 +22,7 @@ public static class MapProgressionSetup
         Preflight();CourtyardLayout.Export();
         if(File.Exists(Courtyard) && (Application.isBatchMode || !EditorUtility.DisplayDialog("Reconstruir PatioRuinas?","A cena existente sera arquivada em UserSettings/UnderdogBackups antes de reconstruir conforme a planta. DungeonGuarnicao manual nao sera reconstruida.","Backup e reconstruir","Cancelar")))return;
         var source=EditorSceneManager.OpenScene(Tutorial,OpenSceneMode.Single);
-        DungeonGenerator.BuildPlanned(source,CourtyardLayout.Read(),Courtyard,CourtyardLayout.PlanPath,"Docs/LevelDesign/CourtyardBuildReport.md",true);
+        DungeonGenerator.BuildPlanned(source,CourtyardLayout.Read(),Courtyard,CourtyardLayout.PlanPath,"Docs/LevelDesign/CourtyardBuildReport.md",WaveManager.PerfilMapa.Patio,true);
     }
     [MenuItem("Tools/Underdog/Progression/3 - Prepare Tutorial and Map Progression")]
     public static void Prepare()

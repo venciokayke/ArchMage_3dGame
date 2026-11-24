@@ -76,9 +76,9 @@ public static class DungeonGenerator
     static void Build(Scene source,bool confirmed=false)
     {
         DungeonLayout.Export();
-        BuildPlanned(source,DungeonLayout.Read(),Destination,DungeonLayout.PlanPath,"Docs/LevelDesign/DungeonBuildReport.md",confirmed);
+        BuildPlanned(source,DungeonLayout.Read(),Destination,DungeonLayout.PlanPath,"Docs/LevelDesign/DungeonBuildReport.md",WaveManager.PerfilMapa.Guarnicao,confirmed);
     }
-    public static void BuildPlanned(Scene source,DungeonLayout.Plan plan,string destination,string planPath,string reportPath,bool confirmed=false)
+    public static void BuildPlanned(Scene source,DungeonLayout.Plan plan,string destination,string planPath,string reportPath,WaveManager.PerfilMapa perfil,bool confirmed=false)
     {
         if (Application.unityVersion != "2022.3.62f3" || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Requer Unity 2022.3.62f3 fora do Play Mode.");
@@ -97,8 +97,7 @@ public static class DungeonGenerator
         string cameraLens=JsonUtility.ToJson(sourceCamera.m_Lens);
         var cameraBody=sourceCamera.GetCinemachineComponent<CinemachineComponentBase>().GetType();
         string sourcePath=source.path;
-        var sourceWaves = Objects<WaveManager>(source).Single();
-        string wavesBefore = JsonUtility.ToJson(new Waves { values = sourceWaves.ondas });
+        string expectedWaves = JsonUtility.ToJson(new Waves { values = WaveManager.OndasDoMapa(perfil) });
         var protectedPaths = new[] {source.path, "Assets/Scenes/MainMenu.unity", "ProjectSettings/EditorBuildSettings.asset"};
         var hashes = protectedPaths.ToDictionary(p=>p, Hash);
         string folder = NewFolder(destination);
@@ -140,6 +139,7 @@ public static class DungeonGenerator
             Lighting(plan);
             var waves = Objects<WaveManager>(building).Single();
             waves.saida=null;
+            waves.perfilMapa=perfil;waves.AplicarPerfil();
             MovePlayer(waves.jogador,plan.player);
             var camera = Objects<Camera>(building).Single(c=>c.isActiveAndEnabled);
             var nav = dungeon.gameObject.AddComponent<ArenaNavigation>();
@@ -163,7 +163,7 @@ public static class DungeonGenerator
                 var definition=UnityEngine.Object.Instantiate(flow.definicao);definition.cenaArena=destination;
                 AssetDatabase.CreateAsset(definition,folder+"/DungeonGameDefinition.asset");flow.definicao=definition;
             }
-            if (JsonUtility.ToJson(new Waves {values=waves.ondas})!=wavesBefore)throw new InvalidOperationException("Ondas alteradas.");
+            if (JsonUtility.ToJson(new Waves {values=waves.ondas})!=expectedWaves)throw new InvalidOperationException("Perfil de ondas incorreto no destino.");
             var copiedCamera = Objects<CinemachineVirtualCamera>(building).Single();
             // Object references acquire different scene IDs in a copy; compare actual camera settings individually.
             if(copiedCamera.transform.rotation!=cameraRotation || JsonUtility.ToJson(copiedCamera.m_Lens)!=cameraLens ||
@@ -437,7 +437,7 @@ public static class DungeonGenerator
     {
         var b=new StringBuilder("# Relatório da masmorra\n\n");
         b.AppendLine("Unity "+Application.unityVersion+"; planta SHA256 `"+Hash(planPath)+"`; cena `"+destination+"`; assets `"+folder+"`.\n");
-        b.AppendLine($"{plan.rooms.Length} salas; {DungeonLayout.Cells(plan).Count} células conectadas; {waves.spawnPoints.Length} spawns aprovados; {occluders.Count} módulos de ocultação. NavMesh Humanoid: raio0.45, altura2, voxel0.1, degrau0.3. Cinco ondas preservadas.\n");
+        b.AppendLine($"{plan.rooms.Length} salas; {DungeonLayout.Cells(plan).Count} células conectadas; {waves.spawnPoints.Length} spawns aprovados; {occluders.Count} módulos de ocultação. NavMesh Humanoid: raio0.45, altura2, voxel0.1, degrau0.3. Perfil{waves.perfilMapa}: {waves.ondas.Length} ondas/{waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)} inimigos.\n");
         b.AppendLine("| Modelo real | Instâncias |\n|---|---|");foreach(var pair in counts.OrderBy(k=>k.Key))b.AppendLine($"| `{pair.Key}` | {pair.Value} |");
         b.AppendLine("\n## Spawns aprovados\n");foreach(var t in waves.spawnPoints)b.AppendLine("- "+t.parent.name+"/"+t.name+": "+t.position);
         b.AppendLine("\n## Arquivos protegidos (SHA256 inalterado)\n");foreach(var h in hashes)b.AppendLine("- `"+h.Key+"`: `"+h.Value+"`");

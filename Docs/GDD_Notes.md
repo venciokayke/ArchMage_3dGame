@@ -27,23 +27,21 @@ Registro de trabalho, não é o GDD final. Atualizar os estados com evidências 
 - Ocultação gradual em DungeonVisibility, com restauração de materiais e colisão preservada; disponível sem reconstruir a dungeon. Parâmetro duracaoFade na câmera, padrão0,3s, tempo não escalonado.
 - Pátio gerado por APIs Unity conforme planta, sem alterar a origem: seis setores abertos,259 módulos de piso,59 segmentos de parede,9 cantos,17 props/estruturas explícitos,1 arco e12 tochas;115 spawns aprovados. Caminhos entre setores e554 posições navegáveis com spawn local verificados. Contagens em CourtyardBuildReport.md.
 - Tutorial e saídas implementados em scripts/ferramenta: dicas contextuais de controles, chave ao concluir quinta onda intermediária, coleta por proximidade e E na porta. Porta existente da dungeon reaproveitada. Vitória somente no terceiro mapa.
-- A mesma composição de cinco ondas e quatro novas escolhas de buffs por mapa.12 escolhas numa partida completa, com limites de acúmulo globais existentes. Estado Explorando permite percorrer o mapa limpo até a saída, inclusive pausar.
+- Histórico CP24: mesma composição de cinco ondas e quatro novas escolhas por mapa,12 escolhas. Essa regra foi substituída na revisão CP25/26 abaixo. Estado Explorando continua permitindo percorrer o mapa limpo até a saída, inclusive pausar.
 - Classe, vida atual/máxima e buffs transportados em memória para o próximo mapa. Recalcular sobre base limpa evita multiplicar atributos por frame/por carregamento. Sem cura automática de vida; cooldowns/fôlego são inicializados na nova cena. Chave local da fase, sem inventário.
 - Reinício pelo menu da partida retorna ao tutorial mantendo classe e limpando atributos; abertura direta para depuração usa como origem a primeira cena aberta. Voltar ao menu limpa a partida e permite trocar classe.
-- Ferramenta Prepare Tutorial and Map Progression faz backups, integração idempotente e Build Settings. **Aplicação nas duas cenas do Editor principal pendente pelo usuário**: não copiar cenas preparadas na verificação sobre a dungeon manual aberta. A nova cena PatioRuinas já está no projeto.
+- Ferramenta Prepare Tutorial and Map Progression faz backups, integração idempotente e Build Settings. Passagens preparadas foram identificadas nas cenas salvas pelo usuário em24/11; essas alterações locais são preservadas. Não copiar cenas da verificação sobre a dungeon manual aberta. Nova revisão de ondas/corações/magias ainda requer Gameplay/Prepare Waves and Combat Upgrades.
 - Snapshot documental da dungeon manual aprovado: piso70×68m,346 colliders de piso ativos,141 pontos de spawn existentes; [planta atual aproximada](LevelDesign/DungeonManualSnapshot.svg). Não é entrada para regeneração nem substituto do NavMesh.
 
 ## Plantas e dimensões
 
 | Mapa | Referência | Dimensões | Estado |
 |---|---|---|---|
-| Tutorial UnderdogSurvival | Assets/Scenes/UnderdogSurvival.unity | ~40 × 40m | Arena existente; aplicar ferramenta para tutorial/porta |
-| DungeonGuarnicao | [planta manual atual](LevelDesign/DungeonManualSnapshot.svg), [medidas](LevelDesign/DungeonManualSnapshot.md), [JSON inicial](LevelDesign/DungeonPlan.json) | 70 × 68m de envelope atual | Implementada/editada pelo usuário; aplicar somente ligação de saída |
+| Tutorial UnderdogSurvival | Assets/Scenes/UnderdogSurvival.unity | ~40 × 40m | Arena/porta existentes; aplicar revisão de ondas/corações |
+| DungeonGuarnicao | [planta manual atual](LevelDesign/DungeonManualSnapshot.svg), [medidas](LevelDesign/DungeonManualSnapshot.md), [JSON inicial](LevelDesign/DungeonPlan.json) | 70 × 68m de envelope atual | Cena manual/saída preservadas; aplicar somente balanceamento |
 | Pátio das Ruínas | [planta](LevelDesign/CourtyardPlan.svg), [dados](LevelDesign/CourtyardPlan.json), [decisões](LevelDesign/CourtyardDesign.md) | 60 × 52m, centro 32 × 28m | Gerado após planejamento, cena PatioRuinas.unity |
 
-## Planejado, sem considerar concluído
-
-### Revisão de ritmo e combate — CP25/26 (24/11/2026)
+## Revisão vigente de ritmo e combate — CP25/26 (24/11/2026)
 
 Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador imóvel durante countdown.
 
@@ -51,7 +49,14 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Tutorial ensina escolher/confirmar uma melhoria ao final de sua onda antes de liberar chave. Nove escolhas por partida (1 tutorial+4 dungeon+4 Pátio).
 - Confirmar libera comandos imediatamente, mantendo bloqueio do clique antigo até soltura. Countdown3s controla apenas chegada de inimigos. Sem nova trava no final do countdown; pausa manual suspende o relógio.
 - Aplicação nas cenas do Editor principal via Gameplay/Prepare Waves and Combat Upgrades, com backup e migração idempotente. Mapas/câmeras permanecem.
-- Planejado para CP26: corações aleatórios de cura e buff do Mago com dois tiros normais seguidos de um explosivo. Não considerar entregue antes de integração e testes.
+- Implementados/integrados em scripts e prefabs derivados CP26: corações com20% de chance e cura20HP; coleta automática1,25m, duração45s, não consumir cheio/não reviver/não atravessar parede, sem collider para preservar navegação. Forma low poly gerada localmente, sem coração no catálogo importado.
+- Primário do Mago com raio0,3m e núcleo/rastro ampliados para facilitar mira/leitura. Cadência Explosiva exclusiva do Mago, max1: dois normais e um explosivo,1,8× dano (45 base), área2,4m. Âmbar diferencia o terceiro do primário azul; sinal no HUD antes de disparar. Sincronização por Animation Event mantida.
+- Ciclo conta somente disparos emitidos, sem avançar por cancelamento/cooldown/evento duplicado. Área não aplica dano extra ao alvo direto ou através de paredes. Buff pode atravessar fases; ciclo recomeça em cada mapa, e reinício/menu limpam o desbloqueio. Outros ataques e buffs preservados.
+- Parâmetros e implementação: [GameplayBalance.md](GameplayBalance.md). Aplicação no Editor principal pendente via ferramenta segura; prefabs novos disponíveis em Assets/Generated/GameplayBalance.
+- Validação CP26 em cópia: Animation Events reais/ciclo6 tiros,duplicação/cancelamento,AoE/parede/collider múltiplo/aliado,cura/pausa/morte/chance0–100%,arrays antigos e exclusão do Guerreiro. Partida completa automatizada com ambas as classes:250 eliminações/18 escolhas,1+5+5 ondas,movimento físico durante countdown,portas/buffs/vida/reinício/vitória. Captura dos assets inspecionada. Não equivale a teste humano de dificuldade/legibilidade/FPS ou build.
+- Reconstruções futuras dos mapas gerados agora recebem perfil explícito: Pátio5/78 e dungeon5/43, sem herdar a onda única do tutorial. Reconstrução do Pátio testada somente na cópia; dungeon manual nunca regenerada.
+
+## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
 - GDD final somente ao término do desenvolvimento; estas notas são insumos, não especificação de funcionalidades já entregues.

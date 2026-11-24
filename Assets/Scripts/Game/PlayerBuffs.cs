@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum TipoBuff { PoderArcano, Vitalidade, Agilidade, ConjuracaoRapida, ExplosaoAprimorada, Resistencia }
+public enum TipoBuff { PoderArcano, Vitalidade, Agilidade, ConjuracaoRapida, ExplosaoAprimorada, Resistencia, ProjetilExplosivo }
 
 [Serializable]
 public class DefinicaoBuff
@@ -33,7 +33,7 @@ public class PlayerBuffs : MonoBehaviour
     [Range(0, 0.8f)] public float reducaoCooldownMaxima = 0.5f;
     [Min(0.05f)] public float cooldownMinimo = 0.15f;
     [Range(0, 0.8f)] public float resistenciaMaxima = 0.6f;
-    [SerializeField] int[] acumulos = new int[6];
+    [SerializeField] int[] acumulos = new int[7];
     PlayerHp player;
     PlayerCombat combat;
     PlayerMovement movement;
@@ -48,12 +48,13 @@ public class PlayerBuffs : MonoBehaviour
     public IReadOnlyList<DefinicaoBuff> Ofertas => ofertas;
     public string UltimaEscolha { get; private set; }
     public int EscolhasAplicadas => acumulos.Sum();
-    public int Acumulos(TipoBuff tipo) => acumulos[(int)tipo];
+    public int Acumulos(TipoBuff tipo) => (int)tipo>=0&&(int)tipo<acumulos.Length?acumulos[(int)tipo]:0;
+    public string Nome(TipoBuff tipo) => initialized?definitions[(int)tipo].nome:tipo.ToString();
     public int[] ExportarAcumulos() => (int[])acumulos.Clone();
     public void RestaurarAcumulos(int[] salvos)
     {
-        if(!initialized || EscolhasAplicadas!=0 || salvos==null || salvos.Length!=acumulos.Length) return;
-        for(int i=0;i<acumulos.Length;i++)acumulos[i]=Mathf.Clamp(salvos[i],0,definitions[i].maxAcumulos);
+        if(!initialized || EscolhasAplicadas!=0 || salvos==null || salvos.Length>acumulos.Length) return;
+        for(int i=0;i<salvos.Length;i++)acumulos[i]=i==(int)TipoBuff.ProjetilExplosivo&&(combat==null||combat.CorpoACorpo)?0:Mathf.Clamp(salvos[i],0,definitions[i].maxAcumulos);
         int vidaExtra=Mathf.RoundToInt(acumulos[(int)TipoBuff.Vitalidade]*Valor(definitions[(int)TipoBuff.Vitalidade].valor));
         if(vidaExtra>0)player.AumentarVidaMaxima(vidaExtra);
         Recalcular();
@@ -65,12 +66,14 @@ public class PlayerBuffs : MonoBehaviour
         new DefinicaoBuff { tipo=TipoBuff.Agilidade, nome="Agilidade", descricao="+10% de velocidade de movimento", valor=0.1f },
         new DefinicaoBuff { tipo=TipoBuff.ConjuracaoRapida, nome="Conjuração Rápida", descricao="-10% de cooldown das habilidades", valor=0.1f },
         new DefinicaoBuff { tipo=TipoBuff.ExplosaoAprimorada, nome="Explosão Aprimorada", descricao="+20% de dano da explosão e +15% de empurrão", valor=0.2f, valorSecundario=0.15f },
-        new DefinicaoBuff { tipo=TipoBuff.Resistencia, nome="Resistência", descricao="-10% do dano recebido", valor=0.1f }
+        new DefinicaoBuff { tipo=TipoBuff.Resistencia, nome="Resistência", descricao="-10% do dano recebido", valor=0.1f },
+        new DefinicaoBuff { tipo=TipoBuff.ProjetilExplosivo, nome="Cadência Explosiva", descricao="Dois tiros normais, depois um explosivo: +80% de dano e área de 2,4 m", valor=.8f, valorSecundario=2.4f, maxAcumulos=1 }
     };
 
     public void Inicializar(PlayerHp target, WaveManager partida)
     {
         if (initialized) return;
+        Array.Resize(ref acumulos,Padroes().Length);
         player = target; manager = partida;
         combat = player.GetComponent<PlayerCombat>(); movement = player.GetComponent<PlayerMovement>();
         if (combat != null)
@@ -79,7 +82,7 @@ public class PlayerBuffs : MonoBehaviour
             baseCooldown=combat.cooldown; baseAreaCooldown=combat.explosao.cooldown; baseBurstCooldown=combat.rajada.cooldown;
         }
         baseSpeed=movement!=null ? movement.velocidade : 0; baseResistance=player.Vida.reducaoDano;
-        var valid = (catalogo ?? new DefinicaoBuff[0]).Where(d=>d!=null && (int)d.tipo>=0 && (int)d.tipo<6 && d.maxAcumulos>0)
+        var valid = (catalogo ?? new DefinicaoBuff[0]).Where(d=>d!=null && (int)d.tipo>=0 && (int)d.tipo<acumulos.Length && d.maxAcumulos>0)
             .GroupBy(d=>d.tipo).ToDictionary(g=>g.Key,g=>g.First());
         definitions=Padroes();
         for(int i=0;i<definitions.Length;i++) if(valid.TryGetValue((TipoBuff)i,out var custom)) definitions[i]=custom;
@@ -97,7 +100,8 @@ public class PlayerBuffs : MonoBehaviour
     public bool Oferecer(int onda)
     {
         if (!initialized || Pendente || onda<=ultimaOndaEscolhida || player.Vida.EstaMorto) return false;
-        var available=definitions.Where(d=>acumulos[(int)d.tipo]<Mathf.Max(1,d.maxAcumulos)).ToList();
+        var available=definitions.Where(d=>acumulos[(int)d.tipo]<Mathf.Max(1,d.maxAcumulos)&&
+            (d.tipo!=TipoBuff.ProjetilExplosivo||(combat!=null&&!combat.CorpoACorpo))).ToList();
         if(available.Count<3) { Debug.LogError("Catalogo de buffs sem tres opcoes disponiveis.",this); return false; }
         for(int i=available.Count-1;i>0;i--) { int j=UnityEngine.Random.Range(0,i+1); var temp=available[i];available[i]=available[j];available[j]=temp; }
         ofertas=available.Take(3).ToArray(); ondaOferecida=onda; Pendente=true;Selecionado=-1;
@@ -141,6 +145,8 @@ public class PlayerBuffs : MonoBehaviour
             combat.cooldown=Mathf.Min(baseCooldown,Mathf.Max(cooldownMinimo,baseCooldown*cooldown));
             combat.explosao.cooldown=Mathf.Min(baseAreaCooldown,Mathf.Max(cooldownMinimo,baseAreaCooldown*cooldown));
             combat.rajada.cooldown=Mathf.Min(baseBurstCooldown,Mathf.Max(cooldownMinimo,baseBurstCooldown*cooldown));
+            var explosivo=definitions[(int)TipoBuff.ProjetilExplosivo];
+            combat.ConfigurarTiroExplosivo(Acumulos(TipoBuff.ProjetilExplosivo)>0,1+Valor(explosivo.valor),Valor(explosivo.valorSecundario));
         }
         if(movement!=null) movement.velocidade=baseSpeed*(1+Mathf.Min(bonusVelocidadeMaximo,Bonus(TipoBuff.Agilidade)));
         player.Vida.reducaoDano=Mathf.Max(baseResistance,Mathf.Clamp(baseResistance+Bonus(TipoBuff.Resistencia),0,resistenciaMaxima));

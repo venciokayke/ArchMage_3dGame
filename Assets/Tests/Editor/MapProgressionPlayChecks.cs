@@ -15,6 +15,7 @@ public static class MapProgressionPlayChecks
     static readonly string[] Maps={MapProgressionSetup.Tutorial,DungeonGenerator.Destination,MapProgressionSetup.Courtyard};
     static int classe,map,phase,spawned,buffsApplied;
     static bool initialized;
+    static bool movimentouNoCountdown;
     static int[] expectedBuffs;
     static float expectedHP,expectedMax,expectedDamage,expectedSpeed,expectedCooldown,expectedResistance;
     static double deadline;
@@ -52,6 +53,7 @@ public static class MapProgressionPlayChecks
             {
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
+                Assert(spawned==250&&buffsApplied==18,"Totais de inimigos/melhorias divergiram.");
                 File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações, {buffsApplied} escolhas confirmadas, duas vitórias finais.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
                 Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,250 inimigos,18 buffs,chaves,portas,persistencia,pausa,reinicio e menu.");Finish(0);return;
             }
@@ -69,10 +71,11 @@ public static class MapProgressionPlayChecks
                     Assert(Mathf.Abs(hp.VidaAtual-expectedHP)<.01f&&hp.vidaMaxima==expectedMax,"Vida atual/maxima nao persistiu.");
                     Assert(Mathf.Abs(combat.danoPrimario-expectedDamage)<.01f&&Mathf.Abs(combat.cooldown-expectedCooldown)<.001f&&Mathf.Abs(hp.reducaoDano-expectedResistance)<.001f,"Atributos de combate/resistencia divergem.");
                     Assert(Mathf.Abs(waves.jogador.GetComponent<PlayerMovement>().velocidade-expectedSpeed)<.001f,"Velocidade foi multiplicada novamente.");
+                    Assert(waves.jogador.GetComponent<PlayerCombat>().TiroExplosivoHabilitado==(classe==0&&expectedBuffs[6]>0),"Buff de magia nao persistiu corretamente.");
                 }
                 Time.timeScale=3;waves.intervaloSpawn=.1f;
                 waves.jogador.Vida.invulnerabilidade=0;waves.jogador.Vida.ReceberDano(11);waves.jogador.Vida.aceitaDano=false;
-                initialized=true;
+                initialized=true;movimentouNoCountdown=false;
             }
             if(phase==1)
             {
@@ -85,7 +88,7 @@ public static class MapProgressionPlayChecks
                 {
                     var buffs=waves.melhorias;
                     if(buffs.Selecionado<0&&buffs.PodeSelecionar)
-                    {int count=buffs.EscolhasAplicadas;waves.EscolherBuff(0);Assert(buffs.EscolhasAplicadas==count,"Selecao aplicou buff sem confirmar.");}
+                    {int count=buffs.EscolhasAplicadas;int choice=classe==0?Array.FindIndex(buffs.Ofertas.ToArray(),d=>d.tipo==TipoBuff.ProjetilExplosivo):-1;waves.EscolherBuff(choice>=0?choice:0);Assert(buffs.EscolhasAplicadas==count,"Selecao aplicou buff sem confirmar.");}
                     else if(buffs.PodeConfirmar)
                     {
                         waves.ConfirmarBuff();buffsApplied++;
@@ -93,9 +96,17 @@ public static class MapProgressionPlayChecks
                         Assert(GamePause.BloqueiaCombate,"Clique da interface deve continuar protegido.");
                     }
                 }
+                if(waves.Situacao==WaveManager.Estado.PreparandoOnda&&!movimentouNoCountdown&&!GamePause.BloqueiaComandos&&!GamePause.BloqueiaCombate)
+                {
+                    var movement=waves.jogador.GetComponent<PlayerMovement>();var before=movement.transform.position;
+                    var method=typeof(PlayerMovement).GetMethod("AtualizarMovimento",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                    for(int n=0;n<6;n++)method.Invoke(movement,new object[]{Vector2.right,false,false,.05f});
+                    Assert(Vector3.Distance(before,movement.transform.position)>.05f&&waves.Restantes==0&&!waves.Surgindo,"Nao moveu durante countdown ou antecipou spawn.");movimentouNoCountdown=true;
+                }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
                     Assert(waves.Eliminados==(map==0?4:43)&&waves.OndaAtual==(map==0?1:5)&&waves.Restantes==0,"Progressao do mapa divergiu.");
+                    Assert(map==0||movimentouNoCountdown,"Countdown nao testou movimento fisico.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
                     Move(waves.jogador,waves.saida.chave.position);phase=2;
@@ -103,6 +114,7 @@ public static class MapProgressionPlayChecks
                 if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
                 {
                     Assert(waves.Eliminados==78&&waves.melhorias.EscolhasAplicadas==9,"Vitória/buffs do ultimo mapa incorretos.");
+                    Assert(movimentouNoCountdown,"Patio nao testou movimento no countdown.");
                     File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/1+5+5 ondas,125 eliminações,9 melhorias,vitória somente no último.\n");
                     if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}

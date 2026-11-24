@@ -39,6 +39,9 @@ public class WaveManager : MonoBehaviour
     public EnemyAI basico;
     public EnemyAI rapido;
     public EnemyAI distante;
+    [Header("Corações dos inimigos")]
+    [Range(0,1)] public float chanceCoracao=.2f;
+    public HealthPickup coracaoPrefab;
     public PlayerHp jogador;
     public PlayerBuffs melhorias;
     public Transform[] spawnPoints;
@@ -182,7 +185,14 @@ public class WaveManager : MonoBehaviour
     }
 
     void Perder() { Encerrar(false); }
-    void ContarEliminado(EnemyAI enemy) { if (Situacao == Estado.Jogando) {Eliminados++;ultimaEliminacao=enemy.transform.position;} }
+    void ContarEliminado(EnemyAI enemy)
+    {
+        if(Situacao!=Estado.Jogando)return;
+        Eliminados++;ultimaEliminacao=enemy.transform.position;
+        if(coracaoPrefab==null||chanceCoracao<=0||(chanceCoracao<1&&Random.value>=chanceCoracao))return;
+        if(NavMesh.SamplePosition(ultimaEliminacao,out var hit,1.5f,NavMesh.AllAreas))
+            Instantiate(coracaoPrefab,hit.position+Vector3.up*.7f,Quaternion.identity).Configurar(this);
+    }
     public void EscolherBuff(int indice)
     {
         if(Situacao==Estado.EscolhendoBuff&&melhorias!=null&&!jogador.Vida.EstaMorto)melhorias.Escolher(indice);

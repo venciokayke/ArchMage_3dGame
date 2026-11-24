@@ -36,12 +36,48 @@ public static class GameplayChecks
         var files=GameplayBalanceSetup.Scenes.ToDictionary(p=>p,File.ReadAllBytes);GameplayBalanceSetup.Prepare();
         Assert(files.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key))),"Segunda execucao alterou cenas/valores personalizados.");
         Assert(menu.SequenceEqual(File.ReadAllBytes("Assets/Scenes/MainMenu.unity")),"Menu alterado.");
+        PlayerCombatSelfCheck.Run();BuffInputChecks.Run();
         Debug.Log("PASS GameplayChecks: perfis1/5/5,dificuldade crescente,poses/cameras/menu preservados e ferramenta idempotente.");
     }
     public static void RunBuffs()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Suite batch encerra o Editor.");
         SessionState.SetInt(Key,1);EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);EditorApplication.isPlaying=true;
+    }
+    public static void CaptureAssets()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Captura somente na copia batch.");
+        PrepareAndCheck();
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        RenderSettings.skybox=null;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=Color.gray;
+        var light=new GameObject("Gallery light").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.1f;light.transform.rotation=Quaternion.Euler(35,-25,0);
+        var camera=new GameObject("Gallery camera").AddComponent<Camera>();camera.transform.position=new Vector3(0,0,-6);camera.orthographic=true;camera.orthographicSize=1.6f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.025f,.035f,.05f);
+        var items=new[]{("HealthHeart",new Vector3(0,.65f,0)),("ArcanePrimary",new Vector3(-1,-.55f,0)),("ArcaneExplosive",new Vector3(1,-.55f,0))};
+        foreach(var pair in items)
+        {
+            var item=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/"+pair.Item1+".prefab"));item.transform.position=pair.Item2;
+            foreach(var ps in item.GetComponentsInChildren<ParticleSystem>())ps.Simulate(.2f,true,true,true);
+        }
+        var target=new RenderTexture(1050,700,24);var texture=new Texture2D(1050,700,TextureFormat.RGB24,false);var previous=RenderTexture.active;
+        try
+        {
+            camera.targetTexture=target;camera.Render();RenderTexture.active=target;texture.ReadPixels(new Rect(0,0,1050,700),0,0);texture.Apply();
+            File.WriteAllBytes("Docs/LevelDesign/Captures/CombatUpgrades.png",texture.EncodeToPNG());
+        }
+        finally {camera.targetTexture=null;RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(texture);}
+        Debug.Log("PASS generated assets captured without saving scene/camera.");
+    }
+    public static void CheckRegeneration()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Reconstrucao destrutiva apenas na copia batch.");
+        var tutorial=EditorSceneManager.OpenScene(MapProgressionSetup.Tutorial);
+        Assert(tutorial.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<WaveManager>()).Single().ondas.Length==1,"Origem precisa ter uma onda para reproduzir heranca incorreta.");
+        var source=File.ReadAllBytes(MapProgressionSetup.Tutorial);var dungeon=File.ReadAllBytes(DungeonGenerator.Destination);
+        DungeonGenerator.BuildPlanned(tutorial,CourtyardLayout.Read(),MapProgressionSetup.Courtyard,CourtyardLayout.PlanPath,"Docs/LevelDesign/RegenerationBalanceChecks.md",WaveManager.PerfilMapa.Patio,true);
+        var waves=UnityEngine.Object.FindFirstObjectByType<WaveManager>();
+        Assert(waves.perfilMapa==WaveManager.PerfilMapa.Patio&&waves.ondas.Length==5&&waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)==78,"Patio herdou a onda unica do tutorial.");
+        Assert(source.SequenceEqual(File.ReadAllBytes(MapProgressionSetup.Tutorial))&&dungeon.SequenceEqual(File.ReadAllBytes(DungeonGenerator.Destination)),"Reconstrucao alterou origem/dungeon manual.");
+        Debug.Log("PASS regeneration: tutorial1 -> Patio5/78,115 spawns,origem e dungeon manual byte a byte preservadas.");
     }
     static void Tick()
     {

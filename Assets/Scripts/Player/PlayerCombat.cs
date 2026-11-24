@@ -29,6 +29,18 @@ public class PlayerCombat : MonoBehaviour
     public float cooldown = 0.5f;
     public float danoPrimario = 25f;
     public float velocidadePrimario = 18f;
+    [Min(0.05f)] public float raioPrimario = 0.3f;
+    public GameObject projetilExplosivoPrefab;
+    public bool TiroExplosivoHabilitado { get; private set; }
+    public bool ProximoPrimarioExplosivo => TiroExplosivoHabilitado && primariosNoCiclo==2 && !CorpoACorpo;
+    int primariosNoCiclo;
+    float multiplicadorExplosivo=1.8f, raioExplosivo=2.4f;
+    public void ConfigurarTiroExplosivo(bool habilitado,float multiplicador,float alcance)
+    {
+        if(TiroExplosivoHabilitado!=habilitado)primariosNoCiclo=0;
+        TiroExplosivoHabilitado=habilitado&&!CorpoACorpo;
+        multiplicadorExplosivo=Mathf.Clamp(multiplicador,1,5);raioExplosivo=Mathf.Clamp(alcance,.5f,6);
+    }
     public GameObject preparoPrimario;
     [Min(0f)] public float zonaMortaMira = 0.5f;
     public int camadaAtaque;
@@ -194,16 +206,31 @@ public class PlayerCombat : MonoBehaviour
         if (preparoAtual != null) Destroy(preparoAtual);
         AplicarMira();
         if (melee != null) melee.Golpear(tipoPendente);
-        else if (tipoPendente == 0) Emitir(projectilePrefab, danoPrimario, velocidadePrimario, direcaoMira);
+        else if (tipoPendente == 0) EmitirPrimario();
         else if (tipoPendente == 1) Explodir();
         else StartCoroutine(Rajada());
     }
 
-    void Emitir(GameObject prefab, float damage, float speed, Vector3 direcao)
+    void EmitirPrimario()
+    {
+        bool explosivo=ProximoPrimarioExplosivo;
+        var prefab=explosivo&&projetilExplosivoPrefab!=null?projetilExplosivoPrefab:projectilePrefab;
+        var projectile=Emitir(prefab,danoPrimario*(explosivo?multiplicadorExplosivo:1),velocidadePrimario,direcaoMira);
+        if(projectile==null)return;
+        projectile.raio=Mathf.Max(projectile.raio,raioPrimario);
+        if(explosivo)
+        {
+            projectile.raio=Mathf.Max(projectile.raio,.45f);projectile.raioExplosao=raioExplosivo;projectile.escalaImpacto=raioExplosivo;
+            if(projetilExplosivoPrefab==null)projectile.impactoPrefab=explosao.efeito;
+        }
+        if(TiroExplosivoHabilitado)primariosNoCiclo=(primariosNoCiclo+1)%3;
+    }
+    Projectile Emitir(GameObject prefab, float damage, float speed, Vector3 direcao)
     {
         var item = Instantiate(prefab, spellSpawnPoint.position, Quaternion.LookRotation(direcao));
         if (item.TryGetComponent(out Projectile projectile)) projectile.Configurar(transform, damage, speed);
         Diagnostico("INSTANCIADO " + ataqueAtual);
+        return projectile;
     }
 
     void Explodir()

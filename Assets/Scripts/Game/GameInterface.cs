@@ -177,11 +177,12 @@ public class GameInterface : MonoBehaviour
         {
             float remaining=combat.TempoRestante(i),total=i==0?combat.cooldown:i==1?combat.explosao.cooldown:combat.rajada.cooldown;
             cooldowns[i].fillAmount=Mathf.Clamp01(remaining/Mathf.Max(0.01f,total));
-            skillLabels[i].text=remaining>0?$"{names[i]}  {remaining:0.0}s":names[i];
+            string name=i==0&&combat.ProximoPrimarioExplosivo?(remaining>0?"Explosivo":"Explosivo pronto"):names[i];
+            skillLabels[i].text=remaining>0?$"{name}  {remaining:0.0}s":name;
             skillBorders[i].color=remaining>0?new Color(0.025f,0.028f,0.045f,0.84f):new Color(0.13f,0.105f,0.06f,0.92f);
         }
         var melee=manager.jogador.GetComponent<PlayerMelee>();skills.text=melee!=null&&melee.Defendendo?"DEFESA ATIVA":"";
-        buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{t} ×{manager.melhorias.Acumulos(t)}"));
+        buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{manager.melhorias.Nome(t)} ×{manager.melhorias.Acumulos(t)}"));
         if(!ended&&(manager.Situacao==WaveManager.Estado.Vitoria||manager.Situacao==WaveManager.Estado.Derrota))
         { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}\n{manager.Eliminados} inimigos eliminados • {finished-started:0}s"; }
     }
