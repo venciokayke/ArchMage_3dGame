@@ -160,7 +160,7 @@ public class GameInterface : MonoBehaviour
     void Update()
     {
         if(manager==null)return;
-        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda||manager.Situacao==WaveManager.Estado.Explorando))
+        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda||manager.Situacao==WaveManager.Estado.Explorando||manager.Situacao==WaveManager.Estado.ObjetivoConcluido))
         {if(GamePause.Pausado)Resume();else {GamePause.Definir(true);Show(pause);} }
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
@@ -170,8 +170,10 @@ public class GameInterface : MonoBehaviour
         health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
         hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
         status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.TempoAteProximaOnda>0?$"\nPróxima onda em {Mathf.CeilToInt(manager.TempoAteProximaOnda)}":"");
+        if(manager.Continuo) {status.fontSize=17;status.text=$"{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta} eliminações\n{manager.Restantes} ativos • "+(manager.ProximoBuff>0?$"Melhoria em {Mathf.Max(0,manager.ProximoBuff-manager.Eliminados)}":"Melhorias concluídas");}
         if(objective!=null) {objective.text=manager.saida.Objetivo;objective.enabled=manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.Explorando;}
         if(manager.Situacao==WaveManager.Estado.Explorando)status.text="ÁREA CONCLUÍDA • SAÍDA LIBERADA";
+        if(manager.Situacao==WaveManager.Estado.ObjetivoConcluido)status.text="META CONCLUÍDA • AGUARDANDO ENCONTRO FINAL";
         string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {
@@ -184,6 +186,6 @@ public class GameInterface : MonoBehaviour
         var melee=manager.jogador.GetComponent<PlayerMelee>();skills.text=melee!=null&&melee.Defendendo?"DEFESA ATIVA":"";
         buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{manager.melhorias.Nome(t)} ×{manager.melhorias.Acumulos(t)}"));
         if(!ended&&(manager.Situacao==WaveManager.Estado.Vitoria||manager.Situacao==WaveManager.Estado.Derrota))
-        { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}\n{manager.Eliminados} inimigos eliminados • {finished-started:0}s"; }
+        { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+(manager.Continuo?$"\n{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta}":$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}")+$"\n{GameFlow.EliminadosAnteriores+manager.EliminadosTotais} inimigos eliminados • {finished-started:0}s"; }
     }
 }

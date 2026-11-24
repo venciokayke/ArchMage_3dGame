@@ -53,7 +53,7 @@ public class PlayerMelee : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(GamePause.Pausado||!girando)return;
+        if(GamePause.Suspenso||!girando)return;
         if(vida!=null&&vida.EstaMorto){Cancelar();return;}
         float t=Mathf.Clamp01((Time.time-inicioGiro)/Mathf.Max(0.1f,duracaoGiro));
         if(pivoVisual!=null)pivoVisual.localRotation=rotacaoVisual*Quaternion.Euler(0,t*360,0);

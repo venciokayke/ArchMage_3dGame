@@ -1,0 +1,76 @@
+# Combate contínuo por eliminações — CP27
+
+Unity **2022.3.62f3**, URP/Cinemachine existentes. Esta revisão substitui as ondas CP25/26 nas três cenas preparadas; não reconstrói mapas, câmera, personagens, prefabs nem animações.
+
+## Aplicar no Editor
+
+1. Saia de Play, salve suas edições e deixe somente uma cena salva aberta.
+2. Execute **Tools → Underdog → Gameplay → Prepare Continuous Survival** e confirme a preparação com backup.
+3. O comando conecta os assets de `Assets/Generated/ContinuousSurvival/` aos `WaveManager` existentes. Backups das cenas e `.meta` ficam em `UserSettings/UnderdogBackups/Continuous_*`, fora dos commits.
+4. Abra `MainMenu` para o percurso completo, ou qualquer um dos três mapas diretamente para depuração. Não precisa regenerar o cenário ou refazer o NavMesh.
+
+As passagens anteriores devem estar configuradas. Se a ferramenta apontar ausência delas, use primeiro **Tools → Underdog → Progression → 3 - Prepare Tutorial and Map Progression**, conforme o guia anterior, e depois prepare o combate contínuo. A ferramenta valida as três cenas antes de salvar a primeira, preserva configurações já conectadas e é idempotente. Não copia cenas da verificação isolada sobre suas edições manuais.
+
+## Configurações independentes
+
+| Cena / configuração | Meta | Iniciais | Limite início / meio / final | Intervalo inicial → mínimo | Buffs |
+|---|---:|---:|---|---|---|
+| UnderdogSurvival / Tutorial | 15 | 2 | 2 / 3 / 4 | 2,4 → 1,2 s | 10 |
+| DungeonGuarnicao / Guarnicao | 40 | 3 | 4 / 7 / 10 | 1,8 → 0,65 s | 10, 20, 30 |
+| PatioRuinas / Patio | 60 | 4 | 6 / 12 / 20 | 1,4 → 0,4 s | 15, 30, 45 |
+
+No Inspector dos `SurvivalEncounter`: nome, meta, quantidade/atraso inicial, limites, intervalos, frações de início dos estágios (0,33 / 0,67), pesos Warrior/Rogue/Mage por estágio, eliminações para liberar os especiais e marcos de buff. Marcos devem ser crescentes, únicos, positivos e menores que a meta; intervalos e pesos inválidos impedem iniciar com erro claro. Cada asset controla somente seu mapa.
+
+Pesos X/Y/Z (Warrior/Rogue/Mage): tutorial `(1,0,0) → (6,1,0) → (5,2,0)`; guarnição `(7,2,0) → (5,3,2) → (4,3,3)`; pátio `(5,3,2) → (4,3,3) → (3,4,4)`. Havendo alternativas no estágio, o sorteio evita três spawns seguidos do mesmo tipo. Não altera HP, dano, velocidades, IA ou habilidades individuais.
+
+Especiais existentes liberados por eliminações, na ordem Warrior/Rogue/Mage: tutorial `-1/-1/-1` (desativados), guarnição `15/20/28`, pátio `10/18/28`. O bloqueio original do prefab é respeitado. A configuração antiga por onda é adaptada somente nas instâncias normais registradas. `OndaAtual` continua como estágio + 1 para compatibilidade; não representa ondas no modo contínuo.
+
+O grupo inicial chega gradualmente, sem instanciar um lote inteiro no mesmo frame. Depois o spawner repõe vagas por intervalo, mesmo com outros inimigos vivos, até o limite físico configurado e o saldo da meta (`eliminados + normais vivos`). No final, esse saldo pode limitar a quantidade ativa. Falhas de posição esperam 0,4 s e tentam novamente; não há compensação com rajadas de instanciação.
+
+O `DungeonSpawnDirector` mantém a seleção de vizinhança acessível (distância e caminho). O spawner dá preferência a posições fora da tela **após** validar NavMesh, caminho completo, distância segura e cápsula real do prefab; se necessário usa alternativas visíveis válidas. Nenhuma posição insegura é forçada. Os caps são tetos, não uma obrigação de preencher corredores estreitos. Distância segura continua no `WaveManager`; raio/caminho local continuam no diretor existente.
+
+## Mortes, recompensas e pausa
+
+- `RegistrarInimigo(ai, encontroEspecial: false)` registra `Vida.aoMorrer`, com guarda por instância e confirmação de `EstaMorto`. Dano não letal, registro duplicado e destruição/limpeza não avançam o objetivo. `NormaisVivos`, `EspeciaisVivos`, `Eliminados`, `EliminadosEspeciais` e `EliminadosTotais` são distintos.
+- Mortes especiais registradas com `true` contam somente nas estatísticas especiais, sem avançar a meta normal nem oferecer buffs normais. A simples habilidade especial de um Skeleton comum **não** o transforma em encontro especial.
+- Marcos ultrapassados por uma única ação são enfileirados e processados em ordem. A pausa começa no processamento seguinte, permitindo concluir as mortes da mesma explosão sem perder alvos ou recompensas.
+- Aviso de melhoria ~1 s, proteção de leitura de 0,75 s, soltura das entradas, seleção destacada e confirmação explícita reutilizam o sistema existente. Clique/1–3 selecionam; somente Confirmar aplica. Efeitos, catálogo e limites inalterados.
+- Combate e spawns ficam congelados durante aviso, escolha e contagem de 3 s. Esta regra substitui a liberação imediata CP25 **no modo contínuo**, conforme a nova solicitação. Inimigos e projéteis permanecem presentes; dano, deslocamentos, cooldowns e tempo de gameplay ficam suspensos. Interface usa tempo não escalonado. Pause manual suspende também a contagem de interface.
+- Se há vários marcos pendentes, as cartas seguem sem descongelar o mundo entre elas; a contagem acontece após a última confirmação. Retorno exige soltura das entradas para não transformar cliques da interface em ataques.
+- Morte encerra/cancela o fluxo. Reinício e troca de cena limpam a pausa de recompensa. Vida, classe e acúmulos persistem entre mapas pelas rotinas existentes; cada mapa começa com seu contador zerado. Estatística geral soma eliminações dos mapas anteriores. Nova partida/reinício/menu limpam progresso e buffs.
+
+Sem `encontro`, o `WaveManager` mantém o caminho legado de ondas, usado por fixtures antigas. Não remover os campos serializados antigos ou referências dos consumidores.
+
+## Objetivo e transições
+
+`aoConcluirObjetivo` dispara uma vez, interrompe os spawns e coloca o manager em `ObjetivoConcluido`. Não carrega cenas nem declara vitória automaticamente.
+
+Nas duas primeiras cenas, o `LevelExit` existente escuta esse evento e, com `liberarAoConcluirObjetivo` habilitado e nenhum encontro especial vivo, chama `LiberarExploracao()` e libera **a chave/porta já existentes**. O jogador recolhe a chave e usa E. Essa adaptação preserva tutorial → guarnição → pátio, sem nova chave ou dependência do contador com `SceneManager`.
+
+**Pátio: encerramento definitivo ainda não implementado.** Ao atingir 60, fica aguardando consumidor do evento/futuro encontro final. Para validar somente a tela de vitória/reinício, existe **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)**. É um comando explícito de teste, não um boss ou vitória automática de produção.
+
+Futura integração pode desativar `LevelExit.liberarAoConcluirObjetivo`, registrar seus atores com `RegistrarInimigo(ai, true)` e, após sua resolução, chamar `LiberarExploracao()` + `LevelExit.Liberar(posição)` ou `FinalizarPartida()`. Ambas as operações recusam jogador morto/objetivo pendente/especiais vivos. Se já havia encontro especial no momento do evento, o consumidor precisa liberar explicitamente depois; o evento não é repetido.
+
+## Validação e testes manuais
+
+Relatórios automatizados: [combate contínuo](LevelDesign/ContinuousChecks.md), [integração entre cenas](LevelDesign/ProgressionPlayChecks.md), [mapas/NavMesh](LevelDesign/ProgressionChecks.md). Execuções nativas em cópia isolada, sem dirigir o Editor principal. Mortes, escolhas e alguns inputs são conduzidos pelas fixtures; não equivalem a jogar humanamente.
+
+No Editor principal, após aplicar:
+
+1. Percorra os três mapas com ambas as classes; confira HUD de fase/meta/próximo buff e inimigos aparecendo com outros ainda vivos.
+2. Mantenha ataques repetidos ao cruzar um marco. Confirme leitura/soltura, troca de carta e confirmação única; nada deve atacar/mover durante a escolha ou os 3 s.
+3. Pause/continue durante combate, cartas e countdown; reinicie/volte ao menu nesses estados e confirme relógio e atributos limpos.
+4. Use ataques em área perto de um marco para conferir múltiplas mortes e progresso único. Teste cooldowns, dash, sprint, colisões, efeitos e cura nas duas classes.
+5. Recolha as chaves nas metas 15/40 e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira ausência de vitória automática em 60.
+6. Caminhe pelos corredores e bordas, observando spawns sem atravessar obstáculos ou gerar inimigos inacessíveis. Ajuste caps/intervalos conforme ritmo real.
+7. Use Profiler e build com 15–25 inimigos no cenário apropriado. Fixture com 25 ativos valida capacidade/reposição, **não FPS, custo de renderização ou balanceamento**.
+
+Não há novos modelos, mapas, inimigos, elites, chefes ou efeitos nesta revisão.
+
+## Arquivos deste checkpoint
+
+- Novos: `Assets/Scripts/Game/SurvivalEncounter.cs`, `Assets/Editor/ContinuousSurvivalSetup.cs`, `Assets/Tests/Editor/ContinuousSurvivalChecks.cs`, seus `.meta` e `Assets/Generated/ContinuousSurvival/` (Tutorial, Guarnicao e Patio, com GUIDs reais).
+- Runtime: `WaveManager`, `DungeonSpawnDirector`, `GamePause`, `GameFlow`, `LevelExit`, `GameInterface`, `SurvivalHUD`, `HealthPickup`; guardas de pausa em `Vida`, `EnemyAI`, `Projectile`, `PlayerCombat`, `PlayerMelee`.
+- Editor/testes existentes: `DungeonGenerator`, `MapProgressionChecks`, `MapProgressionPlayChecks`, `GameplayChecks`.
+- Documentação: este guia, `DESENVOLVIMENTO.md`, `Docs/GDD_Notes.md` e relatórios ContinuousChecks/ProgressionChecks/ProgressionPlayChecks/CombatUpgradeChecks/RegenerationBalanceChecks em `Docs/LevelDesign/`.
+- Cenas e Build Settings locais do usuário preservados e excluídos do commit desta implementação. A aplicação pela ferramenta ainda precisa ser feita no Editor principal.

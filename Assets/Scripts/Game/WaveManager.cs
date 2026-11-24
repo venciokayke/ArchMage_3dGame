@@ -3,10 +3,29 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Events;
 
 public class WaveManager : MonoBehaviour
 {
-    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda, Explorando }
+    public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda, Explorando, ObjetivoConcluido }
+    public SurvivalEncounter encontro;
+    public bool Continuo => encontro!=null;
+    public UnityEvent aoConcluirObjetivo=new UnityEvent();
+    public bool ObjetivoAtingido {get;private set;}
+    public int EliminadosEspeciais {get;private set;}
+    public int EliminadosTotais => Eliminados+EliminadosEspeciais;
+    public int Gerados {get;private set;}
+    public int Estagio => Continuo?encontro.Estagio(Eliminados):Mathf.Max(0,OndaAtual-1);
+    public int Meta => Continuo?encontro.metaEliminacoes:0;
+    public int NormaisVivos => ContarVivos(false);
+    public int EspeciaisVivos => ContarVivos(true);
+    public int ProximoBuff => Continuo&&proximoMarco<encontro.marcosBuff.Length?encontro.marcosBuff[proximoMarco]:0;
+    public int RecompensasConcluidas {get;private set;}
+    public Vector3 PosicaoUltimaEliminacao => ultimaEliminacao;
+    public int RecompensasPendentes
+    {
+        get {int count=0;if(Continuo)for(int i=proximoMarco;i<encontro.marcosBuff.Length&&encontro.marcosBuff[i]<=Eliminados;i++)count++;return count;}
+    }
     public LevelExit saida;
     public enum PerfilMapa { Personalizado, Tutorial, Guarnicao, Patio }
     public PerfilMapa perfilMapa;
@@ -56,13 +75,52 @@ public class WaveManager : MonoBehaviour
     public Estado Situacao { get; private set; }
     public int OndaAtual { get; private set; }
     public float ProximaOndaEm { get; private set; }
-    public int Restantes => vivos.Count;
+    public int Restantes => NormaisVivos+EspeciaisVivos;
     public bool Surgindo { get; private set; }
     public int Eliminados { get; private set; }
     private readonly List<EnemyAI> vivos = new List<EnemyAI>();
     private PlayerMovement movement;
     private PlayerCombat combat;
     Vector3 ultimaEliminacao;
+    sealed class Registro
+    {
+        public EnemyAI ai;public Vida vida;public bool especial,contado,permitiaEspecial;public EnemySpecialAttack ataque;public UnityAction morreu;
+    }
+    readonly Dictionary<EnemyAI,Registro> registros=new Dictionary<EnemyAI,Registro>();
+    Camera cameraSpawn;
+    int proximoMarco,ultimoTipo=-1,repetidos;
+    bool pausaRecompensa;
+
+    int ContarVivos(bool especial)
+    {
+        int count=0;
+        foreach(var ai in vivos)
+            if(ai!=null&&ai.gameObject.activeInHierarchy&&!ai.GetComponent<Vida>().EstaMorto&&
+                (registros.TryGetValue(ai,out var r)?r.especial==especial:!especial))count++;
+        return count;
+    }
+    public bool RegistrarInimigo(EnemyAI ai,bool encontroEspecial=false)
+    {
+        if(ai==null||ai.gameObject.scene!=gameObject.scene||registros.ContainsKey(ai))return false;
+        var life=ai.GetComponent<Vida>();if(life==null||life.EstaMorto)return false;
+        var attack=ai.GetComponent<EnemySpecialAttack>();
+        if(Continuo&&!encontroEspecial&&attack==null)attack=ai.gameObject.AddComponent<EnemySpecialAttack>();
+        var registro=new Registro{ai=ai,vida=life,especial=encontroEspecial,ataque=attack,permitiaEspecial=attack!=null&&attack.habilitado};
+        registro.morreu=()=>ContarEliminado(ai);registros.Add(ai,registro);vivos.Add(ai);life.aoMorrer.AddListener(registro.morreu);
+        if(Continuo&&!encontroEspecial)
+        {
+            if(attack!=null) {attack.pesado.ondaMinima=1;attack.investida.ondaMinima=1;attack.rajada.ondaMinima=1;}
+            AtualizarEspecial(registro);
+        }
+        return true;
+    }
+    void AtualizarEspecial(Registro r)
+    {
+        r.ai.ConfigurarOnda(Estagio+1);
+        if(r.ataque==null)return;
+        int marco=r.ai.Tipo==EnemyAI.Comportamento.Flanqueador?encontro.especialRogue:r.ai.Tipo==EnemyAI.Comportamento.Distante?encontro.especialMage:encontro.especialWarrior;
+        r.ataque.habilitado=r.permitiaEspecial&&marco>=0&&Eliminados>=marco;
+    }
 
     void Awake()
     {
@@ -92,7 +150,8 @@ public class WaveManager : MonoBehaviour
     public void Iniciar()
     {
         if (!enabled || Situacao != Estado.Inicio) return;
-        if (basico == null || rapido == null || distante == null || spawnPoints == null || spawnPoints.Length == 0 || ondas.Length == 0 ||
+        if(Continuo&&!encontro.Validar(out var erro)) {Debug.LogError(erro,this);return;}
+        if (basico == null || rapido == null || distante == null || spawnPoints == null || spawnPoints.Length == 0 || (!Continuo&&ondas.Length == 0) ||
             NavMesh.CalculateTriangulation().vertices.Length == 0)
         { Debug.LogError("Partida nao preparada: prefabs, ondas, spawns ou NavMesh ausentes.", this); return; }
         Situacao = Estado.Jogando;
@@ -100,7 +159,77 @@ public class WaveManager : MonoBehaviour
         GameFlow.RestaurarProgressao(this);
         jogador.Vida.aceitaDano = true;
         Comandos(true);
-        StartCoroutine(Partida());
+        cameraSpawn=Camera.main;
+        StartCoroutine(Continuo?CombateContinuo():Partida());
+    }
+
+    IEnumerator CombateContinuo()
+    {
+        float spawnEm=Time.time+encontro.atrasoInicial;
+        while(Situacao==Estado.Jogando)
+        {
+            if(GamePause.Pausado) {yield return null;continue;}
+            if(RecompensasPendentes>0)
+            {
+                int marco=encontro.marcosBuff[proximoMarco++];
+                yield return RecompensaContinua(marco);
+                if(Situacao!=Estado.Jogando)yield break;
+                spawnEm=Time.time+encontro.Intervalo(Eliminados);continue;
+            }
+            if(Eliminados>=Meta)
+            {
+                ObjetivoAtingido=true;Situacao=Estado.ObjetivoConcluido;Surgindo=false;
+                aoConcluirObjetivo.Invoke();yield break;
+            }
+            OndaAtual=Estagio+1;
+            if(Time.time>=spawnEm&&Restantes<encontro.Limite(Eliminados)&&Eliminados+NormaisVivos<Meta)
+            {
+                var prefab=EscolherArquetipo();Surgindo=true;
+                bool spawned=TentarSpawn(prefab);Surgindo=false;
+                if(spawned) {Gerados++;spawnEm=Time.time+(Gerados<encontro.quantidadeInicial?Mathf.Min(.5f,encontro.Intervalo(Eliminados)):encontro.Intervalo(Eliminados));}
+                else spawnEm=Time.time+.4f;
+            }
+            yield return null;
+        }
+    }
+    EnemyAI EscolherArquetipo()
+    {
+        var pesos=encontro.Mistura(Eliminados);
+        if(repetidos>=2)
+        {
+            float outros=pesos.x+pesos.y+pesos.z-(ultimoTipo==0?pesos.x:ultimoTipo==1?pesos.y:pesos.z);
+            if(outros>0) {if(ultimoTipo==0)pesos.x=0;else if(ultimoTipo==1)pesos.y=0;else pesos.z=0;}
+        }
+        float roll=Random.value*(pesos.x+pesos.y+pesos.z);
+        int tipo=pesos.x>0&&roll<pesos.x?0:pesos.y>0&&roll<pesos.x+pesos.y?1:pesos.z>0?2:pesos.y>0?1:0;
+        return tipo==0?basico:tipo==1?rapido:distante;
+    }
+    IEnumerator RecompensaContinua(int marco)
+    {
+        pausaRecompensa=true;GamePause.Recompensa(true);Comandos(false);
+        Situacao=Estado.OndaConcluida;melhorias.Aviso($"Melhoria disponível!\n{marco} eliminações");
+        yield return EsperarInterface(avisoOndaConcluida,false);
+        if(Situacao!=Estado.OndaConcluida)yield break;
+        Situacao=Estado.EscolhendoBuff;
+        if(!melhorias.Oferecer(marco)) {Debug.LogError("Recompensa indisponivel; combate mantido suspenso.",this);yield break;}
+        while(Situacao==Estado.EscolhendoBuff)yield return null;
+        if(Situacao!=Estado.PreparandoOnda)yield break;
+        if(RecompensasPendentes==0)yield return EsperarInterface(contagemDepoisBuff,true);
+        if(Situacao!=Estado.PreparandoOnda)yield break;
+        melhorias.OcultarAviso();Situacao=Estado.Jogando;
+        if(RecompensasPendentes==0) {LiberarPausaRecompensa();GamePause.BloquearAteSoltar();Comandos(true);}
+    }
+    void LiberarPausaRecompensa()
+    {if(!pausaRecompensa)return;pausaRecompensa=false;GamePause.Recompensa(false);}
+    public bool LiberarExploracao()
+    {
+        if(!ObjetivoAtingido||Situacao!=Estado.ObjetivoConcluido||jogador.Vida.EstaMorto||EspeciaisVivos>0)return false;
+        Situacao=Estado.Explorando;return true;
+    }
+    public bool FinalizarPartida()
+    {
+        if(!ObjetivoAtingido||jogador.Vida.EstaMorto||EspeciaisVivos>0||(Situacao!=Estado.ObjetivoConcluido&&Situacao!=Estado.Explorando))return false;
+        Encerrar(true);return true;
     }
 
     IEnumerator Partida()
@@ -154,7 +283,7 @@ public class WaveManager : MonoBehaviour
         esperaInterface=Mathf.Max(0,segundos);
         while(esperaInterface>0)
         {
-            if(contagem)melhorias.Aviso($"Melhoria aplicada: {melhorias.UltimaEscolha}\nPróxima onda em {Mathf.CeilToInt(esperaInterface)}");
+            if(contagem)melhorias.Aviso($"Melhoria aplicada: {melhorias.UltimaEscolha}\n{(Continuo?"Combate retorna":"Próxima onda")} em {Mathf.CeilToInt(esperaInterface)}");
             yield return null;
             // Pause manual suspende ondas; timeScale de uma interface nao bloqueia seu relogio.
             if(!GamePause.Pausado)esperaInterface=Mathf.Max(0,esperaInterface-Time.unscaledDeltaTime);
@@ -163,22 +292,30 @@ public class WaveManager : MonoBehaviour
 
     bool TentarSpawn(EnemyAI prefab)
     {
+        if(prefab==null||spawnPoints==null||spawnPoints.Length==0)return false;
         var path = new NavMeshPath();
         if (!NavMesh.SamplePosition(jogador.transform.position, out var target, 2, NavMesh.AllAreas)) return false;
         int start = Random.Range(0, spawnPoints.Length);
+        for(int pass=0;pass<(Continuo&&cameraSpawn!=null?2:1);pass++)
         for (int i = 0; i < spawnPoints.Length; i++)
         {
             var point = spawnPoints[(start + i) % spawnPoints.Length];
             if (point == null || !NavMesh.SamplePosition(point.position, out var hit, 2, NavMesh.AllAreas)) continue;
             if (Vector3.Distance(hit.position, jogador.transform.position) < distanciaSegura) continue;
             Vector3 position = hit.position + Vector3.up * 0.06f;
-            if (Physics.CheckCapsule(position + Vector3.up * 0.5f, position + Vector3.up * 1.5f, 0.43f,
+            if(Continuo&&cameraSpawn!=null&&pass==0)
+            {var screen=cameraSpawn.WorldToViewportPoint(position+Vector3.up);if(screen.z>0&&screen.x>=0&&screen.x<=1&&screen.y>=0&&screen.y<=1)continue;}
+            var body=prefab.GetComponent<CharacterController>();var scale=prefab.transform.lossyScale;
+            float radius=body!=null?Mathf.Max(.2f,body.radius*Mathf.Max(Mathf.Abs(scale.x),Mathf.Abs(scale.z))):.43f;
+            float height=body!=null?Mathf.Max(radius*2,body.height*Mathf.Abs(scale.y)):2;
+            Vector3 center=position+(body!=null?Vector3.Scale(body.center,scale):Vector3.up);
+            if (Physics.CheckCapsule(center+Vector3.down*(height/2-radius),center+Vector3.up*(height/2-radius),radius,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
             if (!NavMesh.CalculatePath(hit.position, target.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
             var instance = Instantiate(prefab, position, Quaternion.identity);
             instance.ConfigurarOnda(OndaAtual);
-            instance.GetComponent<Vida>().aoMorrer.AddListener(()=>ContarEliminado(instance));
-            vivos.Add(instance);
+            RegistrarInimigo(instance);
+            int tipo=prefab==basico?0:prefab==rapido?1:2;repetidos=tipo==ultimoTipo?repetidos+1:1;ultimoTipo=tipo;
             return true;
         }
         return false;
@@ -187,8 +324,15 @@ public class WaveManager : MonoBehaviour
     void Perder() { Encerrar(false); }
     void ContarEliminado(EnemyAI enemy)
     {
-        if(Situacao!=Estado.Jogando)return;
+        if(Continuo)
+        {
+            if(enemy==null||!registros.TryGetValue(enemy,out var r)||r.contado||r.vida==null||!r.vida.EstaMorto||Situacao==Estado.Derrota||Situacao==Estado.Vitoria||Situacao==Estado.Inicio)return;
+            r.contado=true;vivos.Remove(enemy);
+            if(r.especial) {EliminadosEspeciais++;return;}
+        }
+        else if(Situacao!=Estado.Jogando)return;
         Eliminados++;ultimaEliminacao=enemy.transform.position;
+        if(Continuo)foreach(var ai in vivos)if(ai!=null&&registros.TryGetValue(ai,out var r)&&!r.especial&&!r.vida.EstaMorto)AtualizarEspecial(r);
         if(coracaoPrefab==null||chanceCoracao<=0||(chanceCoracao<1&&Random.value>=chanceCoracao))return;
         if(NavMesh.SamplePosition(ultimaEliminacao,out var hit,1.5f,NavMesh.AllAreas))
             Instantiate(coracaoPrefab,hit.position+Vector3.up*.7f,Quaternion.identity).Configurar(this);
@@ -202,13 +346,15 @@ public class WaveManager : MonoBehaviour
         if(Situacao!=Estado.EscolhendoBuff||melhorias==null||jogador.Vida.EstaMorto||!melhorias.Confirmar())return;
         esperaInterface=Mathf.Max(0,contagemDepoisBuff);ProximaOndaEm=Time.time+esperaInterface;
         Situacao=Estado.PreparandoOnda;
-        GamePause.BloquearAteSoltar();Comandos(true);
+        RecompensasConcluidas++;
+        if(!Continuo) {GamePause.BloquearAteSoltar();Comandos(true);}
     }
     void Encerrar(bool venceu)
     {
         if (Situacao == Estado.Inicio || Situacao == Estado.Vitoria || Situacao == Estado.Derrota) return;
         ProximaOndaEm=Time.time;esperaInterface=0;
-        if(venceu && saida!=null && saida.Configurada)
+        LiberarPausaRecompensa();
+        if(venceu && !Continuo && saida!=null && saida.Configurada)
         {
             Situacao=Estado.Explorando;Surgindo=false;melhorias.Cancelar();StopAllCoroutines();
             saida.Liberar(Eliminados>0?ultimaEliminacao:jogador.transform.position);Comandos(true);return;
@@ -226,13 +372,15 @@ public class WaveManager : MonoBehaviour
     {
         var flow=FindFirstObjectByType<GameFlow>();
         if(flow!=null&&!flow.menu) {flow.ReiniciarPartida();return;}
-        Time.timeScale = 1;
+        GamePause.Limpar();
         int index = gameObject.scene.buildIndex;
         if (index < 0) { Debug.LogError("Cena fora dos Build Settings; execute Prepare Survival Game.", this); return; }
         SceneManager.LoadScene(index);
     }
     void OnDestroy()
     {
+        LiberarPausaRecompensa();
+        foreach(var registro in registros.Values)if(registro.vida!=null)registro.vida.aoMorrer.RemoveListener(registro.morreu);
         if (jogador == null) return;
         var life = jogador.Vida;
         if (life != null) life.aoMorrer.RemoveListener(Perder);

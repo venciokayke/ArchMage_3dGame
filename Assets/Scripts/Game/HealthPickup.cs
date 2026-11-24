@@ -12,10 +12,10 @@ public class HealthPickup : MonoBehaviour
     float restante;
     public void Configurar(WaveManager manager)
     {partida=manager;origem=transform.position;restante=duracao;cameraJogo=Camera.main;}
-    bool GameplayAtivo => partida!=null && (partida.Situacao==WaveManager.Estado.Jogando||partida.Situacao==WaveManager.Estado.PreparandoOnda||partida.Situacao==WaveManager.Estado.Explorando);
+    bool GameplayAtivo => partida!=null && (partida.Situacao==WaveManager.Estado.Jogando||partida.Situacao==WaveManager.Estado.PreparandoOnda||partida.Situacao==WaveManager.Estado.Explorando||partida.Situacao==WaveManager.Estado.ObjetivoConcluido);
     void Update()
     {
-        if(GamePause.Pausado||!GameplayAtivo)return;
+        if(GamePause.Suspenso||!GameplayAtivo)return;
         restante-=Time.deltaTime;if(restante<=0) {Destroy(gameObject);return;}
         transform.position=origem+Vector3.up*(Mathf.Sin(Time.time*3)*.1f);
         if(cameraJogo!=null)

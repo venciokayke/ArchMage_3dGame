@@ -15,7 +15,7 @@ public static class MapProgressionPlayChecks
     static readonly string[] Maps={MapProgressionSetup.Tutorial,DungeonGenerator.Destination,MapProgressionSetup.Courtyard};
     static int classe,map,phase,spawned,buffsApplied;
     static bool initialized;
-    static bool movimentouNoCountdown;
+    static bool congelouNoCountdown;
     static int[] expectedBuffs;
     static float expectedHP,expectedMax,expectedDamage,expectedSpeed,expectedCooldown,expectedResistance;
     static double deadline;
@@ -45,7 +45,7 @@ public static class MapProgressionPlayChecks
             {
                 if(waves==null||waves.Situacao!=WaveManager.Estado.Jogando)return;
                 Assert(waves.gameObject.scene.path==Maps[0]&&waves.jogador.GetComponent<PlayerMelee>()!=null,"Reiniciar deve voltar ao tutorial com Guerreiro.");
-                Assert(waves.melhorias.EscolhasAplicadas==0&&waves.jogador.Vida.VidaAtual==waves.jogador.Vida.vidaMaxima,"Reiniciar deixou atributos residuais.");
+                Assert(waves.melhorias.EscolhasAplicadas==0&&waves.Eliminados==0&&GameFlow.EliminadosAnteriores==0&&!GamePause.EmRecompensa&&Time.timeScale==1&&waves.jogador.Vida.VidaAtual==waves.jogador.Vida.vidaMaxima,"Reiniciar deixou atributos residuais.");
                 File.AppendAllText(Report,"\nPASS reinício: tutorial, classe mantida, vida cheia e buffs removidos.\n");
                 phase=7;flow.Voltar();return;
             }
@@ -53,14 +53,15 @@ public static class MapProgressionPlayChecks
             {
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
-                Assert(spawned==250&&buffsApplied==18,"Totais de inimigos/melhorias divergiram.");
+                Assert(spawned==230&&buffsApplied==14,"Totais de inimigos/melhorias divergiram.");
                 File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações, {buffsApplied} escolhas confirmadas, duas vitórias finais.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
-                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,250 inimigos,18 buffs,chaves,portas,persistencia,pausa,reinicio e menu.");Finish(0);return;
+                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,230 inimigos,14 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Vitoria final acionada EXPLICITAMENTE pela fixture, sem boss implementado.");Finish(0);return;
             }
             if(waves==null||waves.gameObject.scene.path!=Maps[map]||waves.Situacao==WaveManager.Estado.Inicio)return;
             if(!initialized)
             {
                 Assert(waves.Situacao==WaveManager.Estado.Jogando,"Partida nao iniciou naturalmente.");
+                Assert(waves.Continuo&&waves.Meta==new[]{15,40,60}[map]&&GameFlow.EliminadosAnteriores==new[]{0,15,55}[map],"Configuracao/progresso de cena incorretos.");
                 Assert((waves.jogador.GetComponent<PlayerMelee>()!=null)==(classe==1),"Classe errada na nova cena.");
                 Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Comandos desabilitados.");
                 if(expectedBuffs==null)Assert(waves.melhorias.EscolhasAplicadas==0,"Nova partida reteve buffs.");
@@ -73,16 +74,17 @@ public static class MapProgressionPlayChecks
                     Assert(Mathf.Abs(waves.jogador.GetComponent<PlayerMovement>().velocidade-expectedSpeed)<.001f,"Velocidade foi multiplicada novamente.");
                     Assert(waves.jogador.GetComponent<PlayerCombat>().TiroExplosivoHabilitado==(classe==0&&expectedBuffs[6]>0),"Buff de magia nao persistiu corretamente.");
                 }
-                Time.timeScale=3;waves.intervaloSpawn=.1f;
+                Time.timeScale=3;waves.encontro=UnityEngine.Object.Instantiate(waves.encontro);waves.encontro.intervaloInicial=waves.encontro.intervaloMinimo=.1f;
                 waves.jogador.Vida.invulnerabilidade=0;waves.jogador.Vida.ReceberDano(11);waves.jogador.Vida.aceitaDano=false;
-                initialized=true;movimentouNoCountdown=false;
+                initialized=true;congelouNoCountdown=false;
             }
             if(phase==1)
             {
-                foreach(var enemy in UnityEngine.Object.FindObjectsOfType<EnemyAI>())
+                Assert(waves.Restantes<=waves.encontro.Limite(waves.Eliminados),"Capacidade ultrapassada.");
+                if(waves.Situacao==WaveManager.Estado.Jogando&&(waves.NormaisVivos>=2||waves.Eliminados+waves.NormaisVivos>=waves.Meta))
                 {
-                    var life=enemy.GetComponent<Vida>();if(life.EstaMorto)continue;
-                    life.invulnerabilidade=0;life.ReceberDano(10000);spawned++;
+                    var enemy=UnityEngine.Object.FindObjectsOfType<EnemyAI>().FirstOrDefault(e=>!e.GetComponent<Vida>().EstaMorto);
+                    if(enemy!=null) {var life=enemy.GetComponent<Vida>();life.invulnerabilidade=0;life.ReceberDano(10000);if(life.EstaMorto)spawned++;}
                 }
                 if(waves.Situacao==WaveManager.Estado.EscolhendoBuff)
                 {
@@ -92,30 +94,28 @@ public static class MapProgressionPlayChecks
                     else if(buffs.PodeConfirmar)
                     {
                         waves.ConfirmarBuff();buffsApplied++;
-                        Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Confirmar nao liberou os comandos.");
+                        Assert(!waves.jogador.GetComponent<PlayerMovement>().enabled&&!waves.jogador.GetComponent<PlayerCombat>().enabled&&GamePause.EmRecompensa&&Time.timeScale==0,"Confirmar descongelou antes da contagem.");
                         Assert(GamePause.BloqueiaCombate,"Clique da interface deve continuar protegido.");
                     }
                 }
-                if(waves.Situacao==WaveManager.Estado.PreparandoOnda&&!movimentouNoCountdown&&!GamePause.BloqueiaComandos&&!GamePause.BloqueiaCombate)
+                if(waves.Situacao==WaveManager.Estado.PreparandoOnda)
                 {
-                    var movement=waves.jogador.GetComponent<PlayerMovement>();var before=movement.transform.position;
-                    var method=typeof(PlayerMovement).GetMethod("AtualizarMovimento",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
-                    for(int n=0;n<6;n++)method.Invoke(movement,new object[]{Vector2.right,false,false,.05f});
-                    Assert(Vector3.Distance(before,movement.transform.position)>.05f&&waves.Restantes==0&&!waves.Surgindo,"Nao moveu durante countdown ou antecipou spawn.");movimentouNoCountdown=true;
+                    Assert(GamePause.EmRecompensa&&Time.timeScale==0&&waves.Restantes>0&&!waves.Surgindo,"Countdown nao preservou combate suspenso/inimigos vivos.");congelouNoCountdown=true;
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
-                    Assert(waves.Eliminados==(map==0?4:43)&&waves.OndaAtual==(map==0?1:5)&&waves.Restantes==0,"Progressao do mapa divergiu.");
-                    Assert(map==0||movimentouNoCountdown,"Countdown nao testou movimento fisico.");
+                    Assert(waves.Eliminados==waves.Meta&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:4),"Progressao do mapa divergiu.");
+                    Assert(congelouNoCountdown,"Countdown congelado nao testado.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
                     Move(waves.jogador,waves.saida.chave.position);phase=2;
                 }
-                if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
+                if(map==2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
                 {
-                    Assert(waves.Eliminados==78&&waves.melhorias.EscolhasAplicadas==9,"Vitória/buffs do ultimo mapa incorretos.");
-                    Assert(movimentouNoCountdown,"Patio nao testou movimento no countdown.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/1+5+5 ondas,125 eliminações,9 melhorias,vitória somente no último.\n");
+                    Assert(waves.Eliminados==60&&waves.melhorias.EscolhasAplicadas==7&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
+                    Assert(congelouNoCountdown,"Patio nao testou countdown congelado.");
+                    Assert(waves.FinalizarPartida()&&waves.Situacao==WaveManager.Estado.Vitoria,"Integracao explicita de encerramento falhou.");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+40+60,115 eliminações,7 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.\n");
                     if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }
@@ -136,7 +136,7 @@ public static class MapProgressionPlayChecks
                 var combat=waves.jogador.GetComponent<PlayerCombat>();expectedDamage=combat.danoPrimario;expectedCooldown=combat.cooldown;expectedResistance=waves.jogador.Vida.reducaoDano;
                 expectedSpeed=waves.jogador.GetComponent<PlayerMovement>().velocidade;
                 Assert(waves.saida.TentarEntrar(),"Porta com chave nao carregou cena.");
-                File.AppendAllText(Report,$"\nPASS classe {classe}, mapa {map}: saída após {waves.ondas.Length} onda(s),coleta,bloqueio sem chave/pausado,SceneManager real.\n");
+                File.AppendAllText(Report,$"\nPASS classe {classe}, mapa {map}: saída após {waves.Meta} eliminações,coleta,bloqueio sem chave/pausado,SceneManager real.\n");
                 map++;initialized=false;phase=1;
             }
         }
@@ -144,6 +144,6 @@ public static class MapProgressionPlayChecks
     }
     static void Move(PlayerHp player,Vector3 position)
     {var cc=player.GetComponent<CharacterController>();cc.enabled=false;position.y=.08f;player.transform.position=position;cc.enabled=true;Physics.SyncTransforms();}
-    static void Finish(int code){SessionState.SetBool(Key,false);GamePause.Definir(false);EditorApplication.Exit(code);}
+    static void Finish(int code){SessionState.SetBool(Key,false);GamePause.Limpar();EditorApplication.Exit(code);}
     static void Assert(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 }

@@ -140,6 +140,8 @@ public static class DungeonGenerator
             var waves = Objects<WaveManager>(building).Single();
             waves.saida=null;
             waves.perfilMapa=perfil;waves.AplicarPerfil();
+            waves.encontro=ContinuousSurvivalSetup.ObterConfiguracao(perfil);
+            if(!waves.encontro.Validar(out var error))throw new InvalidOperationException(error);
             MovePlayer(waves.jogador,plan.player);
             var camera = Objects<Camera>(building).Single(c=>c.isActiveAndEnabled);
             var nav = dungeon.gameObject.AddComponent<ArenaNavigation>();
@@ -437,11 +439,11 @@ public static class DungeonGenerator
     {
         var b=new StringBuilder("# Relatório da masmorra\n\n");
         b.AppendLine("Unity "+Application.unityVersion+"; planta SHA256 `"+Hash(planPath)+"`; cena `"+destination+"`; assets `"+folder+"`.\n");
-        b.AppendLine($"{plan.rooms.Length} salas; {DungeonLayout.Cells(plan).Count} células conectadas; {waves.spawnPoints.Length} spawns aprovados; {occluders.Count} módulos de ocultação. NavMesh Humanoid: raio0.45, altura2, voxel0.1, degrau0.3. Perfil{waves.perfilMapa}: {waves.ondas.Length} ondas/{waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)} inimigos.\n");
+        b.AppendLine($"{plan.rooms.Length} salas; {DungeonLayout.Cells(plan).Count} células conectadas; {waves.spawnPoints.Length} spawns aprovados; {occluders.Count} módulos de ocultação. NavMesh Humanoid: raio0.45, altura2, voxel0.1, degrau0.3. Perfil{waves.perfilMapa}: "+(waves.Continuo?$"meta{waves.Meta}, limite final{waves.encontro.maxFinal}, combate contínuo.\n":$"{waves.ondas.Length} ondas/{waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)} inimigos.\n"));
         b.AppendLine("| Modelo real | Instâncias |\n|---|---|");foreach(var pair in counts.OrderBy(k=>k.Key))b.AppendLine($"| `{pair.Key}` | {pair.Value} |");
         b.AppendLine("\n## Spawns aprovados\n");foreach(var t in waves.spawnPoints)b.AppendLine("- "+t.parent.name+"/"+t.name+": "+t.position);
         b.AppendLine("\n## Arquivos protegidos (SHA256 inalterado)\n");foreach(var h in hashes)b.AppendLine("- `"+h.Key+"`: `"+h.Value+"`");
-        b.AppendLine("\nValidado automaticamente: união de células, caminho completo de todas as salas e spawns, zero scripts ausentes, ondas e câmera preservadas. Pendente: avaliação visual, colisões em movimento, cinco ondas e desempenho humano no Play Mode.");
+        b.AppendLine("\nValidado automaticamente: união de células, caminho completo de todas as salas e spawns, zero scripts ausentes, configuração do encontro e câmera preservada. Pendente: avaliação visual, colisões em movimento, combate e desempenho humano no Play Mode.");
         File.WriteAllText(reportPath,b.ToString());
     }
 }

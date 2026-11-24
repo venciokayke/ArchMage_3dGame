@@ -49,7 +49,7 @@ public class DungeonSpawnDirector : MonoBehaviour
                 if (viewport.z <= 0 || viewport.x < 0 || viewport.x > 1 || viewport.y < 0 || viewport.y > 1) foraDaTela.Add(point);
             }
         }
-        // Do not starve waves when every safe nearby point happens to be visible.
-        partida.spawnPoints = (foraDaTela.Count >= 2 ? foraDaTela : perto).ToArray();
+        // Continuous spawning ranks visibility after checking collision, keeping safe fallbacks.
+        partida.spawnPoints = (partida.Continuo?perto:foraDaTela.Count>=2?foraDaTela:perto).ToArray();
     }
 }

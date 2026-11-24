@@ -13,17 +13,19 @@ public class GameFlow : MonoBehaviour
     static int[] buffsEntreMapas;
     static float vidaEntreMapas;
     static string primeiraCena;
+    public static int EliminadosAnteriores {get;private set;}
+    bool trocandoCena;
     public static void LimparProgressao() {buffsEntreMapas=null;vidaEntreMapas=0;}
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Classe=0; VeioDoMenu=false;primeiraCena=null;LimparProgressao(); }
+    static void ResetStatics() { Classe=0; VeioDoMenu=false;primeiraCena=null;EliminadosAnteriores=0;LimparProgressao(); }
     void Awake()
     {
-        GamePause.Definir(false);
+        GamePause.Limpar();
         AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("Underdog.Volume",1));
         if(PlayerPrefs.HasKey("Underdog.Quality"))QualitySettings.SetQualityLevel(Mathf.Clamp(PlayerPrefs.GetInt("Underdog.Quality"),0,QualitySettings.names.Length-1));
         if(PlayerPrefs.HasKey("Underdog.Width"))Screen.SetResolution(Mathf.Max(640,PlayerPrefs.GetInt("Underdog.Width")),Mathf.Max(360,PlayerPrefs.GetInt("Underdog.Height")),PlayerPrefs.GetInt("Underdog.FullScreen",1)==1);
         else if(PlayerPrefs.HasKey("Underdog.FullScreen"))Screen.fullScreen=PlayerPrefs.GetInt("Underdog.FullScreen")==1;
-        if(menu) {LimparProgressao();return;}
+        if(menu) {LimparProgressao();EliminadosAnteriores=0;return;}
         var manager=FindFirstObjectByType<WaveManager>();
         if(manager==null||definicao==null)return;
         if(Classe==1)
@@ -48,18 +50,19 @@ public class GameFlow : MonoBehaviour
     public void Jogar(int classe)
     {
         if(definicao==null||classe<0||classe>1||!Application.CanStreamedLevelBeLoaded(definicao.cenaArena)) { Debug.LogError("Arena ausente nos Build Settings.",this);return; }
-        LimparProgressao();primeiraCena=definicao.cenaArena;
-        Classe=classe;VeioDoMenu=true;GamePause.Definir(false);SceneManager.LoadScene(definicao.cenaArena);
+        LimparProgressao();EliminadosAnteriores=0;primeiraCena=definicao.cenaArena;
+        Classe=classe;VeioDoMenu=true;GamePause.Limpar();SceneManager.LoadScene(definicao.cenaArena);
     }
     public bool Avancar(string cena,WaveManager partida)
     {
-        if(partida==null || partida.jogador.Vida.EstaMorto || partida.Situacao!=WaveManager.Estado.Explorando ||
+        if(trocandoCena || partida==null || partida.jogador.Vida.EstaMorto || partida.Situacao!=WaveManager.Estado.Explorando ||
             string.IsNullOrWhiteSpace(cena) || !Application.CanStreamedLevelBeLoaded(cena))
         {Debug.LogError("Passagem indisponivel: confirme a cena seguinte nos Build Settings.",this);return false;}
+        trocandoCena=true;EliminadosAnteriores+=partida.EliminadosTotais;
         buffsEntreMapas=partida.melhorias.ExportarAcumulos();vidaEntreMapas=partida.jogador.Vida.VidaAtual;
         Classe=partida.jogador.GetComponent<PlayerMelee>()!=null?1:0;
         if(string.IsNullOrEmpty(primeiraCena))primeiraCena=gameObject.scene.path;
-        VeioDoMenu=true;GamePause.Definir(false);GamePause.BloquearAteSoltar();SceneManager.LoadScene(cena);return true;
+        VeioDoMenu=true;GamePause.Limpar();GamePause.BloquearAteSoltar();SceneManager.LoadScene(cena);return true;
     }
     public static void RestaurarProgressao(WaveManager partida)
     {
@@ -71,11 +74,11 @@ public class GameFlow : MonoBehaviour
     {
         string destino=string.IsNullOrEmpty(primeiraCena)?gameObject.scene.path:primeiraCena;
         if(!Application.CanStreamedLevelBeLoaded(destino)) {Debug.LogError("Cena inicial fora dos Build Settings.",this);return;}
-        LimparProgressao();VeioDoMenu=true;GamePause.Definir(false);SceneManager.LoadScene(destino);
+        LimparProgressao();EliminadosAnteriores=0;VeioDoMenu=true;GamePause.Limpar();SceneManager.LoadScene(destino);
     }
     public void Voltar()
     {
         if(definicao==null||!Application.CanStreamedLevelBeLoaded(definicao.cenaMenu)) { Debug.LogError("Menu ausente nos Build Settings.",this);return; }
-        LimparProgressao();primeiraCena=null;VeioDoMenu=false;Classe=0;GamePause.Definir(false);SceneManager.LoadScene(definicao.cenaMenu);
+        LimparProgressao();EliminadosAnteriores=0;primeiraCena=null;VeioDoMenu=false;Classe=0;GamePause.Limpar();SceneManager.LoadScene(definicao.cenaMenu);
     }
 }

@@ -8,6 +8,8 @@ public class LevelExit : MonoBehaviour
     public string proximaCena;
     public Transform porta, chave;
     public bool tutorial;
+    public bool liberarAoConcluirObjetivo=true;
+    WaveManager inscrito;
     [Min(0.5f)] public float alcanceChave=1.5f;
     [Min(1)] public float alcancePorta=3;
     public bool Configurada => partida!=null && fluxo!=null && porta!=null && chave!=null && !string.IsNullOrWhiteSpace(proximaCena);
@@ -17,9 +19,22 @@ public class LevelExit : MonoBehaviour
     int etapa;
     bool carregando;
     public string Objetivo {get;private set;}
+    void OnEnable(){Vincular();}
+    void Vincular()
+    {
+        if(inscrito==partida)return;
+        if(inscrito!=null)inscrito.aoConcluirObjetivo.RemoveListener(ReceberObjetivo);
+        inscrito=partida;if(inscrito!=null)inscrito.aoConcluirObjetivo.AddListener(ReceberObjetivo);
+    }
+    void OnDisable(){if(inscrito!=null)inscrito.aoConcluirObjetivo.RemoveListener(ReceberObjetivo);inscrito=null;}
+    void ReceberObjetivo()
+    {
+        if(liberarAoConcluirObjetivo&&Configurada&&partida.EspeciaisVivos==0&&partida.LiberarExploracao())Liberar(partida.PosicaoUltimaEliminacao);
+    }
 
     void Start()
     {
+        Vincular();
         if(!Configurada) {Debug.LogError("Saida incompleta: configure partida, fluxo, porta, chave e proxima cena.",this);return;}
         chave.gameObject.SetActive(false);inicio=partida.jogador.transform.position;
     }
@@ -64,7 +79,7 @@ public class LevelExit : MonoBehaviour
             case 3: Objetivo="Clique esquerdo — ataque principal";if(combat.TempoRestante(0)>0)etapa++;break;
             case 4: Objetivo="Clique direito — ataque em área";if(combat.TempoRestante(1)>0)etapa++;break;
             case 5: Objetivo="Q — habilidade especial • Escape — pausa";if(combat.TempoRestante(2)>0)etapa++;break;
-            default: Objetivo=$"Conclua {(partida.ondas.Length==1?"a onda":$"as {partida.ondas.Length} ondas")}, escolha uma melhoria e confirme.\nAo final, recolha a chave e use E na porta iluminada.";break;
+            default: Objetivo=partida.Continuo?$"Elimine {partida.Meta} inimigos. Escolha melhorias nos marcos.\nAo final, recolha a chave e use E na porta iluminada.":$"Conclua {(partida.ondas.Length==1?"a onda":$"as {partida.ondas.Length} ondas")}, escolha uma melhoria e confirme.\nAo final, recolha a chave e use E na porta iluminada.";break;
         }
     }
     static bool Perto(Vector3 a,Vector3 b,float alcance)=>Mathf.Abs(a.y-b.y)<3 && Vector3.ProjectOnPlane(a-b,Vector3.up).sqrMagnitude<=alcance*alcance;

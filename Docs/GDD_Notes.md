@@ -1,6 +1,6 @@
 # Underdog 3D — notas para o GDD
 
-Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Data: 23/11/2026.
+Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 24/11/2026. **Regras vigentes de ritmo: CP27 abaixo; descrições anteriores de ondas são histórico.**
 
 ## Implementado antes desta etapa
 
@@ -41,7 +41,7 @@ Registro de trabalho, não é o GDD final. Atualizar os estados com evidências 
 | DungeonGuarnicao | [planta manual atual](LevelDesign/DungeonManualSnapshot.svg), [medidas](LevelDesign/DungeonManualSnapshot.md), [JSON inicial](LevelDesign/DungeonPlan.json) | 70 × 68m de envelope atual | Cena manual/saída preservadas; aplicar somente balanceamento |
 | Pátio das Ruínas | [planta](LevelDesign/CourtyardPlan.svg), [dados](LevelDesign/CourtyardPlan.json), [decisões](LevelDesign/CourtyardDesign.md) | 60 × 52m, centro 32 × 28m | Gerado após planejamento, cena PatioRuinas.unity |
 
-## Revisão vigente de ritmo e combate — CP25/26 (24/11/2026)
+## Histórico de ritmo e combate — CP25/26 (substituído pelo CP27)
 
 Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador imóvel durante countdown.
 
@@ -56,6 +56,24 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Validação CP26 em cópia: Animation Events reais/ciclo6 tiros,duplicação/cancelamento,AoE/parede/collider múltiplo/aliado,cura/pausa/morte/chance0–100%,arrays antigos e exclusão do Guerreiro. Partida completa automatizada com ambas as classes:250 eliminações/18 escolhas,1+5+5 ondas,movimento físico durante countdown,portas/buffs/vida/reinício/vitória. Captura dos assets inspecionada. Não equivale a teste humano de dificuldade/legibilidade/FPS ou build.
 - Reconstruções futuras dos mapas gerados agora recebem perfil explícito: Pátio5/78 e dungeon5/43, sem herdar a onda única do tutorial. Reconstrução do Pátio testada somente na cópia; dungeon manual nunca regenerada.
 
+## Revisão vigente — combate contínuo por eliminações, CP27 (24/11/2026)
+
+**Implementado em scripts/configurações, validado na cópia isolada; aplicação nas cenas do Editor principal depende da ferramenta segura.** As dimensões, plantas, modelos, luzes e câmera dos três mapas permanecem os anteriores. Não há nova construção de cenário.
+
+- Substituídas as ondas fixas por geração gradual com limite simultâneo, intervalo decrescente e três estágios de composição. Identidade de Warrior/Rogue/Mage e seus ataques preservada; pressão vem de variedade/frequência/ocupação, sem inflar HP/dano.
+- Tutorial UnderdogSurvival: meta15, poucos Warriors inicialmente, Rogues introduzidos com moderação; caps2/3/4, intervalo2,4→1,2s, melhoria em10, especiais desativados nesta fase.
+- DungeonGuarnicao manual: meta40, caps4/7/10, intervalo1,8→0,65s, melhorias10/20/30. Mistura gradual dos três tipos; especiais Warrior/Rogue/Mage em15/20/28 eliminações.
+- Pátio das Ruínas: meta60, caps6/12/20, intervalo1,4→0,4s, melhorias15/30/45. Três arquétipos desde o início; especiais em10/18/28.
+- Estágios em0,33/0,67 da meta. Pesos configuráveis, sem três spawns iguais consecutivos quando há alternativas. O limite ativo também considera saldo da meta, evitando gerar mais inimigos normais que o objetivo restante. Últimas eliminações podem reduzir a população.
+- Uma partida pelas três fases oferece115 eliminações normais e7 escolhas de melhoria (1+3+3), em vez de125/9 do CP25/26. Mortes reais registradas uma vez, independentes da limpeza de objetos. Encontros especiais separados do objetivo normal; total geral acumulado para estatísticas.
+- Buffs não exigem esvaziar o mapa. Pausa do combate começa após concluir a ação que cruzou o marco; mortes múltiplas enfileiram recompensas em ordem. Aviso1s, leitura mínima0,75s, soltura de entradas, seleção e confirmação preservados.
+- Conforme a nova especificação, mundo permanece congelado durante escolha **e countdown3s**, substituindo a liberação imediata CP25 somente neste modo. Cartas/relógio de interface usam tempo não escalonado. Vários marcos pendentes não descongelam o combate entre cartas; somente a última confirmação inicia o retorno. Pause manual suspende a contagem; cliques antigos não atacam ao retornar.
+- HUD conserva a composição visual e troca ondas por nome de fase, eliminações/meta, ativos e distância até próximo buff. Vida/fôlego/habilidades/buffs existentes mantidos. Corações, Cadência Explosiva, atributos e limites CP26 preservados.
+- Objetivo completo interrompe geração e emite evento uma vez, sem carregar cena nem vencer automaticamente. Nas duas primeiras fases, adaptador do LevelExit conserva a chave/porta existentes e a travessia com E. Classe, vida e acúmulos persistem; contador local reinicia em cada mapa. Nova partida/reinício/menu zeram atributos e estatísticas.
+- **Pátio ainda aguarda futura integração do encontro final.** Não há boss/elite/novo sistema de chaves nesta etapa. Comando explícito de teste permite verificar vitória/reinício após a meta; não considerar o encerramento de produção concluído.
+- Dados e fluxo: [ContinuousSurvival.md](ContinuousSurvival.md). Ferramenta: Tools → Underdog → Gameplay → Prepare Continuous Survival, com confirmação/backup/idempotência. Assets `Assets/Generated/ContinuousSurvival/{Tutorial,Guarnicao,Patio}.asset` editáveis. Modo antigo preservado sem configuração para compatibilidade.
+- Evidências: Edit Mode preserva poses/câmeras/NavMesh/menu/build e valida configurações/soltura/mira/melee; Play Mode guiado valida25 ativos, reposição com outros vivos, morte única/limpeza/especiais, três marcos cruzados na mesma ação, pausa de tempo/IA/dano/projétil e retorno. Percurso das duas classes:230 eliminações/14 confirmações, chaves/portas/persistência/reinício. Vitória final acionada explicitamente pela fixture. Combate por Animation Events/colisões/cura e fixtures legadas de buffs passaram. Não é avaliação humana de dificuldade, controle físico, FPS ou build.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
@@ -66,7 +84,7 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Descartada rota que pula DungeonGuarnicao; usuário escolheu preservá-la entre tutorial e pátio.
 - Não regenerar a masmorra manual a partir de sua planta inicial; não colocar decoração aleatória no centro para preencher espaço.
 - Não adicionar chefe, inventário, árvore de habilidades, novos inimigos, novas habilidades ou dependências externas para esta integração.
-- Não alterar câmera aprovada, composição/ordem das cinco ondas nem assets originais KayKit.
+- Não alterar câmera aprovada ou assets originais KayKit. A preservação de composição/ordem de ondas era restrição histórica CP24–26; usuário autorizou substituí-las por combate contínuo no CP27.
 
 ## Evidências e limitações
 

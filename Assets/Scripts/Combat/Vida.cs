@@ -27,7 +27,7 @@ public class Vida : MonoBehaviour
 
     public void ReceberDano(float quantidade)
     {
-        if (!aceitaDano || EstaMorto || quantidade <= 0 || float.IsNaN(quantidade) || float.IsInfinity(quantidade) || Time.time < vulneravelEm) return;
+        if (GamePause.EmRecompensa || !aceitaDano || EstaMorto || quantidade <= 0 || float.IsNaN(quantidade) || float.IsInfinity(quantidade) || Time.time < vulneravelEm) return;
         quantidade *= 1 - Mathf.Clamp(reducaoDano, 0, 0.8f);
         quantidade *= 1 - ProtecaoAtual;
         VidaAtual = Mathf.Max(0, VidaAtual - quantidade);

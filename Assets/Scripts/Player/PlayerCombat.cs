@@ -105,7 +105,7 @@ public class PlayerCombat : MonoBehaviour
 
     void LateUpdate()
     {
-        if (GamePause.Pausado) return;
+        if (GamePause.Suspenso) return;
         AplicarMira();
         if (camadaAtaque > 0 && animator != null)
         {
@@ -199,7 +199,7 @@ public class PlayerCombat : MonoBehaviour
     public void LancarMagia()
     {
         Diagnostico("EVENTO " + ataqueAtual);
-        if (!isActiveAndEnabled || !ataquePendente || GamePause.Pausado) return;
+        if (!isActiveAndEnabled || !ataquePendente || GamePause.Suspenso) return;
         if (!animator.isActiveAndEnabled || (vida != null && vida.EstaMorto) || (melee == null && (spellSpawnPoint == null || projectilePrefab == null)))
         { CancelarAtaque("referencia/inativo"); return; }
         ataquePendente = false;

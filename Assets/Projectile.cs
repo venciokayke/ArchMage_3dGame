@@ -42,13 +42,13 @@ public class Projectile : MonoBehaviour
 
     void Update()
     {
-        if (GamePause.Pausado) return;
+        if (GamePause.Suspenso) return;
         Avancar(Time.deltaTime);
     }
 
     public void Avancar(float deltaTime)
     {
-        if (consumido) return;
+        if (consumido||GamePause.EmRecompensa) return;
         if (tinhaDono && (dono == null || (vidaDono != null && vidaDono.EstaMorto)))
         { Destroy(gameObject); return; }
         // SphereCast nao informa colliders que ja envolvem a origem.
