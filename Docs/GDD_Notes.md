@@ -43,6 +43,16 @@ Registro de trabalho, não é o GDD final. Atualizar os estados com evidências 
 
 ## Planejado, sem considerar concluído
 
+### Revisão de ritmo e combate — CP25/26 (24/11/2026)
+
+Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador imóvel durante countdown.
+
+- Implementado em scripts/ferramenta CP25: tutorial1 onda de4 Warrior; dungeon5 ondas (5/6/8/11/13 inimigos); Pátio5 ondas (10/13/16/18/21).125 inimigos por partida. Quantidades/composição editáveis no Inspector após migração.
+- Tutorial ensina escolher/confirmar uma melhoria ao final de sua onda antes de liberar chave. Nove escolhas por partida (1 tutorial+4 dungeon+4 Pátio).
+- Confirmar libera comandos imediatamente, mantendo bloqueio do clique antigo até soltura. Countdown3s controla apenas chegada de inimigos. Sem nova trava no final do countdown; pausa manual suspende o relógio.
+- Aplicação nas cenas do Editor principal via Gameplay/Prepare Waves and Combat Upgrades, com backup e migração idempotente. Mapas/câmeras permanecem.
+- Planejado para CP26: corações aleatórios de cura e buff do Mago com dois tiros normais seguidos de um explosivo. Não considerar entregue antes de integração e testes.
+
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
 - GDD final somente ao término do desenvolvimento; estas notas são insumos, não especificação de funcionalidades já entregues.
 

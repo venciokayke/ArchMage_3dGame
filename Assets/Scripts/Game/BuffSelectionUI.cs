@@ -89,7 +89,12 @@ public class BuffSelectionUI : MonoBehaviour
         for(int i=0;i<buttons.Length;i++)buttons[i].GetComponent<UnityEngine.UI.Image>().color=i==indice?new Color(0.28f,0.21f,0.08f,1):new Color(0.09f,0.075f,0.12f,1);
     }
     public void Avisar(string texto)
-    {gameObject.SetActive(true);panel.SetActive(false);applied.text=texto;applied.gameObject.SetActive(true);hideAt=float.PositiveInfinity;}
+    {
+        gameObject.SetActive(true);panel.SetActive(false);applied.text=texto;applied.gameObject.SetActive(true);hideAt=float.PositiveInfinity;
+        var rect=applied.rectTransform;bool contagem=manager.Situacao==WaveManager.Estado.PreparandoOnda;
+        rect.anchorMin=contagem?new Vector2(.15f,.74f):new Vector2(.15f,.42f);
+        rect.anchorMax=contagem?new Vector2(.85f,.88f):new Vector2(.85f,.62f);applied.fontSize=contagem?20:30;
+    }
     public void Aplicada(string name)
     {
         panel.SetActive(false);applied.text="Melhoria aplicada: "+name;applied.gameObject.SetActive(true);hideAt=Time.unscaledTime+2;

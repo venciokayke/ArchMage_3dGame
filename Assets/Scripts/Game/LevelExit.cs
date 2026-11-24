@@ -64,7 +64,7 @@ public class LevelExit : MonoBehaviour
             case 3: Objetivo="Clique esquerdo — ataque principal";if(combat.TempoRestante(0)>0)etapa++;break;
             case 4: Objetivo="Clique direito — ataque em área";if(combat.TempoRestante(1)>0)etapa++;break;
             case 5: Objetivo="Q — habilidade especial • Escape — pausa";if(combat.TempoRestante(2)>0)etapa++;break;
-            default: Objetivo="Sobreviva às 5 ondas. Entre ondas: escolha uma carta e confirme.\nAo final, recolha a chave e use E na porta iluminada.";break;
+            default: Objetivo=$"Conclua {(partida.ondas.Length==1?"a onda":$"as {partida.ondas.Length} ondas")}, escolha uma melhoria e confirme.\nAo final, recolha a chave e use E na porta iluminada.";break;
         }
     }
     static bool Perto(Vector3 a,Vector3 b,float alcance)=>Mathf.Abs(a.y-b.y)<3 && Vector3.ProjectOnPlane(a-b,Vector3.up).sqrMagnitude<=alcance*alcance;

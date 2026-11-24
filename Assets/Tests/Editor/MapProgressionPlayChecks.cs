@@ -53,7 +53,7 @@ public static class MapProgressionPlayChecks
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
                 File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações, {buffsApplied} escolhas confirmadas, duas vitórias finais.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
-                Debug.Log("PASS MapProgressionPlayChecks: duas classes, tres mapas,240 inimigos,24 buffs,chaves,portas,persistencia,pausa,reinicio e menu.");Finish(0);return;
+                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,250 inimigos,18 buffs,chaves,portas,persistencia,pausa,reinicio e menu.");Finish(0);return;
             }
             if(waves==null||waves.gameObject.scene.path!=Maps[map]||waves.Situacao==WaveManager.Estado.Inicio)return;
             if(!initialized)
@@ -86,19 +86,24 @@ public static class MapProgressionPlayChecks
                     var buffs=waves.melhorias;
                     if(buffs.Selecionado<0&&buffs.PodeSelecionar)
                     {int count=buffs.EscolhasAplicadas;waves.EscolherBuff(0);Assert(buffs.EscolhasAplicadas==count,"Selecao aplicou buff sem confirmar.");}
-                    else if(buffs.PodeConfirmar){waves.ConfirmarBuff();buffsApplied++;}
+                    else if(buffs.PodeConfirmar)
+                    {
+                        waves.ConfirmarBuff();buffsApplied++;
+                        Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Confirmar nao liberou os comandos.");
+                        Assert(GamePause.BloqueiaCombate,"Clique da interface deve continuar protegido.");
+                    }
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
-                    Assert(waves.Eliminados==40&&waves.OndaAtual==5&&waves.Restantes==0,"Progressao das cinco ondas divergiu.");
+                    Assert(waves.Eliminados==(map==0?4:43)&&waves.OndaAtual==(map==0?1:5)&&waves.Restantes==0,"Progressao do mapa divergiu.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
                     Move(waves.jogador,waves.saida.chave.position);phase=2;
                 }
                 if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
                 {
-                    Assert(waves.Eliminados==40&&waves.melhorias.EscolhasAplicadas==12,"Vitória/buffs do ultimo mapa incorretos.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/cinco ondas cada, 120 eliminações, 12 melhorias, vitória somente no último.\n");
+                    Assert(waves.Eliminados==78&&waves.melhorias.EscolhasAplicadas==9,"Vitória/buffs do ultimo mapa incorretos.");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/1+5+5 ondas,125 eliminações,9 melhorias,vitória somente no último.\n");
                     if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }
@@ -119,7 +124,7 @@ public static class MapProgressionPlayChecks
                 var combat=waves.jogador.GetComponent<PlayerCombat>();expectedDamage=combat.danoPrimario;expectedCooldown=combat.cooldown;expectedResistance=waves.jogador.Vida.reducaoDano;
                 expectedSpeed=waves.jogador.GetComponent<PlayerMovement>().velocidade;
                 Assert(waves.saida.TentarEntrar(),"Porta com chave nao carregou cena.");
-                File.AppendAllText(Report,$"\nPASS classe {classe}, mapa {map}: saída após cinco ondas, coleta, bloqueio sem chave/pausado, SceneManager real.\n");
+                File.AppendAllText(Report,$"\nPASS classe {classe}, mapa {map}: saída após {waves.ondas.Length} onda(s),coleta,bloqueio sem chave/pausado,SceneManager real.\n");
                 map++;initialized=false;phase=1;
             }
         }

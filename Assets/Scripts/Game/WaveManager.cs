@@ -8,6 +8,9 @@ public class WaveManager : MonoBehaviour
 {
     public enum Estado { Inicio, Jogando, Vitoria, Derrota, EscolhendoBuff, OndaConcluida, PreparandoOnda, Explorando }
     public LevelExit saida;
+    public enum PerfilMapa { Personalizado, Tutorial, Guarnicao, Patio }
+    public PerfilMapa perfilMapa;
+    [HideInInspector] public int versaoOndas;
     [System.Serializable]
     public class Onda
     {
@@ -21,6 +24,18 @@ public class WaveManager : MonoBehaviour
         new Onda { basicos = 4, rapidos = 4, distantes = 2 },
         new Onda { basicos = 5, rapidos = 4, distantes = 3 }
     };
+    public static Onda[] OndasDoMapa(PerfilMapa perfil)
+    {
+        if(perfil==PerfilMapa.Tutorial)return new[]{new Onda{basicos=4}};
+        if(perfil==PerfilMapa.Guarnicao)return new[]{new Onda{basicos=4,rapidos=1},new Onda{basicos=4,rapidos=2},
+            new Onda{basicos=4,rapidos=2,distantes=2},new Onda{basicos=5,rapidos=3,distantes=3},new Onda{basicos=6,rapidos=4,distantes=3}};
+        if(perfil==PerfilMapa.Patio)return new[]{new Onda{basicos=5,rapidos=3,distantes=2},new Onda{basicos=6,rapidos=4,distantes=3},
+            new Onda{basicos=7,rapidos=5,distantes=4},new Onda{basicos=8,rapidos=6,distantes=4},new Onda{basicos=9,rapidos=7,distantes=5}};
+        return new[]{new Onda{basicos=4},new Onda{basicos=4,rapidos=2},new Onda{basicos=4,rapidos=2,distantes=2},
+            new Onda{basicos=4,rapidos=4,distantes=2},new Onda{basicos=5,rapidos=4,distantes=3}};
+    }
+    [ContextMenu("Restaurar ondas do perfil selecionado")]
+    public void AplicarPerfil() { if(perfilMapa!=PerfilMapa.Personalizado) {ondas=OndasDoMapa(perfilMapa);versaoOndas=1;} }
     public EnemyAI basico;
     public EnemyAI rapido;
     public EnemyAI distante;
@@ -111,7 +126,8 @@ public class WaveManager : MonoBehaviour
             }
             Surgindo = false;
             while (vivos.Count > 0) yield return null;
-            if (i + 1 < ondas.Length)
+            bool proximaOnda=i+1<ondas.Length;
+            if (proximaOnda || (saida!=null && saida.tutorial))
             {
                 Situacao = Estado.OndaConcluida;
                 Comandos(false);
@@ -122,10 +138,10 @@ public class WaveManager : MonoBehaviour
                 if (!melhorias.Oferecer(i + 1)) { Debug.LogError("Nao foi possivel oferecer melhorias.", this); yield break; }
                 while (Situacao == Estado.EscolhendoBuff) yield return null;
                 if (Situacao != Estado.PreparandoOnda) yield break;
-                yield return EsperarInterface(contagemDepoisBuff,true);
+                if(proximaOnda)yield return EsperarInterface(contagemDepoisBuff,true);
                 if(Situacao!=Estado.PreparandoOnda)yield break;
-                melhorias.OcultarAviso();GamePause.BloquearAteSoltar();
-                Situacao=Estado.Jogando;Comandos(true);
+                melhorias.OcultarAviso();
+                Situacao=Estado.Jogando;
             }
         }
         Encerrar(true);
@@ -176,10 +192,12 @@ public class WaveManager : MonoBehaviour
         if(Situacao!=Estado.EscolhendoBuff||melhorias==null||jogador.Vida.EstaMorto||!melhorias.Confirmar())return;
         esperaInterface=Mathf.Max(0,contagemDepoisBuff);ProximaOndaEm=Time.time+esperaInterface;
         Situacao=Estado.PreparandoOnda;
+        GamePause.BloquearAteSoltar();Comandos(true);
     }
     void Encerrar(bool venceu)
     {
         if (Situacao == Estado.Inicio || Situacao == Estado.Vitoria || Situacao == Estado.Derrota) return;
+        ProximaOndaEm=Time.time;esperaInterface=0;
         if(venceu && saida!=null && saida.Configurada)
         {
             Situacao=Estado.Explorando;Surgindo=false;melhorias.Cancelar();StopAllCoroutines();

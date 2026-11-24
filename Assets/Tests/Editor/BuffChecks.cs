@@ -172,7 +172,9 @@ public static class BuffChecks
                 while(!manager.melhorias.PodeConfirmar)yield return null;
                 var chosen=manager.melhorias.Ofertas[2].tipo;int antes=manager.melhorias.Acumulos(chosen);
                 var confirm=(UnityEngine.UI.Button)Get(ui,"confirmar");confirm.onClick.Invoke();confirm.onClick.Invoke();
-                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1,"Confirmacao aplica exatamente uma vez e nao retoma combate imediatamente.");
+                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1,"Confirmacao aplica exatamente uma vez e inicia countdown.");
+                Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Confirmar deve liberar componentes imediatamente.");
+                Assert(GamePause.BloqueiaCombate,"Clique de confirmar nao pode ser interpretado como ataque.");
                 Assert(manager.melhorias.Acumulos(chosen)==antes+1,"Confirmacao deve aplicar somente a ultima opcao selecionada.");
                 float confirmed=Time.unscaledTime;
                 float remaining=manager.TempoAteProximaOnda;
@@ -183,12 +185,12 @@ public static class BuffChecks
                 while(manager.Situacao==WaveManager.Estado.PreparandoOnda)
                 {
                     manager.EscolherBuff(1);confirm.onClick.Invoke();
-                    Assert(!player.GetComponent<PlayerCombat>().enabled&&manager.OndaAtual==wave,"Countdown nao pode gerar inimigos nem aceitar ataque.");
+                    Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled&&manager.OndaAtual==wave&&manager.Restantes==0&&!manager.Surgindo,"Countdown libera comandos sem gerar inimigos.");
                     yield return null;
                 }
                 Assert(Time.unscaledTime-confirmed>=2.95f,"Contagem deve aguardar3s nao escalonados.");
                 Time.timeScale=1;
-                Assert(GamePause.BloqueiaCombate,"Retorno deve aguardar soltura e bloquear clique da interface.");
+                Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Iniciar onda nao pode bloquear comandos novamente.");
                 inicioAviso=-1;
             }
             yield return null;
