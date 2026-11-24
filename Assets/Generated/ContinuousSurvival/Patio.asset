@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Patio
   m_EditorClassIdentifier: 
   nomeFase: "P\xE1tio das Ru\xEDnas"
-  metaEliminacoes: 60
+  metaEliminacoes: 50
   quantidadeInicial: 4
   atrasoInicial: 2
   intervaloInicial: 1.4

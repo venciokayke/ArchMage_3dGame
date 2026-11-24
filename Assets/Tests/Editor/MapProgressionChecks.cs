@@ -74,7 +74,7 @@ public static class MapProgressionChecks
                 var scene=EditorSceneManager.OpenScene(paths[i]);DungeonGenerator.ValidateInterface(scene);
                 var waves=Objects<WaveManager>(scene).Single(w=>w.gameObject.activeInHierarchy);
                 int[] totals={4,43,78};
-                if(waves.Continuo)Assert(waves.Meta==new[]{15,40,60}[i]&&waves.encontro.Validar(out _),"Encontro continuo invalido.");
+                if(waves.Continuo)Assert(waves.Meta==new[]{15,30,50}[i]&&waves.encontro.Validar(out _),"Encontro continuo invalido.");
                 else Assert(waves.ondas.Length==(i==0?1:5)&&waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)==totals[i],"Perfil de dificuldade por mapa incorreto.");
                 if(i<2)Assert(waves.saida!=null&&waves.saida.Configurada&&waves.saida.proximaCena==paths[i+1],"Passagem/chave ausente ou destino errado.");
                 else Assert(waves.saida==null,"Ultimo mapa nao deve inventar nova passagem.");
@@ -102,7 +102,7 @@ public static class MapProgressionChecks
                     }
                 }
                 finally {manager.jogador.transform.position=start;cc.enabled=enabled;}
-                Directory.CreateDirectory("Docs/LevelDesign");File.WriteAllText("Docs/LevelDesign/ProgressionChecks.md",$"# Validação Edit Mode\n\nUnity {Application.unityVersion}: três cenas/interfaces/saídas/build, {(manager.Continuo?"metas15/40/60 e configurações contínuas válidas":"perfis legados de ondas")}, seis setores conectados e {samples} posições navegáveis com spawn local.\n\nNão equivale a Play Mode, captura visual, teste humano de combate ou FPS.\n");
+                Directory.CreateDirectory("Docs/LevelDesign");File.WriteAllText("Docs/LevelDesign/ProgressionChecks.md",$"# Validação Edit Mode\n\nUnity {Application.unityVersion}: três cenas/interfaces/saídas/build, {(manager.Continuo?"metas15/30/50 e configurações contínuas válidas":"perfis legados de ondas")}, seis setores conectados e {samples} posições navegáveis com spawn local.\n\nNão equivale a Play Mode, captura visual, teste humano de combate ou FPS.\n");
                 Debug.Log("PASS MapProgressionChecks: 3 mapas, 6 setores, "+samples+" posicoes com spawn local.");
             }
             finally {data.Remove();}

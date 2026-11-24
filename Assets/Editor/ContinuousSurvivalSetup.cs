@@ -25,12 +25,16 @@ public static class ContinuousSurvivalSetup
         }
         else if(perfil==WaveManager.PerfilMapa.Patio)
         {
-            config.nomeFase="Pátio das Ruínas";config.metaEliminacoes=60;config.quantidadeInicial=4;
+            config.nomeFase="Pátio das Ruínas";config.metaEliminacoes=50;config.quantidadeInicial=4;
             config.maxInicio=6;config.maxMeio=12;config.maxFinal=20;config.intervaloInicial=1.4f;config.intervaloMinimo=.4f;
             config.misturaInicio=new Vector3(5,3,2);config.misturaMeio=new Vector3(4,3,3);config.misturaFinal=new Vector3(3,4,4);
             config.especialWarrior=10;config.especialRogue=18;config.especialMage=28;config.marcosBuff=new[]{15,30,45};
         }
-        else config.nomeFase="Masmorra da Guarnição";
+        else
+        {
+            config.nomeFase="Masmorra da Guarnição";config.metaEliminacoes=30;config.marcosBuff=new[]{10,20};
+            config.misturaInicio=new Vector3(7,2,0);config.misturaMeio=new Vector3(5,3,0);config.misturaFinal=new Vector3(4,3,0);config.especialMage=-1;
+        }
         if(!config.Validar(out var error))throw new InvalidOperationException(error);
         AssetDatabase.CreateAsset(config,path);return config;
     }
@@ -41,7 +45,7 @@ public static class ContinuousSurvivalSetup
             throw new InvalidOperationException("Salve a unica cena aberta e saia de Play. Requer Unity2022.3.62f3.");
         if(Application.isBatchMode)
         {if(!Environment.GetCommandLineArgs().Contains("-underdog-confirm-continuous"))throw new InvalidOperationException("Batch requer -underdog-confirm-continuous.");}
-        else if(!EditorUtility.DisplayDialog("Preparar combate contínuo?","Conectar configurações independentes às três cenas existentes: metas15/40/60 e recompensas por eliminações. Backup antes de salvar. Não reconstruirá mapas nem mudará câmera/prefabs. O Pátio aguardará o encontro final após atingir a meta, sem vitória automática.","Backup e preparar","Cancelar"))return;
+        else if(!EditorUtility.DisplayDialog("Preparar combate contínuo?","Conectar configurações independentes às três cenas existentes: metas15/30/50, magos somente no Pátio e recompensas por eliminações. Backup antes de salvar. Não reconstruirá mapas nem mudará câmera/prefabs. O Pátio aguardará o encontro final após atingir a meta, sem vitória automática.","Backup e preparar","Cancelar"))return;
         string previous=SceneManager.GetActiveScene().path;
         string folder="UserSettings/UnderdogBackups/Continuous_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(folder);
         foreach(string path in GameplayBalanceSetup.Scenes) {File.Copy(path,folder+"/"+Path.GetFileName(path));File.Copy(path+".meta",folder+"/"+Path.GetFileName(path)+".meta");}
@@ -62,7 +66,7 @@ public static class ContinuousSurvivalSetup
                 Undo.RecordObject(waves,"Configure continuous encounter");waves.encontro=ObterConfiguracao((WaveManager.PerfilMapa)(i+1));
                 EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))throw new IOException("Falha ao salvar "+scene.path);
             }
-            Debug.Log("PASS Continuous survival: UnderdogSurvival15,DungeonGuarnicao40,PatioRuinas60;configurações existentes preservadas.");
+            Debug.Log("PASS Continuous survival: UnderdogSurvival15,DungeonGuarnicao30,PatioRuinas50;configurações existentes preservadas.");
         }
         finally {if(!string.IsNullOrEmpty(previous))EditorSceneManager.OpenScene(previous);}
     }

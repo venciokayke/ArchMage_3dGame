@@ -53,15 +53,15 @@ public static class MapProgressionPlayChecks
             {
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
-                Assert(spawned==230&&buffsApplied==14,"Totais de inimigos/melhorias divergiram.");
+                Assert(spawned==190&&buffsApplied==12,"Totais de inimigos/melhorias divergiram.");
                 File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações, {buffsApplied} escolhas confirmadas, duas vitórias finais.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
-                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,230 inimigos,14 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Vitoria final acionada EXPLICITAMENTE pela fixture, sem boss implementado.");Finish(0);return;
+                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,190 inimigos,12 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Vitoria final acionada EXPLICITAMENTE pela fixture, sem boss implementado.");Finish(0);return;
             }
             if(waves==null||waves.gameObject.scene.path!=Maps[map]||waves.Situacao==WaveManager.Estado.Inicio)return;
             if(!initialized)
             {
                 Assert(waves.Situacao==WaveManager.Estado.Jogando,"Partida nao iniciou naturalmente.");
-                Assert(waves.Continuo&&waves.Meta==new[]{15,40,60}[map]&&GameFlow.EliminadosAnteriores==new[]{0,15,55}[map],"Configuracao/progresso de cena incorretos.");
+                Assert(waves.Continuo&&waves.Meta==new[]{15,30,50}[map]&&GameFlow.EliminadosAnteriores==new[]{0,15,45}[map],"Configuracao/progresso de cena incorretos.");
                 Assert((waves.jogador.GetComponent<PlayerMelee>()!=null)==(classe==1),"Classe errada na nova cena.");
                 Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Comandos desabilitados.");
                 if(expectedBuffs==null)Assert(waves.melhorias.EscolhasAplicadas==0,"Nova partida reteve buffs.");
@@ -80,6 +80,7 @@ public static class MapProgressionPlayChecks
             }
             if(phase==1)
             {
+                if(map<2)Assert(!UnityEngine.Object.FindObjectsOfType<EnemyAI>().Any(e=>e.Tipo==EnemyAI.Comportamento.Distante),"Magos surgiram antes do terceiro mapa.");
                 Assert(waves.Restantes<=waves.encontro.Limite(waves.Eliminados),"Capacidade ultrapassada.");
                 if(waves.Situacao==WaveManager.Estado.Jogando&&(waves.NormaisVivos>=2||waves.Eliminados+waves.NormaisVivos>=waves.Meta))
                 {
@@ -104,7 +105,7 @@ public static class MapProgressionPlayChecks
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
-                    Assert(waves.Eliminados==waves.Meta&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:4),"Progressao do mapa divergiu.");
+                    Assert(waves.Eliminados==waves.Meta&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:3),"Progressao do mapa divergiu.");
                     Assert(congelouNoCountdown,"Countdown congelado nao testado.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
@@ -112,10 +113,10 @@ public static class MapProgressionPlayChecks
                 }
                 if(map==2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
                 {
-                    Assert(waves.Eliminados==60&&waves.melhorias.EscolhasAplicadas==7&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
+                    Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==6&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
                     Assert(congelouNoCountdown,"Patio nao testou countdown congelado.");
                     Assert(waves.FinalizarPartida()&&waves.Situacao==WaveManager.Estado.Vitoria,"Integracao explicita de encerramento falhou.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+40+60,115 eliminações,7 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.\n");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações,6 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.\n");
                     if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }

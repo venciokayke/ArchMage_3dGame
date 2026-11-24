@@ -33,7 +33,7 @@ public static class ContinuousSurvivalChecks
         }).ToArray();
         var menu=File.ReadAllBytes("Assets/Scenes/MainMenu.unity");var build=File.ReadAllBytes("ProjectSettings/EditorBuildSettings.asset");
         ContinuousSurvivalSetup.Prepare();
-        int[] targets={15,40,60};
+        int[] targets={15,30,50};
         for(int i=0;i<snapshots.Length;i++)
         {
             var saved=snapshots[i];var scene=EditorSceneManager.OpenScene(saved.path);var roots=scene.GetRootGameObjects();var waves=roots.SelectMany(g=>g.GetComponentsInChildren<WaveManager>()).Single();
@@ -42,13 +42,14 @@ public static class ContinuousSurvivalChecks
             Assert(saved.poses.All(p=>poses.TryGetValue(p.Key,out var value)&&value==p.Value)&&camera.transform.rotation==saved.rotation&&JsonUtility.ToJson(camera.m_Lens)==saved.lens,"Layout/camera alterados.");
             Assert(saved.nav.SequenceEqual(roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>(true)).Where(n=>n.enabled).Select(n=>AssetDatabase.GetAssetPath(n.dados))),"NavMesh alterado.");
             Assert(waves.Continuo&&waves.Meta==targets[i]&&waves.encontro.Validar(out _),"Meta/configuracao incorreta.");
+            if(i==1)Assert(waves.encontro.misturaInicio.z==0&&waves.encontro.misturaMeio.z==0&&waves.encontro.misturaFinal.z==0&&waves.encontro.especialMage==-1&&waves.encontro.marcosBuff.SequenceEqual(new[]{10,20}),"Guarnicao ainda permite magos ou marco na meta.");
         }
         var files=GameplayBalanceSetup.Scenes.ToDictionary(p=>p,File.ReadAllBytes);ContinuousSurvivalSetup.Prepare();
         Assert(files.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&menu.SequenceEqual(File.ReadAllBytes("Assets/Scenes/MainMenu.unity"))&&build.SequenceEqual(File.ReadAllBytes("ProjectSettings/EditorBuildSettings.asset")),"Ferramenta nao idempotente ou menu/build alterado.");
         var invalid=ScriptableObject.CreateInstance<SurvivalEncounter>();invalid.marcosBuff=new[]{20,10};Assert(!invalid.Validar(out _),"Marcos desordenados aceitos.");invalid.marcosBuff=new[]{10,20,30};invalid.intervaloMinimo=0;Assert(!invalid.Validar(out _),"Intervalo zero aceito.");UnityEngine.Object.DestroyImmediate(invalid);
         MapProgressionChecks.Run();PlayerCombatSelfCheck.Run();BuffInputChecks.Run();PlayerMeleeChecks.Run();
-        File.WriteAllText(Report,"# Combate contínuo — verificações\n\nPASS Edit Mode2022.3.62f3: metas15/40/60,configurações válidas,invalidações,poses/câmeras/NavMesh/menu/build preservados e aplicação idempotente.\n");
-        Debug.Log("PASS ContinuousSurvival Edit:15/40/60,preservacao de cenas e idempotencia.");
+        File.WriteAllText(Report,"# Combate contínuo — verificações\n\nPASS Edit Mode2022.3.62f3: metas15/30/50,configurações válidas,invalidações,poses/câmeras/NavMesh/menu/build preservados e aplicação idempotente.\n");
+        Debug.Log("PASS ContinuousSurvival Edit:15/30/50,preservacao de cenas e idempotencia.");
     }
     public static void Run()
     {

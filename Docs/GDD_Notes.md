@@ -74,6 +74,14 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Dados e fluxo: [ContinuousSurvival.md](ContinuousSurvival.md). Ferramenta: Tools → Underdog → Gameplay → Prepare Continuous Survival, com confirmação/backup/idempotência. Assets `Assets/Generated/ContinuousSurvival/{Tutorial,Guarnicao,Patio}.asset` editáveis. Modo antigo preservado sem configuração para compatibilidade.
 - Evidências: Edit Mode preserva poses/câmeras/NavMesh/menu/build e valida configurações/soltura/mira/melee; Play Mode guiado valida25 ativos, reposição com outros vivos, morte única/limpeza/especiais, três marcos cruzados na mesma ação, pausa de tempo/IA/dano/projétil e retorno. Percurso das duas classes:230 eliminações/14 confirmações, chaves/portas/persistência/reinício. Vitória final acionada explicitamente pela fixture. Combate por Animation Events/colisões/cura e fixtures legadas de buffs passaram. Não é avaliação humana de dificuldade, controle físico, FPS ou build.
 
+## Balanceamento vigente — CP28 (24/11/2026)
+
+- Revisão após teste humano: segunda fase excessivamente difícil. Skeleton Mages reservados exclusivamente ao terceiro mapa, sem alterar a IA ou seus ataques. Tutorial continua meta15; guarnição reduz40→30 e pátio60→50. Caps/intervalos e parâmetros de Warrior/Rogue mantidos.
+- Guarnição usa pesos `(7,2,0)/(5,3,0)/(4,3,0)` e especialMage desativado; escolha em10/20. Removido marco30 por coincidir com conclusão. Pátio mantém escolhas15/30/45 e mistura dos três tipos. Percurso normal95 eliminações e6 escolhas, substituindo115/7 do CP27.
+- Implementada regeneração compartilhada pelas duas classes:5s sem dano real, depois3HP/s até máximo atual. Novo hit reinicia espera; hit ignorado por invulnerabilidade não reinicia. Sem cura em pausa/recompensa/countdown/gameplay desativado/morte; não revive. Valores editáveis em PlayerHp. Corações/Vitalidade preservados.
+- Configurações existentes atualizadas via APIs Unity com GUIDs preservados; cenas manuais, câmera e prefabs não alterados. Parâmetros iniciais precisam de avaliação humana; não são balanceamento final. Regras de objetivo/evento/chaves/porta do CP27 permanecem, inclusive Pátio aguardando integração final agora na meta50.
+- Evidências CP28: compilação/Edit Mode PASS, configurações válidas e layout/câmera/NavMesh preservados; PlayerRecoveryChecks Play Mode com prefabs reais das duas classes PASS (espera, cura parcial, novo hit, invulnerabilidade, pausa/recompensas, teto e morte); percurso real automatizado190 mortes/12 escolhas, sem Mage nos mapas1/2, persistência e reinício PASS. Registros em DESENVOLVIMENTO.md e relatórios. Não equivale a avaliação humana de dificuldade, percepção de cura, FPS ou build.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

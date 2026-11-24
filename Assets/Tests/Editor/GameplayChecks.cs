@@ -76,9 +76,9 @@ public static class GameplayChecks
         DungeonGenerator.BuildPlanned(tutorial,CourtyardLayout.Read(),MapProgressionSetup.Courtyard,CourtyardLayout.PlanPath,"Docs/LevelDesign/RegenerationBalanceChecks.md",WaveManager.PerfilMapa.Patio,true);
         var waves=UnityEngine.Object.FindFirstObjectByType<WaveManager>();
         Assert(waves.perfilMapa==WaveManager.PerfilMapa.Patio&&waves.ondas.Length==5&&waves.ondas.Sum(w=>w.basicos+w.rapidos+w.distantes)==78,"Patio herdou a onda unica do tutorial.");
-        Assert(waves.Continuo&&waves.Meta==60&&waves.encontro==ContinuousSurvivalSetup.ObterConfiguracao(WaveManager.PerfilMapa.Patio),"Reconstrucao herdou encontro continuo do tutorial.");
+        Assert(waves.Continuo&&waves.Meta==50&&waves.encontro==ContinuousSurvivalSetup.ObterConfiguracao(WaveManager.PerfilMapa.Patio),"Reconstrucao herdou encontro continuo do tutorial.");
         Assert(source.SequenceEqual(File.ReadAllBytes(MapProgressionSetup.Tutorial))&&dungeon.SequenceEqual(File.ReadAllBytes(DungeonGenerator.Destination)),"Reconstrucao alterou origem/dungeon manual.");
-        Debug.Log("PASS regeneration: tutorial/meta15 -> Patio/meta60,perfil legado preservado,115 spawns,origem e dungeon manual byte a byte preservadas.");
+        Debug.Log("PASS regeneration: tutorial/meta15 -> Patio/meta50,perfil legado preservado,115 spawns,origem e dungeon manual byte a byte preservadas.");
     }
     static void Tick()
     {

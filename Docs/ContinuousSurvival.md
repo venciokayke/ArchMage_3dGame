@@ -1,4 +1,4 @@
-# Combate contínuo por eliminações — CP27
+# Combate contínuo por eliminações — CP27 / balanceamento CP28
 
 Unity **2022.3.62f3**, URP/Cinemachine existentes. Esta revisão substitui as ondas CP25/26 nas três cenas preparadas; não reconstrói mapas, câmera, personagens, prefabs nem animações.
 
@@ -16,14 +16,14 @@ As passagens anteriores devem estar configuradas. Se a ferramenta apontar ausên
 | Cena / configuração | Meta | Iniciais | Limite início / meio / final | Intervalo inicial → mínimo | Buffs |
 |---|---:|---:|---|---|---|
 | UnderdogSurvival / Tutorial | 15 | 2 | 2 / 3 / 4 | 2,4 → 1,2 s | 10 |
-| DungeonGuarnicao / Guarnicao | 40 | 3 | 4 / 7 / 10 | 1,8 → 0,65 s | 10, 20, 30 |
-| PatioRuinas / Patio | 60 | 4 | 6 / 12 / 20 | 1,4 → 0,4 s | 15, 30, 45 |
+| DungeonGuarnicao / Guarnicao | 30 | 3 | 4 / 7 / 10 | 1,8 → 0,65 s | 10, 20 |
+| PatioRuinas / Patio | 50 | 4 | 6 / 12 / 20 | 1,4 → 0,4 s | 15, 30, 45 |
 
 No Inspector dos `SurvivalEncounter`: nome, meta, quantidade/atraso inicial, limites, intervalos, frações de início dos estágios (0,33 / 0,67), pesos Warrior/Rogue/Mage por estágio, eliminações para liberar os especiais e marcos de buff. Marcos devem ser crescentes, únicos, positivos e menores que a meta; intervalos e pesos inválidos impedem iniciar com erro claro. Cada asset controla somente seu mapa.
 
-Pesos X/Y/Z (Warrior/Rogue/Mage): tutorial `(1,0,0) → (6,1,0) → (5,2,0)`; guarnição `(7,2,0) → (5,3,2) → (4,3,3)`; pátio `(5,3,2) → (4,3,3) → (3,4,4)`. Havendo alternativas no estágio, o sorteio evita três spawns seguidos do mesmo tipo. Não altera HP, dano, velocidades, IA ou habilidades individuais.
+Pesos X/Y/Z (Warrior/Rogue/Mage): tutorial `(1,0,0) → (6,1,0) → (5,2,0)`; guarnição `(7,2,0) → (5,3,0) → (4,3,0)`; pátio `(5,3,2) → (4,3,3) → (3,4,4)`. Skeleton Mages surgem somente no terceiro mapa. Havendo alternativas no estágio, o sorteio evita três spawns seguidos do mesmo tipo. Não altera HP, dano, velocidades, IA ou habilidades individuais.
 
-Especiais existentes liberados por eliminações, na ordem Warrior/Rogue/Mage: tutorial `-1/-1/-1` (desativados), guarnição `15/20/28`, pátio `10/18/28`. O bloqueio original do prefab é respeitado. A configuração antiga por onda é adaptada somente nas instâncias normais registradas. `OndaAtual` continua como estágio + 1 para compatibilidade; não representa ondas no modo contínuo.
+Especiais existentes liberados por eliminações, na ordem Warrior/Rogue/Mage: tutorial `-1/-1/-1` (desativados), guarnição `15/20/-1`, pátio `10/18/28`. O bloqueio original do prefab é respeitado. A configuração antiga por onda é adaptada somente nas instâncias normais registradas. `OndaAtual` continua como estágio + 1 para compatibilidade; não representa ondas no modo contínuo.
 
 O grupo inicial chega gradualmente, sem instanciar um lote inteiro no mesmo frame. Depois o spawner repõe vagas por intervalo, mesmo com outros inimigos vivos, até o limite físico configurado e o saldo da meta (`eliminados + normais vivos`). No final, esse saldo pode limitar a quantidade ativa. Falhas de posição esperam 0,4 s e tentam novamente; não há compensação com rajadas de instanciação.
 
@@ -47,7 +47,7 @@ Sem `encontro`, o `WaveManager` mantém o caminho legado de ondas, usado por fix
 
 Nas duas primeiras cenas, o `LevelExit` existente escuta esse evento e, com `liberarAoConcluirObjetivo` habilitado e nenhum encontro especial vivo, chama `LiberarExploracao()` e libera **a chave/porta já existentes**. O jogador recolhe a chave e usa E. Essa adaptação preserva tutorial → guarnição → pátio, sem nova chave ou dependência do contador com `SceneManager`.
 
-**Pátio: encerramento definitivo ainda não implementado.** Ao atingir 60, fica aguardando consumidor do evento/futuro encontro final. Para validar somente a tela de vitória/reinício, existe **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)**. É um comando explícito de teste, não um boss ou vitória automática de produção.
+**Pátio: encerramento definitivo ainda não implementado.** Ao atingir 50, fica aguardando consumidor do evento/futuro encontro final. Para validar somente a tela de vitória/reinício, existe **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)**. É um comando explícito de teste, não um boss ou vitória automática de produção.
 
 Futura integração pode desativar `LevelExit.liberarAoConcluirObjetivo`, registrar seus atores com `RegistrarInimigo(ai, true)` e, após sua resolução, chamar `LiberarExploracao()` + `LevelExit.Liberar(posição)` ou `FinalizarPartida()`. Ambas as operações recusam jogador morto/objetivo pendente/especiais vivos. Se já havia encontro especial no momento do evento, o consumidor precisa liberar explicitamente depois; o evento não é repetido.
 
@@ -61,11 +61,19 @@ No Editor principal, após aplicar:
 2. Mantenha ataques repetidos ao cruzar um marco. Confirme leitura/soltura, troca de carta e confirmação única; nada deve atacar/mover durante a escolha ou os 3 s.
 3. Pause/continue durante combate, cartas e countdown; reinicie/volte ao menu nesses estados e confirme relógio e atributos limpos.
 4. Use ataques em área perto de um marco para conferir múltiplas mortes e progresso único. Teste cooldowns, dash, sprint, colisões, efeitos e cura nas duas classes.
-5. Recolha as chaves nas metas 15/40 e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira ausência de vitória automática em 60.
+5. Recolha as chaves nas metas 15/30 e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira ausência de vitória automática em 50.
 6. Caminhe pelos corredores e bordas, observando spawns sem atravessar obstáculos ou gerar inimigos inacessíveis. Ajuste caps/intervalos conforme ritmo real.
 7. Use Profiler e build com 15–25 inimigos no cenário apropriado. Fixture com 25 ativos valida capacidade/reposição, **não FPS, custo de renderização ou balanceamento**.
 
 Não há novos modelos, mapas, inimigos, elites, chefes ou efeitos nesta revisão.
+
+## Regeneração de vida — CP28
+
+Mago e Guerreiro recuperam **3 HP/s após 5 s sem receber dano**, limitados pela vida máxima atual, incluindo Vitalidade. Valores em `PlayerHp.atrasoRegeneracao` e `regeneracaoPorSegundo`; taxa zero desliga. Usa o evento de dano real existente, inclusive dano recebido diretamente em Vida. Novo hit reinicia a espera; tentativas ignoradas por invulnerabilidade não reiniciam.
+
+O relógio é de gameplay: pausa manual e escolha/countdown de buffs não avançam a espera nem curam. Gameplay sem `aceitaDano`, vitória/derrota e morte não regeneram; não revive. Corações e cura de buffs preservados. Não adiciona HUD ou efeitos.
+
+Os dois assets existentes Guarnicao/Patio foram atualizados por AssetDatabase, preservando seus GUIDs. Nas cenas já conectadas ao combate contínuo, basta sair e entrar novamente em Play; **não regenerar mapas nem repetir ferramentas**. Em cópia antiga sem referências, aplicar a preparação acima. Buffs passam a ser seis por percurso: 1 + 2 + 3; o marco30 da guarnição foi removido porque coincide com a nova conclusão. Novas configurações criadas pela ferramenta recebem o mesmo balanceamento.
 
 ## Arquivos deste checkpoint
 

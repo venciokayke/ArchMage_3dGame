@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Guarnicao
   m_EditorClassIdentifier: 
   nomeFase: "Masmorra da Guarni\xE7\xE3o"
-  metaEliminacoes: 40
+  metaEliminacoes: 30
   quantidadeInicial: 3
   atrasoInicial: 2
   intervaloInicial: 1.8
@@ -24,9 +24,9 @@ MonoBehaviour:
   inicioMeio: 0.33
   inicioFinal: 0.67
   misturaInicio: {x: 7, y: 2, z: 0}
-  misturaMeio: {x: 5, y: 3, z: 2}
-  misturaFinal: {x: 4, y: 3, z: 3}
+  misturaMeio: {x: 5, y: 3, z: 0}
+  misturaFinal: {x: 4, y: 3, z: 0}
   especialWarrior: 15
   especialRogue: 20
-  especialMage: 28
-  marcosBuff: 0a000000140000001e000000
+  especialMage: -1
+  marcosBuff: 0a00000014000000
