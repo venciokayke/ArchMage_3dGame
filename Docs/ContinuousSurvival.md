@@ -47,9 +47,9 @@ Sem `encontro`, o `WaveManager` mantém o caminho legado de ondas, usado por fix
 
 No CP30, `FinalEncounter` escuta esse evento nas cenas atuais. Nas primeiras duas fases, desativa `LevelExit.liberarAoConcluirObjetivo`, anuncia e gera um elite especial. Somente a morte real desse elite libera **a chave/porta já existentes**, independentemente do sorteio do coração e de normais restantes. O jogador recolhe a chave e usa E. Metas15/30/50 preservadas; [configuração e testes de elites](FinalEncounters.md).
 
-**Pátio: encerramento definitivo ainda não implementado.** Ao atingir50, `FinalEncounter` anuncia e dispara `aoPrepararBatalhaFinal` uma vez. Não gera elite/chave/vitória. Esc oferece reiniciar/menu; **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)** retorna explicitamente ao menu após a preparação. Não representa vitória nem boss implementado. O caminho legado sem FinalEncounter continua disponível para fixtures antigas.
+**CP32: Pátio tem Mage final.** Ao atingir50, `FinalEncounter` anuncia e gera o guardião Mage. Somente sua morte real permite `FinalizarPartida()` e a tela de vitória existente; não gera chave adicional. Tutorial e Guarnição passam a ter Warrior e Rogue, respectivamente. [Aplicação e parâmetros](StageGuardians.md). O modo de preparação/teste CP30 foi substituído nessas cenas; não usar Finish Objective Test para vencer a campanha.
 
-Futura batalha final pode assinar `FinalEncounter.aoPrepararBatalhaFinal`, registrar seus atores com `RegistrarInimigo(ai,true)` e chamar `FinalizarPartida()` após resolver o desafio real. A operação recusa jogador morto/objetivo pendente/especiais vivos. O evento não é repetido. Elites não avançam a meta normal, mas entram nas estatísticas gerais e podem soltar coração10%/25HP.
+Guardiões usam `RegistrarInimigo(ai,true)` e não avançam a meta normal, mas entram nas estatísticas gerais e podem soltar coração10%/25HP. `FinalizarPartida()` recusa jogador morto/objetivo pendente/especiais vivos. O evento legado aoPrepararBatalhaFinal permanece para compatibilidade, desativado no fluxo CP32.
 
 ## Validação e testes manuais
 

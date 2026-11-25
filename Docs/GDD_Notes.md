@@ -1,6 +1,6 @@
 # Underdog 3D — notas para o GDD
 
-Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 25/11/2026. **Ciclo CP27, balanceamento/regeneração CP28, drops/feedback CP29 e elites/chaves CP30; descrições anteriores de ondas são histórico.**
+Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 25/11/2026. **Ciclo CP27,balanceamento CP28,cura CP29,elites CP30,retorno sem timer CP31 e guardiões Warrior/Rogue/Mage CP32; descrições anteriores de ondas/preparação final são histórico.**
 
 ## Implementado antes desta etapa
 
@@ -111,6 +111,15 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Marcos acumulados processados sem retomar combate entre escolhas. Pause manual independente. Metas15/30/50,efeitos/limites de buffs,coração10%/25HP preservados.
 - Compilação e Play Mode automatizado ContinuousSurvivalChecks PASS, incluindo25 ativos/reposição e fila de3recompensas. Validação humana pendente. Planejado na sequência CP32: guardiões Warrior/Rogue/Mage com especiais próprios; não considerar implementado antes do próximo checkpoint.
 
+## Guardiões Warrior/Rogue/Mage — CP32 (25/11/2026)
+
+- Implementado e validado na cópia independente: guardião Warrior no tutorial15,Rogue na Guarnição30 e Mage no Pátio50. Warrior350HP/3,1vel/14dano/1,15s,Rogue240HP/6,2vel/13dano/0,85s,Mage375HP/3,8vel/16dano/1,25s. Velocidade/cadência são identidade dos variants; não mudam inimigos normais. Controllers próprios com ataques25% mais rápidos e mesmo único evento,clipes/rigs/Hit/Death preservados.
+- Novos especiais exclusivos dos guardiões: impacto circular360° do Warrior (3m/25dano/preparo0,85s/CD6s/empurrão8),investida dupla do Rogue (aviso0,6s por avanço/0,25s a15m/s/18dano/CD5s/recuperação0,4s) e nova radial do Mage (12projéteis/360°/12dano/preparo0,85s/CD6s/13m/s). Ambos avanços têm direção travada e cada um pode acertar uma vez; parede/NavMesh e morte interrompem corretamente. Mage mantém mobilidade/camada superior. Valores configuráveis e sujeitos a avaliação humana.
+- Morte real dos primeiros dois garante chave existente, independente de coração10%/25HP; portas/E e persistência permanecem. Morte real do Mage agora conclui a partida pela vitória existente. **Substitui preparação/teste CP30**; não há chave adicional no terceiro mapa nem vitória por comando de teste. Percurso95normais+3guardiões=98 mortes gerais e6buffs. Mage final reutiliza modelo/habilidades e não introduz sistema complexo de boss.
+- Retorno sem timer CP31 preservado com leitura0,75s,seleção/confirmação/soltura de entradas e fila de marcos segura. Nenhum ajuste de mapa/dimensões/câmera/NavMesh,classe,HUD,drop/buffs ou assets originais KayKit. Novos assets em Generated/FinalEncounters/StageGuardians e ferramenta segura6 - Upgrade Warrior Rogue Mage Guardians,com confirmação/backups/rollback/idempotência.
+- Compilação/Edit Mode PASS; Play Mode dos especiais normais/novos,colisões/cancelamento/pausa e buffs legados PASS. Campanha SceneManager nas duas classes PASS:190normais+6guardiões,12melhorias sem timer,persistência/chaves/portas e duas vitórias após Mage. Não equivale a dificuldade humana,FPS ou build.
+- **Pendente no projeto principal:** sair de Play,salvar edição manual e executar comando6 para configurar as cenas. Editor principal estava aberto sem Pipeline; cenas em memória não foram sobrescritas. Novos assets gerados por APIs Unity na cópia foram copiados com GUIDs para importação; tool preserva arquivos existentes. Não copiar cenas da verificação. [Guia e parâmetros atuais](StageGuardians.md).
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
@@ -120,7 +129,7 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 
 - Descartada rota que pula DungeonGuarnicao; usuário escolheu preservá-la entre tutorial e pátio.
 - Não regenerar a masmorra manual a partir de sua planta inicial; não colocar decoração aleatória no centro para preencher espaço.
-- Não adicionar chefe, inventário, árvore de habilidades, novos inimigos, novas habilidades ou dependências externas para esta integração.
+- Restrições históricas CP24–30 não adicionaram chefe; CP32 foi autorizado a reutilizar Mage como guardião final e acrescentar especiais aos três guardiões. Inventário,árvore de habilidades,novos modelos/mapas e dependências externas continuam fora desta etapa.
 - Não alterar câmera aprovada ou assets originais KayKit. A preservação de composição/ordem de ondas era restrição histórica CP24–26; usuário autorizou substituí-las por combate contínuo no CP27.
 
 ## Evidências e limitações

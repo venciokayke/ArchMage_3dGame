@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent,RequireComponent(typeof(WaveManager))]
 public class FinalEncounter : MonoBehaviour
 {
-    public enum Etapa { Aguardando, Aviso, SemPosicao, EliteVivo, ChavePendente, Concluido, PreparacaoFinal, Cancelado }
+    public enum Etapa { Aguardando, Aviso, SemPosicao, EliteVivo, ChavePendente, Concluido, PreparacaoFinal, Cancelado, VitoriaPendente }
     public WaveManager partida;
     public EnemyAI elitePrefab;
     public string nomeElite="Guardiao";
@@ -19,6 +19,8 @@ public class FinalEncounter : MonoBehaviour
     [Min(.25f)] public float intervaloTentativa=1;
     [Min(1)] public float recuperarApos=8;
     public bool prepararBatalhaFinal;
+    public bool vitoriaAoDerrotar;
+    [HideInInspector] public int versaoGuardiao;
     public bool permitirEncerrarTeste=true;
     public UnityEvent aoPrepararBatalhaFinal=new UnityEvent();
     public Etapa Estado {get;private set;}
@@ -125,12 +127,19 @@ public class FinalEncounter : MonoBehaviour
     void DerrotaElite()
     {
         if(Concluido||vidaElite==null||!vidaElite.EstaMorto||partida.jogador.Vida.EstaMorto)return;
-        Concluido=true;morte=EliteAtual.transform.position;Estado=Etapa.ChavePendente;Mensagem="Elite derrotado! Preparando a chave da fase...";
-        TentarChave();
+        Concluido=true;morte=EliteAtual.transform.position;Estado=vitoriaAoDerrotar?Etapa.VitoriaPendente:Etapa.ChavePendente;
+        Mensagem=vitoriaAoDerrotar?"Guardiao final derrotado!":"Elite derrotado! Preparando a chave da fase...";
+        TentarConclusao();
     }
-    void TentarChave()
+    void TentarConclusao()
     {
         tentarChaveEm=Time.time+Mathf.Max(.25f,intervaloTentativa);
+        if(vitoriaAoDerrotar)
+        {
+            if(partida.FinalizarPartida()){Estado=Etapa.Concluido;return;}
+            if(Time.time>=diagnosticoEm){Debug.LogWarning("Vitoria aguardando objetivo, jogador vivo e conclusao dos encontros especiais.",this);diagnosticoEm=Time.time+Mathf.Max(1,recuperarApos);}
+            return;
+        }
         if(partida.saida!=null&&(partida.Situacao==WaveManager.Estado.Explorando||partida.LiberarExploracao())&&partida.saida.TentarLiberar(morte))
         {Estado=Etapa.Concluido;Mensagem="Elite derrotado • chave disponivel!";return;}
         if(Time.time>=diagnosticoEm){Debug.LogWarning("Chave garantida pendente: procurando piso livre e acessivel perto da morte/jogador/inicio; reiniciar/voltar disponiveis no pause.",this);diagnosticoEm=Time.time+Mathf.Max(1,recuperarApos);}
@@ -138,7 +147,7 @@ public class FinalEncounter : MonoBehaviour
     void Update()
     {
         if(!Iniciado||GamePause.Suspenso||partida.jogador==null||partida.jogador.Vida.EstaMorto)return;
-        if(Estado==Etapa.ChavePendente&&Time.time>=tentarChaveEm)TentarChave();
+        if((Estado==Etapa.ChavePendente||Estado==Etapa.VitoriaPendente)&&Time.time>=tentarChaveEm)TentarConclusao();
         if(Estado==Etapa.EliteVivo&&EliteAtual!=null&&!EliteAtual.gameObject.activeSelf)
         {Debug.LogWarning("Elite desativado sem morte; reativando a mesma instancia, sem nova chave.",this);EliteAtual.gameObject.SetActive(true);}
         if(Estado==Etapa.EliteVivo&&EliteAtual==null)

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
@@ -45,7 +46,7 @@ public static class FinalEncounterSetup
                 var scene=EditorSceneManager.OpenScene(GameplayBalanceSetup.Scenes[i]);var w=Objects<WaveManager>(scene).Single();var existing=w.GetComponent<FinalEncounter>();
                 if(existing!=null)
                 {
-                    if(existing.partida!=w||existing.prepararBatalhaFinal!=(i==2)||(!existing.prepararBatalhaFinal&&existing.elitePrefab==null))throw new InvalidOperationException("Encontro personalizado incompleto; preservado: "+scene.path);
+                    if(existing.partida!=w||((i==2)!= (existing.prepararBatalhaFinal||existing.vitoriaAoDerrotar))||(!existing.prepararBatalhaFinal&&existing.elitePrefab==null))throw new InvalidOperationException("Encontro personalizado incompleto; preservado: "+scene.path);
                     report.AppendLine("- Configuracao existente preservada: "+scene.path);continue;
                 }
                 Undo.RecordObject(w,"Configure final encounter");var final=Undo.AddComponent<FinalEncounter>(w.gameObject);final.partida=w;final.prepararBatalhaFinal=i==2;final.avisoPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/EliteArrival.prefab");
@@ -79,6 +80,103 @@ public static class FinalEncounterSetup
         finally{if(!string.IsNullOrEmpty(previous))EditorSceneManager.OpenScene(previous);}
     }
     static T[] Objects<T>(Scene scene)where T:Component=>scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
+    public const string GuardiansFolder=Folder+"/StageGuardians";
+    static readonly string[] GuardianAssets={"WarriorGuardian","RogueGuardian","MageGuardian"};
+    static readonly string[] GuardianNames={"Sentinela da Entrada","Lamina da Guarnicao","Arquimago das Ruinas"};
+    public static void UpgradeBatch()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Use o menu no Editor.");
+        EditorSceneManager.OpenScene(MapProgressionSetup.Tutorial);UpgradeGuardians();
+    }
+    [MenuItem("Tools/Underdog/Progression/6 - Upgrade Warrior Rogue Mage Guardians")]
+    public static void UpgradeGuardians()
+    {
+        if(Application.unityVersion!="2022.3.62f3"||EditorApplication.isPlayingOrWillChangePlaymode||SceneManager.sceneCount!=1||SceneManager.GetActiveScene().isDirty||PrefabStageUtility.GetCurrentPrefabStage()!=null)
+            throw new InvalidOperationException("Saia de Play/Prefab Mode e salve a unica cena aberta. Requer2022.3.62f3.");
+        if(Application.isBatchMode)
+        {if(!Environment.GetCommandLineArgs().Contains("-underdog-confirm-guardians"))throw new InvalidOperationException("Batch requer -underdog-confirm-guardians.");}
+        else if(!EditorUtility.DisplayDialog("Atualizar os tres guardioes?","Backup das cenas atuais. Warrior no tutorial, Rogue na guarnicao, Mage final no patio. Novos variants/Controllers proprios, especiais e vitoria depois do Mage. Preserva mapas,metas15/30/50,coracoes,classes e camera. Nao gera mapas ou NavMesh.","Backup e atualizar","Cancelar"))return;
+        string previous=SceneManager.GetActiveScene().path;
+        string backup="UserSettings/UnderdogBackups/StageGuardians_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(backup);
+        foreach(string path in GameplayBalanceSetup.Scenes){File.Copy(path,backup+"/"+Path.GetFileName(path));File.Copy(path+".meta",backup+"/"+Path.GetFileName(path)+".meta");}
+        try
+        {
+            foreach(string path in GameplayBalanceSetup.Scenes)
+            {
+                var scene=EditorSceneManager.OpenScene(path);var w=Objects<WaveManager>(scene).Single();
+                if(!w.Continuo||w.GetComponent<FinalEncounter>()==null||Objects<ArenaNavigation>(scene).Single(n=>n.enabled).dados==null)
+                    throw new InvalidOperationException("Prepare CP30 antes; cena preservada: "+path);
+            }
+            if(!AssetDatabase.IsValidFolder(GuardiansFolder))AssetDatabase.CreateFolder(Folder,"StageGuardians");
+            var sourceScene=EditorSceneManager.OpenScene(MapProgressionSetup.Tutorial);var source=Objects<WaveManager>(sourceScene).Single();
+            var warrior=Objects<GameFlow>(sourceScene).Single().definicao.guerreiro.GetComponent<PlayerCombat>();
+            var gold=Gold();
+            Guardian(source.basico,0,gold,warrior.explosao.efeito);Guardian(source.rapido,1,gold,null);Guardian(source.distante,2,gold,null);
+            var report=new System.Text.StringBuilder("# Guardioes CP32\n\nUnity2022.3.62f3. Configuracao das cenas atuais, sem geracao/rebake.\n");
+            for(int i=0;i<GameplayBalanceSetup.Scenes.Length;i++)
+            {
+                var scene=EditorSceneManager.OpenScene(GameplayBalanceSetup.Scenes[i]);var w=Objects<WaveManager>(scene).Single();var final=w.GetComponent<FinalEncounter>();
+                if(final.versaoGuardiao>=1)
+                {
+                    report.AppendLine($"- Preservado {scene.path}: meta{w.Meta},{final.nomeElite},{final.pontosPreferidos.Length} pontos,HP{final.elitePrefab.GetComponent<Vida>().vidaMaxima},velocidade{final.elitePrefab.velocidade},intervalo{final.elitePrefab.intervaloAtaque},prefab{AssetDatabase.GetAssetPath(final.elitePrefab)}.");continue;
+                }
+                Undo.RecordObject(final,"Upgrade stage guardian");final.partida=w;final.elitePrefab=AssetDatabase.LoadAssetAtPath<EnemyAI>(GuardiansFolder+"/"+GuardianAssets[i]+".prefab");
+                final.nomeElite=GuardianNames[i];final.prepararBatalhaFinal=false;final.vitoriaAoDerrotar=i==2;final.permitirEncerrarTeste=false;
+                var nav=Objects<ArenaNavigation>(scene).Single(n=>n.enabled);var data=NavMesh.AddNavMeshData(nav.dados);
+                try
+                {
+                    var director=Objects<DungeonSpawnDirector>(scene).FirstOrDefault();var points=director!=null?director.pontos:w.spawnPoints;
+                    if(!NavMesh.SamplePosition(w.jogador.transform.position,out var player,2,NavMesh.AllAreas))throw new InvalidOperationException("Jogador fora do NavMesh: "+scene.path);
+                    var path=new NavMeshPath();
+                    final.pontosPreferidos=points.Where(p=>p!=null&&NavMesh.SamplePosition(p.position,out var hit,.8f,NavMesh.AllAreas)&&NavMesh.FindClosestEdge(hit.position,out var edge,NavMesh.AllAreas)&&edge.distance>=1.8f&&NavMesh.CalculatePath(player.position,hit.position,NavMesh.AllAreas,path)&&path.status==NavMeshPathStatus.PathComplete).ToArray();
+                    if(final.pontosPreferidos.Length==0)throw new InvalidOperationException("Sem ponto amplo conectado; configuracao nao salva: "+scene.path);
+                }
+                finally{data.Remove();}
+                final.versaoGuardiao=1;EditorSceneManager.MarkSceneDirty(scene);
+                if(!EditorSceneManager.SaveScene(scene))throw new IOException("Nao salvou "+scene.path);
+                report.AppendLine($"- {scene.path}: meta{w.Meta},{GuardianNames[i]},{final.pontosPreferidos.Length} pontos,HP{final.elitePrefab.GetComponent<Vida>().vidaMaxima},velocidade{final.elitePrefab.velocidade},intervalo{final.elitePrefab.intervaloAtaque},"+(i==2?"vitoria apos morte real,sem chave.":"chave garantida apos morte real."));
+            }
+            AssetDatabase.SaveAssets();File.WriteAllText("Docs/LevelDesign/StageGuardianSetup.md",report.ToString());Debug.Log("PASS StageGuardians: Warrior/Rogue/Mage conectados; backup="+backup);
+        }
+        catch
+        {
+            foreach(string path in GameplayBalanceSetup.Scenes){File.Copy(backup+"/"+Path.GetFileName(path),path,true);AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate);}throw;
+        }
+        finally{if(!string.IsNullOrEmpty(previous))EditorSceneManager.OpenScene(previous);}
+    }
+    static void Guardian(EnemyAI source,int index,Material material,GameObject impact)
+    {
+        string path=GuardiansFolder+"/"+GuardianAssets[index]+".prefab";if(AssetDatabase.LoadAssetAtPath<EnemyAI>(path)!=null)return;
+        var scene=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var root=(GameObject)PrefabUtility.InstantiatePrefab(source.gameObject,scene);root.name=GuardianAssets[index];float size=index==0?1.1f:1.15f;root.transform.localScale*=size;
+            var ai=root.GetComponent<EnemyAI>();ai.comportamento=index==0?EnemyAI.Comportamento.Guerreiro:index==1?EnemyAI.Comportamento.Flanqueador:EnemyAI.Comportamento.Distante;
+            root.GetComponent<Vida>().vidaMaxima=new[]{350,240,375}[index];ai.velocidade=new[]{3.1f,6.2f,3.8f}[index];ai.dano=new[]{14,13,16}[index];ai.intervaloAtaque=new[]{1.15f,.85f,1.25f}[index];
+            ai.raioDeteccao=Mathf.Max(30,ai.raioDeteccao);ai.raioPerderAlvo=Mathf.Max(40,ai.raioPerderAlvo);ai.velocidadeRotacao=Mathf.Max(10,ai.velocidadeRotacao);ai.intervaloDecisao=.25f;
+            var agent=root.GetComponent<NavMeshAgent>();agent.radius*=size;agent.height*=size;
+            var special=root.GetComponent<EnemySpecialAttack>();special.habilitado=true;special.atrasoInicial=new Vector2(1.2f,2);special.pesado.ondaMinima=special.investida.ondaMinima=special.rajada.ondaMinima=1;
+            if(index==0){special.pesado.circular=true;special.pesado.alcance=3;special.pesado.dano=25;special.pesado.preparo=.85f;special.pesado.cooldown=6;special.pesado.empurrao=8;special.efeitoImpacto=impact;}
+            if(index==1){special.investida.repeticoes=2;special.investida.velocidade=15;special.investida.aviso=.6f;special.investida.duracao=.25f;special.investida.dano=18;special.investida.cooldown=5;special.investida.recuperacao=.4f;}
+            if(index==2){special.rajada.circular=true;special.rajada.quantidade=12;special.rajada.dano=12;special.rajada.preparo=.85f;special.rajada.cooldown=6;ai.velocidadeProjetil=13;ai.moverAoAtacar=true;}
+            var animator=root.GetComponentInChildren<Animator>();string controllerPath=GuardiansFolder+"/"+GuardianAssets[index]+".controller";
+            if(!AssetDatabase.IsValidFolder(GuardiansFolder))throw new InvalidOperationException("Pasta ausente.");
+            if(AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath)==null)
+            {
+                if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath))throw new IOException("Controller nao copiado: "+controllerPath);
+                var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+                foreach(var layer in controller.layers)foreach(var state in layer.stateMachine.states)
+                {
+                    if(state.state.name=="Attack")state.state.speed*=1.25f;
+                    if(state.state.name=="Dash"&&state.state.motion is AnimationClip clip)state.state.speed=clip.length/Mathf.Max(.05f,special.investida.duracao);
+                }
+                EditorUtility.SetDirty(controller);AssetDatabase.SaveAssetIfDirty(controller);
+            }
+            animator.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);ai.atrasoDoGolpe/=1.25f;
+            Ring(root.transform,material,.55f,2.1f);if(PrefabUtility.SaveAsPrefabAsset(root,path)==null)throw new IOException("Prefab nao salvo: "+path);
+        }
+        finally{EditorSceneManager.ClosePreviewScene(scene);}
+    }
     static Material Gold()
     {
         string path=Folder+"/EliteGold.mat";var result=AssetDatabase.LoadAssetAtPath<Material>(path);if(result!=null)return result;

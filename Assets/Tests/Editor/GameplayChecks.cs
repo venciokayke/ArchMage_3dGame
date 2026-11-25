@@ -92,7 +92,7 @@ public static class GameplayChecks
             }
             Assert(EditorApplication.timeSinceStartup<deadline,"Timeout BuffChecks.");
             if(BuffChecks.Running)return;Assert(BuffChecks.Passed,"BuffChecks falhou; veja erro anterior.");
-            Debug.Log("PASS GameplayChecks Play: buffs/input/spam/soltura,confirmacao,countdown com comandos habilitados,morte e cinco ondas.");
+            Debug.Log("PASS GameplayChecks Play: buffs/input/spam/soltura,confirmacao/retorno sem timer,morte e cinco ondas legadas.");
             SessionState.SetInt(Key,0);EditorApplication.Exit(0);
         }
         catch(Exception e){Debug.LogException(e);SessionState.SetInt(Key,0);EditorApplication.Exit(1);}

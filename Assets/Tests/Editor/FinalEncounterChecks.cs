@@ -27,7 +27,7 @@ public static class FinalEncounterChecks
             var scene=EditorSceneManager.OpenScene(path);var roots=scene.GetRootGameObjects();var w=roots.SelectMany(g=>g.GetComponentsInChildren<WaveManager>()).Single();var camera=roots.SelectMany(g=>g.GetComponentsInChildren<CinemachineVirtualCamera>()).Single();
             return(path,meta:w.Meta,poses:roots.SelectMany(g=>g.GetComponentsInChildren<MeshRenderer>(true)).ToDictionary(r=>GlobalObjectId.GetGlobalObjectIdSlow(r).ToString(),r=>r.transform.localToWorldMatrix),rotation:camera.transform.rotation,lens:JsonUtility.ToJson(camera.m_Lens),nav:roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>(true)).Where(n=>n.enabled).Select(n=>AssetDatabase.GetAssetPath(n.dados)).ToArray(),enemy:new[]{w.basico,w.rapido,w.distante}.Select(AssetDatabase.GetAssetPath).ToArray());
         }).ToArray();
-        FinalEncounterSetup.Prepare();
+        FinalEncounterSetup.UpgradeGuardians();
         for(int i=0;i<snapshots.Length;i++)
         {
             var saved=snapshots[i];var scene=EditorSceneManager.OpenScene(saved.path);var roots=scene.GetRootGameObjects();var w=roots.SelectMany(g=>g.GetComponentsInChildren<WaveManager>()).Single();var final=w.GetComponent<FinalEncounter>();var camera=roots.SelectMany(g=>g.GetComponentsInChildren<CinemachineVirtualCamera>()).Single();
@@ -35,19 +35,26 @@ public static class FinalEncounterChecks
             Assert(saved.poses.All(p=>poses.TryGetValue(p.Key,out var value)&&value==p.Value)&&saved.rotation==camera.transform.rotation&&saved.lens==JsonUtility.ToJson(camera.m_Lens),"Geometria/camera alterada.");
             Assert(saved.nav.SequenceEqual(roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>(true)).Where(n=>n.enabled).Select(n=>AssetDatabase.GetAssetPath(n.dados)))&&saved.enemy.SequenceEqual(new[]{w.basico,w.rapido,w.distante}.Select(AssetDatabase.GetAssetPath)),"NavMesh/inimigos normais alterados.");
             Assert(w.Meta==saved.meta&&w.Meta==new[]{15,30,50}[i]&&w.chanceCoracao==.1f&&w.coracaoPrefab.cura==25&&final!=null&&final.partida==w,"Configuracao/meta/cura divergentes.");
-            if(i<2)
+            Assert(final.versaoGuardiao>=1&&!final.prepararBatalhaFinal&&final.vitoriaAoDerrotar==(i==2)&&final.elitePrefab.Tipo==new[]{EnemyAI.Comportamento.Guerreiro,EnemyAI.Comportamento.Flanqueador,EnemyAI.Comportamento.Distante}[i],"Arquetipo/final incorreto.");
+            if(i<2)Assert(!w.saida.liberarAoConcluirObjetivo,"Chave ainda libera antes do guardiao.");
             {
-                Assert(!w.saida.liberarAoConcluirObjetivo&&final.elitePrefab!=null&&final.pontosPreferidos.Length>0&&PrefabUtility.GetPrefabAssetType(final.elitePrefab)==PrefabAssetType.Variant,"Elite/chave/pontos invalidos.");
-                Assert(final.elitePrefab.GetComponent<Animator>().runtimeAnimatorController==w.basico.GetComponent<Animator>().runtimeAnimatorController&&final.elitePrefab.GetComponent<EnemySpecialAttack>().habilitado,"Animator/especial nao preservado.");
+                Assert(final.elitePrefab!=null&&final.pontosPreferidos.Length>0&&PrefabUtility.GetPrefabAssetType(final.elitePrefab)==PrefabAssetType.Variant,"Elite/chave/pontos invalidos.");
+                var original=new[]{w.basico,w.rapido,w.distante}[i].GetComponent<Animator>();var guardian=final.elitePrefab.GetComponent<Animator>();
+                Assert(original.runtimeAnimatorController!=guardian.runtimeAnimatorController&&original.avatar==guardian.avatar&&original.runtimeAnimatorController.animationClips.All(c=>guardian.runtimeAnimatorController.animationClips.Contains(c))&&final.elitePrefab.GetComponent<EnemySpecialAttack>().habilitado,"Rig/clipes/especial nao preservados ou Controller normal alterado.");
+                var controller=(UnityEditor.Animations.AnimatorController)guardian.runtimeAnimatorController;
+                var attack=controller.layers[final.elitePrefab.camadaAtaque].stateMachine.states.Single(s=>s.state.name=="Attack").state;
+                Assert(attack.speed>1&&AnimationUtility.GetAnimationEvents((AnimationClip)attack.motion).Count(e=>e.functionName=="AplicarGolpe")==1,"Ritmo/evento unico do ataque nao preservado.");
+                var skill=final.elitePrefab.GetComponent<EnemySpecialAttack>();
+                Assert(i==0?skill.pesado.circular:i==1?skill.investida.repeticoes==2:skill.rajada.circular&&skill.rajada.quantidade==12,"Especial do guardiao ausente.");
                 var nav=roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>()).Single(n=>n.enabled);var data=NavMesh.AddNavMeshData(nav.dados);
                 try{Physics.SyncTransforms();Assert(final.pontosPreferidos.Any(p=>final.PosicaoValida(p.position,false,out _)),"Sem spawn valido no inicio da fase.");}
                 finally{data.Remove();}
             }
-            else Assert(final.prepararBatalhaFinal&&final.elitePrefab==null&&w.saida==null,"Patio deve somente preparar batalha final.");
+            if(i==2)Assert(w.saida==null&&!final.TesteFinalDisponivel,"Patio nao deve criar chave nem oferecer vitoria de teste.");
         }
-        var scenes=GameplayBalanceSetup.Scenes.ToDictionary(p=>p,File.ReadAllBytes);FinalEncounterSetup.Prepare();
+        var scenes=GameplayBalanceSetup.Scenes.ToDictionary(p=>p,File.ReadAllBytes);FinalEncounterSetup.UpgradeGuardians();
         Assert(scenes.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&files.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key))),"Idempotencia/arquivos protegidos divergiram.");
-        File.WriteAllText(Report,"# Encontros finais — validacao\n\nPASS Edit Mode2022.3.62f3: metas15/30/50,coracao10%/25HP,variants/Animator/especial,pontos conectados,mesma geometria/camera/NavMesh/inimigos normais/Warrior/menu/build/curas e idempotencia.\n");
+        File.WriteAllText(Report,"# Encontros finais — validacao CP32\n\nPASS Edit Mode2022.3.62f3: Warrior/Rogue/Mage,metas15/30/50,coracao10%/25HP,variants/rig/clipes/Controllers proprios/especiais,pontos conectados,mesma geometria/camera/NavMesh/inimigos normais/Warrior/menu/build/curas e idempotencia.\n");
         Debug.Log("PASS FinalEncounter Edit: mapas,prefabs,nav,progressao,cura e idempotencia.");
     }
     public static void Run()
@@ -63,7 +70,7 @@ public static class FinalEncounterChecks
             if(suite==null){suite=Suite();deadline=EditorApplication.timeSinceStartup+180;}
             Assert(EditorApplication.timeSinceStartup<deadline,"Timeout de encontro.");
             if(suite.MoveNext())return;
-            Debug.Log("PASS FinalEncounter Play: objetivo,pausa,fallback,spawn unico/recuperacao,chave garantida,coracao independente,normais vivos,reset e preparacao final sem vitoria.");Finish(0);
+            Debug.Log("PASS FinalEncounter Play: objetivo,pausa,fallback,spawn unico/recuperacao,chave garantida,coracao independente,normais vivos,reset e vitoria apos Mage real.");Finish(0);
         }
         catch(Exception e){Debug.LogException(e);File.AppendAllText(Report,"\nFAIL "+e);Finish(1);}
     }
@@ -124,11 +131,15 @@ public static class FinalEncounterChecks
         var end=last.GetComponent<FinalEncounter>();end.tempoAviso=.2f;int ready=0;end.aoPrepararBatalhaFinal.AddListener(()=>ready++);
         var enemy=UnityEngine.Object.Instantiate(last.basico,last.spawnPoints.First().position,Quaternion.identity);last.RegistrarInimigo(enemy);
         int f=Time.frameCount;while(Time.frameCount<=f+1)yield return null;enemy.GetComponent<Vida>().ReceberDano(10000);
-        while(end.Estado!=FinalEncounter.Etapa.PreparacaoFinal)yield return null;
+        while(end.EliteAtual==null)yield return null;
+        f=Time.frameCount;while(Time.frameCount<=f+1)yield return null;
         last.aoConcluirObjetivo.Invoke();last.aoConcluirObjetivo.Invoke();
-        Assert(ready==1&&end.ElitesGerados==0&&last.saida==null&&last.Situacao==WaveManager.Estado.ObjetivoConcluido&&end.EncerrarTesteFinal(),"Terceira fase gerou vitoria/elite/chave ou ficou sem saida de teste.");
+        Assert(ready==0&&end.ElitesGerados==1&&end.EliteAtual.Tipo==EnemyAI.Comportamento.Distante&&last.saida==null&&last.Situacao==WaveManager.Estado.ObjetivoConcluido&&!end.TesteFinalDisponivel&&!last.FinalizarPartida(),"Mage final nao protegeu conclusao real.");
+        end.EliteAtual.GetComponent<Vida>().ReceberDano(10000);end.EliteAtual.GetComponent<Vida>().aoMorrer.Invoke();
+        Assert(last.Situacao==WaveManager.Estado.Vitoria&&last.EliminadosEspeciais==1&&end.Concluido,"Derrotar Mage nao concluiu uma vez.");
+        UnityEngine.Object.FindFirstObjectByType<GameFlow>().Voltar();
         yield return null;Assert(UnityEngine.Object.FindFirstObjectByType<GameFlow>().menu&&Time.timeScale==1&&GameFlow.EliminadosAnteriores==0,"Saida de teste deixou estado residual.");
-        File.AppendAllText(Report,"\nPASS preparacao final/evento uma vez,sem elite/chave/vitoria artificial,retorno de teste ao menu e reset. Fixtures conduzem mortes/inputs; nao validam dificuldade humana/FPS.\n");
+        File.AppendAllText(Report,"\nPASS Mage final unico/vitoria somente apos morte real,sem chave adicional,retorno ao menu e reset. Fixtures conduzem mortes/inputs; nao validam dificuldade humana/FPS.\n");
     }
     static void Move(PlayerHp player,Vector3 position){var cc=player.GetComponent<CharacterController>();cc.enabled=false;position.y=.08f;player.transform.position=position;cc.enabled=true;Physics.SyncTransforms();}
     static void Assert(bool value,string message){if(!value)throw new InvalidOperationException(message);}

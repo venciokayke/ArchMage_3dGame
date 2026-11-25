@@ -4,11 +4,30 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 
+[InitializeOnLoad]
 public static class CombatExpansionChecks
 {
+    const string BatchKey="Underdog.GuardianCombatChecks";
+    static double batchDeadline;
+    static CombatExpansionChecks(){EditorApplication.update+=BatchTick;}
+    public static void RunBatch()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Use copia batch.");
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);SessionState.SetInt(BatchKey,1);EditorApplication.isPlaying=true;
+    }
+    static void BatchTick()
+    {
+        int phase=SessionState.GetInt(BatchKey,0);if(phase==0||!Application.isPlaying)return;
+        if(phase==1){GamePause.Limpar();Run();SessionState.SetInt(BatchKey,2);batchDeadline=EditorApplication.timeSinceStartup+90;return;}
+        if(Running&&EditorApplication.timeSinceStartup<batchDeadline)return;
+        bool success=!Running&&Passed;SessionState.SetInt(BatchKey,0);
+        System.IO.File.WriteAllText("Docs/LevelDesign/GuardianCombatChecks.md",success?"# Especiais CP32 — Play Mode\n\nPASS especiais normais e novos: impacto circular/parede,duas investidas com avisos/direcao travada/dano unico,colisao/NavMesh/cancelamento por morte,nova12/360graus/movimento/pausa. Fixtures conduzem posicoes/tempo; nao valida dificuldade humana,FPS ou build.\n":"FAIL: veja log de CombatExpansionChecks.\n");
+        EditorApplication.Exit(success?0:1);
+    }
     static IEnumerator checks;
     static GameObject root;
     static Transform player;
@@ -64,7 +83,7 @@ public static class CombatExpansionChecks
         data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(Origin, new Vector3(44,8,44)), Vector3.zero, Quaternion.identity);
         Assert(data != null, "NavMesh de teste ausente."); nav = NavMesh.AddNavMeshData(data);
         var targetObject = Item("Target", target + Vector3.up * 0.05f);
-        targetObject.AddComponent<Vida>(); targetObject.AddComponent<PlayerHp>(); targetObject.AddComponent<PlayerMovement>();
+        targetObject.AddComponent<Vida>(); targetObject.AddComponent<PlayerHp>().enabled=false; targetObject.AddComponent<PlayerMovement>();
         var body = targetObject.GetComponent<CharacterController>(); body.height=2; body.radius=0.4f; body.center=Vector3.up;
         player = targetObject.transform;
         var actor = Item("Enemy", start + Vector3.up * 0.05f); actor.SetActive(false);
@@ -157,6 +176,53 @@ public static class CombatExpansionChecks
         Assert(enemy.transform.position.x>before.x+0.5f && second.transform.position.z>Origin.z+2.5f,"Empurrao da explosao deve ser radial.");
         Assert(enemy.GetComponent<NavMeshAgent>().isOnNavMesh && second.GetComponent<NavMeshAgent>().isOnNavMesh,"Explosao precisa manter alvos no NavMesh.");
         Debug.Log("PASS: explosao 50, multiplos alvos, dano unico e empurrao radial.");
+
+        Fixture(EnemyAI.Comportamento.Guerreiro,Vector3.zero,Vector3.forward*2.4f);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();
+        enemy.alcanceAtaque=.1f;enemy.velocidade=0;skill.pesado.circular=true;skill.pesado.alcance=3;skill.pesado.empurrao=0;
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;Assert(skill.Preparando,"Impacto circular nao preparou.");
+        player.position=Origin-Vector3.forward*2.4f+Vector3.up*.05f;Physics.SyncTransforms();
+        end=Time.time+1.1f;while(Time.time<end)yield return null;
+        Assert(player.GetComponent<Vida>().VidaAtual==75,"Circular deve atingir atras,uma vez,apos aviso.");
+        Debug.Log("PASS guardiao Warrior: impacto360/dano unico.");
+
+        Fixture(EnemyAI.Comportamento.Guerreiro,new Vector3(-2,0,0),Vector3.right,true);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();skill.pesado.circular=true;skill.pesado.alcance=4;
+        end=Time.time+1;while(Time.time<end)yield return null;Assert(!skill.Ativo&&player.GetComponent<Vida>().VidaAtual==100,"Circular atravessou parede.");
+
+        Fixture(EnemyAI.Comportamento.Flanqueador,new Vector3(-4,0,0),Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();
+        enemy.alcanceAtaque=.1f;skill.investida.repeticoes=2;skill.investida.aviso=.6f;skill.investida.velocidade=15;skill.investida.dano=18;
+        end=Time.time+2;while(Get(skill,"fase").ToString()!="Investida"&&Time.time<end)yield return null;
+        Assert(Get(skill,"fase").ToString()=="Investida","Primeira investida ausente.");locked=(Vector3)Get(skill,"direction");player.position+=Vector3.forward*4;Physics.SyncTransforms();
+        while(Get(skill,"fase").ToString()=="Investida") {Assert(Vector3.Angle(locked,(Vector3)Get(skill,"direction"))<.1f,"Dash duplo corrigiu direcao durante execucao.");yield return null;}
+        end=Time.time+1;while(!skill.Preparando&&Time.time<end)yield return null;
+        warning=(GameObject)Get(skill,"warning");Assert(skill.Preparando&&warning.activeSelf,"Segunda investida precisa de novo aviso.");
+        player.position=enemy.transform.position+Vector3.forward*3;Physics.SyncTransforms();
+        end=Time.time+2;while(skill.Ativo&&Time.time<end)yield return null;
+        Assert(!skill.Ativo&&player.GetComponent<Vida>().VidaAtual==82&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Investida dupla: esquiva/dano unico/termino/NavMesh falhou.");
+        Debug.Log("PASS guardiao Rogue: dois avisos,direcao fixa,primeiro desviado/segundo18HP uma vez.");
+
+        Fixture(EnemyAI.Comportamento.Flanqueador,new Vector3(-4,0,0),Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();skill.investida.repeticoes=2;
+        end=Time.time+2;while(Get(skill,"fase").ToString()!="Investida"&&Time.time<end)yield return null;
+        var obstacle=Item("Charge wall",Vector3.zero).AddComponent<BoxCollider>();obstacle.transform.position=enemy.transform.position+Vector3.right*1.3f+Vector3.up;obstacle.size=new Vector3(.3f,3,6);Physics.SyncTransforms();
+        end=Time.time+.5f;while(Time.time<end)yield return null;
+        Assert(enemy.transform.position.x<obstacle.transform.position.x&&player.GetComponent<Vida>().VidaAtual==100&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Dash atravessou parede ou saiu do NavMesh.");
+        enemy.GetComponent<Vida>().ReceberDano(10000);warning=(GameObject)Get(skill,"warning");Assert(!skill.Ativo&&!warning.activeSelf,"Morte nao limpou aviso/segunda investida.");
+
+        Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();
+        skill.rajada.circular=true;skill.rajada.quantidade=12;skill.rajada.preparo=.85f;skill.rajada.dano=19;
+        enemy.projetil=AssetDatabase.LoadAssetAtPath<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;Assert(skill.Preparando,"Nova nao preparou.");
+        warning=(GameObject)Get(skill,"warning");Assert(warning!=null&&warning.activeSelf,"Nova sem aviso.");before=enemy.transform.position;
+        GamePause.Definir(true);float realEnd=Time.unscaledTime+.2f;while(Time.unscaledTime<realEnd)yield return null;
+        Assert(skill.Preparando&&Vector3.Distance(before,enemy.transform.position)<.001f,"Nova ignorou pause.");GamePause.Definir(false);
+        end=Time.time+2;while(Get(skill,"fase").ToString()!="Recuperacao"&&Time.time<end)yield return null;
+        shots=UnityEngine.Object.FindObjectsOfType<Projectile>().Where(p=>p.dono==enemy.transform&&p.dano==19).ToArray();
+        Assert(shots.Length==12&&shots.Any(p=>Vector3.Dot(shots[0].transform.forward,p.transform.forward)<-.99f)&&Vector3.Distance(before,enemy.transform.position)>.1f&&!warning.activeSelf,"Nova precisa12 tiros/360graus,movimento e aviso limpo.");
+        Debug.Log("PASS guardiao Mage: nova12/360graus,movimento,preparo/pausa e aviso limpo.");
     }
     static object Get(object target,string name)=>target.GetType().GetField(name,Private).GetValue(target);
     static void Set(object target,string name,object value)=>target.GetType().GetField(name,Private).SetValue(target,value);

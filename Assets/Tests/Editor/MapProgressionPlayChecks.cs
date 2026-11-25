@@ -54,9 +54,9 @@ public static class MapProgressionPlayChecks
             {
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
-                Assert(spawned==190&&buffsApplied==12&&elites==4,"Totais de inimigos/melhorias divergiram.");
-                File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações normais+{elites} elites, {buffsApplied} escolhas confirmadas, duas preparações finais sem vitória artificial.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
-                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,190 normais,4 elites,12 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Sem boss/vitoria artificial.");Finish(0);return;
+                Assert(spawned==190&&buffsApplied==12&&elites==6,"Totais de inimigos/melhorias divergiram.");
+                File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações normais+{elites} guardioes Warrior/Rogue/Mage, {buffsApplied} escolhas confirmadas sem timer, duas vitorias apos Mage real.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
+                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,190 normais,6 guardioes,12 buffs sem timer,chaves,portas,persistencia,pausa,reinicio e vitoria real.");Finish(0);return;
             }
             if(waves==null||waves.gameObject.scene.path!=Maps[map]||waves.Situacao==WaveManager.Estado.Inicio)return;
             if(!initialized)
@@ -83,14 +83,14 @@ public static class MapProgressionPlayChecks
             if(phase==1)
             {
                 var final=waves.GetComponent<FinalEncounter>();
-                if(map<2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
+                if(waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
                 {
-                    Assert(!waves.saida.Liberada&&!waves.saida.ComChave,"Chave liberou antes do elite.");
+                    if(map<2)Assert(!waves.saida.Liberada&&!waves.saida.ComChave,"Chave liberou antes do elite.");
                     if(final.EliteAtual!=null&&!final.EliteAtual.GetComponent<Vida>().EstaMorto)
                     {
                         if(frameElite<0)frameElite=Time.frameCount;
                         if(Time.frameCount>frameElite+1)
-                        {Assert(final.ElitesGerados==1&&waves.EspeciaisVivos==1,"Elite duplicado/sem registro.");final.EliteAtual.GetComponent<Vida>().ReceberDano(10000);elites++;}
+                        {Assert(final.ElitesGerados==1&&waves.EspeciaisVivos==1&&final.EliteAtual.Tipo==new[]{EnemyAI.Comportamento.Guerreiro,EnemyAI.Comportamento.Flanqueador,EnemyAI.Comportamento.Distante}[map],"Elite duplicado/sem registro/arquetipo errado.");final.EliteAtual.GetComponent<Vida>().ReceberDano(10000);elites++;}
                     }
                 }
                 if(map<2)Assert(!UnityEngine.Object.FindObjectsOfType<EnemyAI>().Any(e=>e.Tipo==EnemyAI.Comportamento.Distante),"Magos surgiram antes do terceiro mapa.");
@@ -124,14 +124,13 @@ public static class MapProgressionPlayChecks
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
                     Move(waves.jogador,waves.saida.chave.position);phase=2;
                 }
-                if(map==2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
+                if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
                 {
-                    if(final.Estado!=FinalEncounter.Etapa.PreparacaoFinal)return;
                     Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==6&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
                     Assert(retomouSemContagem,"Patio nao testou retorno imediato.");
-                    Assert(final.ElitesGerados==0&&waves.saida==null&&final.TesteFinalDisponivel,"Patio gerou elite/chave ou nao ofereceu saida de teste.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+2 elites,6 melhorias,chaves garantidas depois dos elites. Pátio prepara evento final sem elite/chave/vitória automática; saída EXPLÍCITA de teste ao menu.\n");
-                    if(classe==0){classe=1;phase=0;Assert(final.EncerrarTesteFinal(),"Modo de teste nao retornou ao menu.");}
+                    Assert(final.ElitesGerados==1&&waves.saida==null&&final.Concluido&&waves.EliminadosEspeciais==1&&!final.TesteFinalDisponivel,"Patio gerou chave/vitoria sem Mage real.");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+3 guardioes Warrior/Rogue/Mage,6 melhorias sem contagem,chaves garantidas nas duas primeiras fases e vitoria apos Mage real.\n");
+                    if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }
                 return;

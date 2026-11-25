@@ -1,5 +1,7 @@
 # Elites, chaves e preparação final — CP30
 
+**Histórico CP30. A configuração atual CP32 usa Warrior/Rogue/Mage e vitória após Mage. Consulte [Guardiões por fase](StageGuardians.md); o modo de preparação final descrito abaixo foi substituído.**
+
 Referência CP29 `b609608`, Unity2022.3.62f3. Usuário confirmou **15/30/50**, preservando balanceamento CP28, e reduziu coração de20% para **10%**. Cura25HP, regeneração, efeitos e prefabs CP29 permanecem.
 
 ## Fluxo
