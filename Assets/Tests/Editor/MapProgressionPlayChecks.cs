@@ -13,7 +13,8 @@ public static class MapProgressionPlayChecks
     const string Key="Underdog.ProgressionPlay";
     const string Report="Docs/LevelDesign/ProgressionPlayChecks.md";
     static readonly string[] Maps={MapProgressionSetup.Tutorial,DungeonGenerator.Destination,MapProgressionSetup.Courtyard};
-    static int classe,map,phase,spawned,buffsApplied;
+    static int classe,map,phase,spawned,buffsApplied,elites;
+    static int frameElite=-1;
     static bool initialized;
     static bool congelouNoCountdown;
     static int[] expectedBuffs;
@@ -53,15 +54,16 @@ public static class MapProgressionPlayChecks
             {
                 if(!flow.menu)return;
                 Assert(GameFlow.Classe==0&&Time.timeScale==1,"Menu deixou estado de partida/pausa.");
-                Assert(spawned==190&&buffsApplied==12,"Totais de inimigos/melhorias divergiram.");
-                File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações, {buffsApplied} escolhas confirmadas, duas vitórias finais.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
-                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,190 inimigos,12 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Vitoria final acionada EXPLICITAMENTE pela fixture, sem boss implementado.");Finish(0);return;
+                Assert(spawned==190&&buffsApplied==12&&elites==4,"Totais de inimigos/melhorias divergiram.");
+                File.AppendAllText(Report,$"\nPASS total: {spawned} eliminações normais+{elites} elites, {buffsApplied} escolhas confirmadas, duas preparações finais sem vitória artificial.\n\nTimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.\n");
+                Debug.Log("PASS MapProgressionPlayChecks: duas classes,tres mapas,190 normais,4 elites,12 buffs,chaves,portas,persistencia,pausa,reinicio e menu. Sem boss/vitoria artificial.");Finish(0);return;
             }
             if(waves==null||waves.gameObject.scene.path!=Maps[map]||waves.Situacao==WaveManager.Estado.Inicio)return;
             if(!initialized)
             {
                 Assert(waves.Situacao==WaveManager.Estado.Jogando,"Partida nao iniciou naturalmente.");
-                Assert(waves.Continuo&&waves.Meta==new[]{15,30,50}[map]&&GameFlow.EliminadosAnteriores==new[]{0,15,45}[map],"Configuracao/progresso de cena incorretos.");
+                Assert(waves.GetComponent<FinalEncounter>()!=null,"Prepare os encontros finais antes da suite.");
+                Assert(waves.Continuo&&waves.Meta==new[]{15,30,50}[map]&&GameFlow.EliminadosAnteriores==new[]{0,16,47}[map],"Configuracao/progresso de cena incorretos.");
                 Assert((waves.jogador.GetComponent<PlayerMelee>()!=null)==(classe==1),"Classe errada na nova cena.");
                 Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Comandos desabilitados.");
                 if(expectedBuffs==null)Assert(waves.melhorias.EscolhasAplicadas==0,"Nova partida reteve buffs.");
@@ -76,10 +78,21 @@ public static class MapProgressionPlayChecks
                 }
                 Time.timeScale=3;waves.encontro=UnityEngine.Object.Instantiate(waves.encontro);waves.encontro.intervaloInicial=waves.encontro.intervaloMinimo=.1f;
                 waves.jogador.Vida.invulnerabilidade=0;waves.jogador.Vida.ReceberDano(11);waves.jogador.Vida.aceitaDano=false;
-                initialized=true;congelouNoCountdown=false;
+                initialized=true;congelouNoCountdown=false;frameElite=-1;
             }
             if(phase==1)
             {
+                var final=waves.GetComponent<FinalEncounter>();
+                if(map<2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
+                {
+                    Assert(!waves.saida.Liberada&&!waves.saida.ComChave,"Chave liberou antes do elite.");
+                    if(final.EliteAtual!=null&&!final.EliteAtual.GetComponent<Vida>().EstaMorto)
+                    {
+                        if(frameElite<0)frameElite=Time.frameCount;
+                        if(Time.frameCount>frameElite+1)
+                        {Assert(final.ElitesGerados==1&&waves.EspeciaisVivos==1,"Elite duplicado/sem registro.");final.EliteAtual.GetComponent<Vida>().ReceberDano(10000);elites++;}
+                    }
+                }
                 if(map<2)Assert(!UnityEngine.Object.FindObjectsOfType<EnemyAI>().Any(e=>e.Tipo==EnemyAI.Comportamento.Distante),"Magos surgiram antes do terceiro mapa.");
                 Assert(waves.Restantes<=waves.encontro.Limite(waves.Eliminados),"Capacidade ultrapassada.");
                 if(waves.Situacao==WaveManager.Estado.Jogando&&(waves.NormaisVivos>=2||waves.Eliminados+waves.NormaisVivos>=waves.Meta))
@@ -105,7 +118,7 @@ public static class MapProgressionPlayChecks
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
-                    Assert(waves.Eliminados==waves.Meta&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:3),"Progressao do mapa divergiu.");
+                    Assert(waves.Eliminados==waves.Meta&&waves.EliminadosEspeciais==1&&final.Concluido&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:3),"Progressao do mapa divergiu.");
                     Assert(congelouNoCountdown,"Countdown congelado nao testado.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
@@ -113,11 +126,12 @@ public static class MapProgressionPlayChecks
                 }
                 if(map==2&&waves.Situacao==WaveManager.Estado.ObjetivoConcluido)
                 {
+                    if(final.Estado!=FinalEncounter.Etapa.PreparacaoFinal)return;
                     Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==6&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
                     Assert(congelouNoCountdown,"Patio nao testou countdown congelado.");
-                    Assert(waves.FinalizarPartida()&&waves.Situacao==WaveManager.Estado.Vitoria,"Integracao explicita de encerramento falhou.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações,6 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.\n");
-                    if(classe==0){classe=1;phase=0;flow.Voltar();}
+                    Assert(final.ElitesGerados==0&&waves.saida==null&&final.TesteFinalDisponivel,"Patio gerou elite/chave ou nao ofereceu saida de teste.");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+2 elites,6 melhorias,chaves garantidas depois dos elites. Pátio prepara evento final sem elite/chave/vitória automática; saída EXPLÍCITA de teste ao menu.\n");
+                    if(classe==0){classe=1;phase=0;Assert(final.EncerrarTesteFinal(),"Modo de teste nao retornou ao menu.");}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }
                 return;
@@ -125,6 +139,7 @@ public static class MapProgressionPlayChecks
             if(phase==2)
             {
                 if(!waves.saida.ComChave)return;
+                Assert(waves.saida.FaseDaChave==waves.gameObject.scene.path,"Chave pertence a outra fase.");
                 Assert(!waves.saida.chave.gameObject.activeSelf,"Modelo da chave deve ocultar ao recolher.");
                 Move(waves.jogador,waves.saida.porta.position+Vector3.back*2);GamePause.Definir(true);
                 Assert(!waves.saida.TentarEntrar(),"Porta aceitou entrada durante pausa.");

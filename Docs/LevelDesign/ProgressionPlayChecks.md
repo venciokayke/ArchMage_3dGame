@@ -6,16 +6,16 @@ PASS classe 0, mapa 0: saída após 15 eliminações,coleta,bloqueio sem chave/p
 
 PASS classe 0, mapa 1: saída após 30 eliminações,coleta,bloqueio sem chave/pausado,SceneManager real.
 
-PASS classe 0: três mapas/metas15+30+50,95 eliminações,6 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.
+PASS classe 0: três mapas/metas15+30+50,95 eliminações normais+2 elites,6 melhorias,chaves garantidas depois dos elites. Pátio prepara evento final sem elite/chave/vitória automática; saída EXPLÍCITA de teste ao menu.
 
 PASS classe 1, mapa 0: saída após 15 eliminações,coleta,bloqueio sem chave/pausado,SceneManager real.
 
 PASS classe 1, mapa 1: saída após 30 eliminações,coleta,bloqueio sem chave/pausado,SceneManager real.
 
-PASS classe 1: três mapas/metas15+30+50,95 eliminações,6 melhorias. Pátio para no objetivo; vitória disparada EXPLICITAMENTE pela fixture como futuro consumidor do evento, sem boss/encontro final implementado.
+PASS classe 1: três mapas/metas15+30+50,95 eliminações normais+2 elites,6 melhorias,chaves garantidas depois dos elites. Pátio prepara evento final sem elite/chave/vitória automática; saída EXPLÍCITA de teste ao menu.
 
 PASS reinício: tutorial, classe mantida, vida cheia e buffs removidos.
 
-PASS total: 190 eliminações, 12 escolhas confirmadas, duas vitórias finais.
+PASS total: 190 eliminações normais+4 elites, 12 escolhas confirmadas, duas preparações finais sem vitória artificial.
 
 TimeScale3, dano/movimento/seleções simulados pela fixture. Valida integração real em Play/SceneManager; não comprova entrada física, beleza, FPS ou balanceamento.

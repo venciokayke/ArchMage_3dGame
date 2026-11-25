@@ -15,6 +15,7 @@ public class LevelExit : MonoBehaviour
     public bool Configurada => partida!=null && fluxo!=null && porta!=null && chave!=null && !string.IsNullOrWhiteSpace(proximaCena);
     public bool Liberada {get;private set;}
     public bool ComChave {get;private set;}
+    public string FaseDaChave {get;private set;}
     Vector3 baseChave, inicio;
     int etapa;
     bool carregando;
@@ -40,13 +41,24 @@ public class LevelExit : MonoBehaviour
     }
     public void Liberar(Vector3 ultimaPosicao)
     {
-        if(!Configurada || Liberada)return;
+        TentarLiberar(ultimaPosicao);
+    }
+    public bool TentarLiberar(Vector3 ultimaPosicao)
+    {
+        if(!Configurada||partida.jogador.Vida.EstaMorto)return false;
+        if(Liberada)return true;
         var origin=partida.jogador.transform.position;
         var path=new NavMeshPath();
-        if(NavMesh.SamplePosition(ultimaPosicao,out var hit,2,NavMesh.AllAreas) &&
-            NavMesh.CalculatePath(origin,hit.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete) origin=hit.position;
-        baseChave=origin+Vector3.up*0.9f;chave.position=baseChave;chave.gameObject.SetActive(true);
+        if(!NavMesh.SamplePosition(origin,out var player,2,NavMesh.AllAreas))return false;
+        bool encontrou=false;
+        foreach(var candidate in new[]{ultimaPosicao,origin,inicio})
+            if(HealthPickup.PosicaoSegura(candidate,out var point)&&NavMesh.SamplePosition(point,out var hit,2,NavMesh.AllAreas)&&
+                NavMesh.CalculatePath(player.position,hit.position,NavMesh.AllAreas,path)&&path.status==NavMeshPathStatus.PathComplete)
+            {origin=point;encontrou=true;break;}
+        if(!encontrou)return false;
+        FaseDaChave=gameObject.scene.path;baseChave=origin;chave.position=baseChave;chave.gameObject.SetActive(true);
         Liberada=true;Objetivo="Encontro concluído! Recolha a chave dourada.";
+        return true;
     }
     void Update()
     {
@@ -59,12 +71,12 @@ public class LevelExit : MonoBehaviour
             chave.position=baseChave+Vector3.up*(Mathf.Sin(Time.time*2.5f)*0.12f);chave.Rotate(Vector3.up,65*Time.deltaTime,Space.World);
             if(Perto(position,chave.position,alcanceChave)) {ComChave=true;chave.gameObject.SetActive(false);}
         }
-        if(ComChave)Objetivo=Perto(position,porta.position,alcancePorta)?"Chave recolhida • E — abrir porta e continuar":"Chave recolhida! Vá até a porta iluminada.";
+        if(ComChave)Objetivo=Perto(position,porta.position,alcancePorta)?"Porta desbloqueada • E — abrir e continuar":"Chave recolhida! Porta desbloqueada. Vá até a saída iluminada.";
         if(ComChave && !carregando && Perto(position,porta.position,alcancePorta) && Input.GetKeyDown(KeyCode.E)) TentarEntrar();
     }
     public bool TentarEntrar()
     {
-        if(!Configurada || carregando || !ComChave || GamePause.BloqueiaComandos || partida.jogador.Vida.EstaMorto ||
+        if(!Configurada || carregando || !ComChave || FaseDaChave!=partida.gameObject.scene.path || GamePause.BloqueiaComandos || partida.jogador.Vida.EstaMorto ||
             !Perto(partida.jogador.transform.position,porta.position,alcancePorta))return false;
         carregando=fluxo.Avancar(proximaCena,partida);return carregando;
     }

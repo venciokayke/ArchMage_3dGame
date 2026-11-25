@@ -1,6 +1,6 @@
 # Underdog 3D — notas para o GDD
 
-Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 25/11/2026. **Ciclo CP27, balanceamento/regeneração CP28 e drops/feedback CP29; descrições anteriores de ondas são histórico.**
+Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 25/11/2026. **Ciclo CP27, balanceamento/regeneração CP28, drops/feedback CP29 e elites/chaves CP30; descrições anteriores de ondas são histórico.**
 
 ## Implementado antes desta etapa
 
@@ -91,6 +91,19 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Prefabs reais de inimigos já existentes reutilizados: Generated/UnderdogSurvival/Melee,Fast,Ranged. Novos materiais URP e prefab HealingCollect em Generated/HealingFeedback; HealthHeart mantém GUID. Warrior.prefab criado pelo usuário preservado. Menu Create Prefab from Selected Actor oferece salvar/conectar atores com validação de referências de cena e backup, sem converter cenário/NavMesh indiscriminadamente.
 - Implementado/configurado no projeto principal. Metas15/30/50, IA, classes, buffs, câmera, mapas e menus preservados. Modificações locais de cenas mantidas fora do commit de scripts/assets para não incluir trabalho anterior do usuário; ferramenta permite reproduzir configuração.
 - Evidências: Edit Mode/idempotência/preservação/roundtrip prefab PASS, Play guiado nas duas classes PASS (25/parcial10,evento,HUD,texto,cheio,pausa,parede,morte,expiração); regressões de combate, regeneração e percurso190 eliminações/12 escolhas PASS. Avaliação humana de clareza na arena/720p/1080p/FPS pendente. Não é GDD final. [Guia](HealingFeedback.md).
+
+## Elites, chaves e preparação final — CP30 (25/11/2026)
+
+- Implementado/configurado nas três cenas atuais, preservando alterações manuais, dimensões, planta existente, câmera e NavMesh. Não gerado novo mapa. Metas **15/30/50** confirmadas pelo usuário; proposta genérica40/60 descartada para preservar balanceamento aprovado. Guarnição continua sem Mages normais. Marcos de buff10 /10–20 /15–30–45 preservados.
+- Ao completar a meta, spawner normal para e FinalEncounter anuncia uma presença poderosa. Normais vivos permanecem e não precisam ser eliminados para obter a chave após o desafio. Morte especial não avança meta normal; conta no total geral da partida.
+- Tutorial: Sentinela da Entrada, variant do Skeleton Warrior existente,350HP,12dano,velocidade2,2,escala1,10; golpe pesado20/preparo1,2s/cooldown8s. Mais acessível que o elite intermediário. Guarnição: Guardião da Guarnição,438HP,13dano,velocidade2,8,escala1,18; pesado32,5/preparo1s/cooldown5,5s. Modelos, rig, Animator e comportamento existentes reaproveitados; aura dourada e HP/nome no HUD distinguem importância. Não são novos bosses. Valores configuráveis.
+- Aviso visual2s, posição NavMesh conectada/cápsula livre e distância segura6m;4 pontos preferidos amplos no tutorial e78 na dungeon. Revalidação após aviso, tentativa1s, alternativas locais após8s (mínimo3m), diagnóstico e reinício/menu em ausência de posição. Nenhum spawn forçado em obstáculo; remoção sem morte recupera encontro sem recompensa.
+- Morte real do elite garante exatamente a chave existente da própria fase, independente do RNG de coração. Posição acessível validada perto da morte/jogador/início; retry em impedimento. Coleta por proximidade, porta/E e SceneManager existentes preservados. Não havia animação de abertura no baseline dos portais; nenhuma animação fictícia documentada como entregue. Transição só ao recolher chave e chegar à porta.
+- Coração passa de20% (histórico CP29) para **10%**, incluindo elites; cura25HP e feedback visual CP29 preservados. Chave nunca depende dessa chance, e ambas recompensas podem coexistir. Warrior personalizado e demais prefabs existentes intactos.
+- Fluxo atual: UnderdogSurvival15 → elite → chave/porta → DungeonGuarnicao30 → elite → chave/porta → PatioRuinas50 → evento específico de preparação final. Pátio não gera elite comum/chave/vitória automática. Boss permanece **planejado, não implementado**; Esc/reinício/menu e encerramento explícito de teste são caminho seguro, sem representar vitória definitiva.
+- Classe, HP/máximo, buffs/modificadores e estatísticas persistem pelo GameFlow existente. Cada fase limpa só progresso local/chave. Nova partida/reinício limpa atributos e encontros. Percurso normal95+2elites=97 mortes efetivas,6buffs. Não adicionar manager persistente duplicado.
+- Aplicação nativa2022.3.62f3 com backup em UserSettings/UnderdogBackups/FinalEncounters_20261125_133428_471; comparação das cenas mostrou somente componente/referências/chance10% e flag da chave, sem alteração de geometria/câmera/NavMesh. Cenas/Build Settings locais continuam fora do commit para preservar trabalho anterior do usuário. Ferramenta idempotente5 - Prepare Final Encounters permite reproduzir configuração com confirmação.
+- Evidências: compilação/Edit Mode PASS; Play guiado cobre objetivo/pausa/aviso/fallback/remoção indevida,normal sobrevivente,chave única independente de chance0/100%,obstáculo/coleta/reset e evento final único. Percurso real SceneManager nas duas classes PASS:190normais+4elites/12melhorias,persistência/chaves/portas/reinício/menu. Avaliação humana de dificuldade, visuais, morte durante encontro, desempenho e build pendente. [Guia e parâmetros](FinalEncounters.md).
 
 ## Planejado, sem considerar concluído
 

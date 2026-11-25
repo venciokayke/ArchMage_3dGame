@@ -59,7 +59,7 @@ public class WaveManager : MonoBehaviour
     public EnemyAI rapido;
     public EnemyAI distante;
     [Header("Corações dos inimigos")]
-    [Range(0,1)] public float chanceCoracao=.2f;
+    [Range(0,1)] public float chanceCoracao=.1f;
     public HealthPickup coracaoPrefab;
     public PlayerHp jogador;
     public PlayerBuffs melhorias;
@@ -328,13 +328,17 @@ public class WaveManager : MonoBehaviour
         {
             if(enemy==null||!registros.TryGetValue(enemy,out var r)||r.contado||r.vida==null||!r.vida.EstaMorto||Situacao==Estado.Derrota||Situacao==Estado.Vitoria||Situacao==Estado.Inicio)return;
             r.contado=true;vivos.Remove(enemy);
-            if(r.especial) {EliminadosEspeciais++;return;}
+            if(r.especial) {EliminadosEspeciais++;DroparCoracao(enemy.transform.position);return;}
         }
         else if(Situacao!=Estado.Jogando)return;
         Eliminados++;ultimaEliminacao=enemy.transform.position;
         if(Continuo)foreach(var ai in vivos)if(ai!=null&&registros.TryGetValue(ai,out var r)&&!r.especial&&!r.vida.EstaMorto)AtualizarEspecial(r);
+        DroparCoracao(ultimaEliminacao);
+    }
+    void DroparCoracao(Vector3 origem)
+    {
         if(coracaoPrefab==null||chanceCoracao<=0||(chanceCoracao<1&&Random.value>=chanceCoracao))return;
-        if(HealthPickup.PosicaoSegura(ultimaEliminacao,out var posicao))
+        if(HealthPickup.PosicaoSegura(origem,out var posicao))
             Instantiate(coracaoPrefab,posicao,Quaternion.identity).Configurar(this);
     }
     public void EscolherBuff(int indice)

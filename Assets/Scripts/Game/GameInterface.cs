@@ -14,6 +14,8 @@ public class GameInterface : MonoBehaviour
     readonly UnityEngine.UI.Image[] skillBorders=new UnityEngine.UI.Image[3];
     float feedbackDano,feedbackCura;
     Vida vidaHUD;
+    FinalEncounter encontroFinal;
+    UnityEngine.UI.Text avisoEncontro;
     WaveManager manager;
     PlayerCombat combat;
     PlayerMovement movement;
@@ -128,6 +130,11 @@ public class GameInterface : MonoBehaviour
         manager=FindFirstObjectByType<WaveManager>();combat=manager.jogador.GetComponent<PlayerCombat>();movement=manager.jogador.GetComponent<PlayerMovement>();
         vidaHUD=manager.jogador.Vida;vidaHUD.aoReceberDano.AddListener(DanoHUD);vidaHUD.aoCurar.AddListener(CuraHUD);
         hud=Box("HUD",transform,Vector2.zero,Vector2.one);
+        encontroFinal=manager.GetComponent<FinalEncounter>();
+        if(encontroFinal!=null)
+        {
+            avisoEncontro=Text(hud.transform,"",18,new Vector2(.15f,.82f),new Vector2(.85f,.89f));
+        }
         Frame("Vitals",hud.transform,new Vector2(0.025f,0.025f),new Vector2(0.275f,0.16f));
         health=Text(hud.transform,"",20,new Vector2(0.035f,0.112f),new Vector2(0.265f,0.15f));
         hpFill=Bar(hud.transform,new Vector2(0.045f,0.085f),new Vector2(0.255f,0.106f),new Color(0.65f,0.1f,0.15f));
@@ -176,6 +183,15 @@ public class GameInterface : MonoBehaviour
         if(objective!=null) {objective.text=manager.saida.Objetivo;objective.enabled=manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.Explorando;}
         if(manager.Situacao==WaveManager.Estado.Explorando)status.text="ÁREA CONCLUÍDA • SAÍDA LIBERADA";
         if(manager.Situacao==WaveManager.Estado.ObjetivoConcluido)status.text="META CONCLUÍDA • AGUARDANDO ENCONTRO FINAL";
+        if(encontroFinal!=null)
+        {
+            avisoEncontro.text=encontroFinal.Iniciado?encontroFinal.Mensagem:"";
+            if(manager.saida!=null&&manager.saida.ComChave)avisoEncontro.text="";
+            if(encontroFinal.Estado==FinalEncounter.Etapa.EliteVivo&&encontroFinal.EliteAtual!=null)
+            {var elite=encontroFinal.EliteAtual.GetComponent<Vida>();status.text=$"ELITE • {encontroFinal.nomeElite}\n{elite.VidaAtual:0} / {elite.vidaMaxima:0} HP";}
+            if(encontroFinal.Estado==FinalEncounter.Etapa.PreparacaoFinal)status.text="PREPARAÇÃO FINAL • MODO DE TESTE";
+            if(encontroFinal.Estado==FinalEncounter.Etapa.ChavePendente)status.text="ELITE DERROTADO • PREPARANDO CHAVE";
+        }
         string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {

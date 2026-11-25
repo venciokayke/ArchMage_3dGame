@@ -76,6 +76,12 @@ public static class ContinuousSurvivalSetup
     {
         if(!Application.isPlaying)throw new InvalidOperationException("Entre em Play; use somente após atingir a meta para testar a futura integração final.");
         var waves=UnityEngine.Object.FindFirstObjectByType<WaveManager>();
+        var final=waves!=null?waves.GetComponent<FinalEncounter>():null;
+        if(final!=null)
+        {
+            if(!final.EncerrarTesteFinal())throw new InvalidOperationException("Preparacao final de teste ainda pendente.");
+            return;
+        }
         if(waves==null||!waves.FinalizarPartida())throw new InvalidOperationException("Objetivo ainda pendente, jogador morto ou encontro especial ativo.");
         Debug.Log("Finalização EXPLÍCITA de teste; não representa boss/encontro final implementado.");
     }

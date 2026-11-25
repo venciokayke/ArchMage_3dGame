@@ -45,11 +45,11 @@ Sem `encontro`, o `WaveManager` mantém o caminho legado de ondas, usado por fix
 
 `aoConcluirObjetivo` dispara uma vez, interrompe os spawns e coloca o manager em `ObjetivoConcluido`. Não carrega cenas nem declara vitória automaticamente.
 
-Nas duas primeiras cenas, o `LevelExit` existente escuta esse evento e, com `liberarAoConcluirObjetivo` habilitado e nenhum encontro especial vivo, chama `LiberarExploracao()` e libera **a chave/porta já existentes**. O jogador recolhe a chave e usa E. Essa adaptação preserva tutorial → guarnição → pátio, sem nova chave ou dependência do contador com `SceneManager`.
+No CP30, `FinalEncounter` escuta esse evento nas cenas atuais. Nas primeiras duas fases, desativa `LevelExit.liberarAoConcluirObjetivo`, anuncia e gera um elite especial. Somente a morte real desse elite libera **a chave/porta já existentes**, independentemente do sorteio do coração e de normais restantes. O jogador recolhe a chave e usa E. Metas15/30/50 preservadas; [configuração e testes de elites](FinalEncounters.md).
 
-**Pátio: encerramento definitivo ainda não implementado.** Ao atingir 50, fica aguardando consumidor do evento/futuro encontro final. Para validar somente a tela de vitória/reinício, existe **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)**. É um comando explícito de teste, não um boss ou vitória automática de produção.
+**Pátio: encerramento definitivo ainda não implementado.** Ao atingir50, `FinalEncounter` anuncia e dispara `aoPrepararBatalhaFinal` uma vez. Não gera elite/chave/vitória. Esc oferece reiniciar/menu; **Tools → Underdog → Gameplay → Finish Objective Test (Play Mode)** retorna explicitamente ao menu após a preparação. Não representa vitória nem boss implementado. O caminho legado sem FinalEncounter continua disponível para fixtures antigas.
 
-Futura integração pode desativar `LevelExit.liberarAoConcluirObjetivo`, registrar seus atores com `RegistrarInimigo(ai, true)` e, após sua resolução, chamar `LiberarExploracao()` + `LevelExit.Liberar(posição)` ou `FinalizarPartida()`. Ambas as operações recusam jogador morto/objetivo pendente/especiais vivos. Se já havia encontro especial no momento do evento, o consumidor precisa liberar explicitamente depois; o evento não é repetido.
+Futura batalha final pode assinar `FinalEncounter.aoPrepararBatalhaFinal`, registrar seus atores com `RegistrarInimigo(ai,true)` e chamar `FinalizarPartida()` após resolver o desafio real. A operação recusa jogador morto/objetivo pendente/especiais vivos. O evento não é repetido. Elites não avançam a meta normal, mas entram nas estatísticas gerais e podem soltar coração10%/25HP.
 
 ## Validação e testes manuais
 
@@ -61,11 +61,11 @@ No Editor principal, após aplicar:
 2. Mantenha ataques repetidos ao cruzar um marco. Confirme leitura/soltura, troca de carta e confirmação única; nada deve atacar/mover durante a escolha ou os 3 s.
 3. Pause/continue durante combate, cartas e countdown; reinicie/volte ao menu nesses estados e confirme relógio e atributos limpos.
 4. Use ataques em área perto de um marco para conferir múltiplas mortes e progresso único. Teste cooldowns, dash, sprint, colisões, efeitos e cura nas duas classes.
-5. Recolha as chaves nas metas 15/30 e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira ausência de vitória automática em 50.
+5. Nas metas15/30, enfrente o elite, recolha a chave e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira preparação final e ausência de elite/chave/vitória automática em50.
 6. Caminhe pelos corredores e bordas, observando spawns sem atravessar obstáculos ou gerar inimigos inacessíveis. Ajuste caps/intervalos conforme ritmo real.
 7. Use Profiler e build com 15–25 inimigos no cenário apropriado. Fixture com 25 ativos valida capacidade/reposição, **não FPS, custo de renderização ou balanceamento**.
 
-Não há novos modelos, mapas, inimigos, elites, chefes ou efeitos nesta revisão.
+CP27/28 não adicionaram modelos, mapas ou elites; a integração de elites/efeitos CP30 está documentada separadamente em FinalEncounters.md. Boss continua pendente.
 
 ## Regeneração de vida — CP28
 
@@ -81,4 +81,4 @@ Os dois assets existentes Guarnicao/Patio foram atualizados por AssetDatabase, p
 - Runtime: `WaveManager`, `DungeonSpawnDirector`, `GamePause`, `GameFlow`, `LevelExit`, `GameInterface`, `SurvivalHUD`, `HealthPickup`; guardas de pausa em `Vida`, `EnemyAI`, `Projectile`, `PlayerCombat`, `PlayerMelee`.
 - Editor/testes existentes: `DungeonGenerator`, `MapProgressionChecks`, `MapProgressionPlayChecks`, `GameplayChecks`.
 - Documentação: este guia, `DESENVOLVIMENTO.md`, `Docs/GDD_Notes.md` e relatórios ContinuousChecks/ProgressionChecks/ProgressionPlayChecks/CombatUpgradeChecks/RegenerationBalanceChecks em `Docs/LevelDesign/`.
-- Cenas e Build Settings locais do usuário preservados e excluídos do commit desta implementação. A aplicação pela ferramenta ainda precisa ser feita no Editor principal.
+- Cenas e Build Settings locais do usuário preservados e excluídos do commit desta implementação. Preparação do combate contínuo, cura e encontros CP30 já aplicada no projeto principal com backups; não regenerar mapas. Em outro checkout, usar as ferramentas de configuração documentadas.
