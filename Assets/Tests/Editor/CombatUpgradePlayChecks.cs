@@ -53,6 +53,7 @@ public static class CombatUpgradePlayChecks
         var camera=new GameObject("Fixture camera").AddComponent<Camera>();camera.tag="MainCamera";camera.orthographic=true;camera.orthographicSize=9;
         camera.transform.SetPositionAndRotation(Origin+new Vector3(0,20,-10),Quaternion.Euler(65,0,0));
         var mage=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PlayerHp>(SessionState.GetString(Key+"Mage","")),Origin+Vector3.up*.08f,Quaternion.identity);
+        mage.regeneracaoPorSegundo=0;
         var game=new GameObject("Fixture encounter");game.SetActive(false);var manager=game.AddComponent<WaveManager>();manager.jogador=mage;game.SetActive(true);
         Set(manager,"<Situacao>k__BackingField",WaveManager.Estado.Jogando);
         var combat=mage.GetComponent<PlayerCombat>();combat.projectilePrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");
@@ -110,18 +111,18 @@ public static class CombatUpgradePlayChecks
         var vida=mage.Vida;vida.aceitaDano=true;vida.invulnerabilidade=0;vida.ReceberDano(50);var at=mage.transform.position;
         HealthPickup Heart(){var item=UnityEngine.Object.Instantiate(manager.coracaoPrefab,at+Vector3.up*.7f,Quaternion.identity);item.Configurar(manager);return item;}
         var heart=Heart();float hp=vida.VidaAtual;bool coletou=heart.TentarColetar();
-        Assert(coletou&&Mathf.Abs(vida.VidaAtual-hp-20)<.01f&&!heart.TentarColetar(),$"Cura20 incorreta: coletou={coletou},hp={hp}->{vida.VidaAtual},max={vida.vidaMaxima},cura={heart.cura},estado={manager.Situacao},bloqueado={GamePause.BloqueiaComandos},posicao={heart.transform.position-at}.");
+        Assert(coletou&&Mathf.Abs(vida.VidaAtual-hp-Mathf.Min(heart.cura,vida.vidaMaxima-hp))<.01f&&!heart.TentarColetar(),$"Cura incorreta: coletou={coletou},hp={hp}->{vida.VidaAtual},max={vida.vidaMaxima},cura={heart.cura},estado={manager.Situacao},bloqueado={GamePause.BloqueiaComandos},posicao={heart.transform.position-at}.");
         vida.RestaurarVida(95);var cap=Heart();Assert(cap.TentarColetar()&&vida.VidaAtual==vida.vidaMaxima,"Cura ultrapassou maximo.");
         var full=Heart();Assert(!full.TentarColetar()&&!full.Consumido,"Vida cheia deve conservar pickup.");UnityEngine.Object.DestroyImmediate(full.gameObject);
         vida.RestaurarVida(70);var paused=Heart();GamePause.Definir(true);Assert(!paused.TentarColetar(),"Coletou durante pausa.");
         GamePause.Definir(false);while(GamePause.BloqueiaComandos)yield return null;
         if(paused!=null&&!paused.Consumido)paused.TentarColetar();
-        Assert(vida.VidaAtual==90,"Nao coletou automaticamente apos pausa.");
+        Assert(vida.VidaAtual==Mathf.Min(vida.vidaMaxima,70+manager.coracaoPrefab.cura),"Nao coletou automaticamente apos pausa.");
         vida.RestaurarVida(70);var blocked=Heart();blocked.transform.position=at+new Vector3(1,.7f,0);
         var wall=new GameObject("Pickup wall").AddComponent<BoxCollider>();wall.transform.position=at+new Vector3(.5f,1,0);wall.size=new Vector3(.1f,2,2);Physics.SyncTransforms();
         Assert(!blocked.TentarColetar(),"Coletou atraves de parede.");UnityEngine.Object.DestroyImmediate(wall.gameObject);Assert(blocked.TentarColetar(),"Pickup acessivel nao coletou.");
         var dead=Heart();vida.ReceberDano(10000);Assert(!dead.TentarColetar()&&vida.EstaMorto,"Coracao reviveu jogador morto.");
-        File.AppendAllText(Report,"\nPASS: Guerreiro sem buff de Mago,migracao seis tipos,chance0/100%,cura20HP uma vez,tetoHP,pickup preservado cheio,pausa,parede e morte.\n\nSem teste humano/input fisico,balanco,FPS ou build.\n");
+        File.AppendAllText(Report,"\nPASS: Guerreiro sem buff de Mago,migracao seis tipos,chance0/100%,cura configurada uma vez,tetoHP,pickup preservado cheio,pausa,parede e morte.\n\nSem teste humano/input fisico,balanco,FPS ou build.\n");
     }
     static void PhysicsChecks(PlayerHp mage)
     {

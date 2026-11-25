@@ -12,7 +12,8 @@ public class GameInterface : MonoBehaviour
     readonly UnityEngine.UI.Image[] cooldowns=new UnityEngine.UI.Image[3];
     readonly UnityEngine.UI.Text[] skillLabels=new UnityEngine.UI.Text[3];
     readonly UnityEngine.UI.Image[] skillBorders=new UnityEngine.UI.Image[3];
-    float ultimoHP=-1,feedbackDano;
+    float feedbackDano,feedbackCura;
+    Vida vidaHUD;
     WaveManager manager;
     PlayerCombat combat;
     PlayerMovement movement;
@@ -125,6 +126,7 @@ public class GameInterface : MonoBehaviour
     void BuildArena()
     {
         manager=FindFirstObjectByType<WaveManager>();combat=manager.jogador.GetComponent<PlayerCombat>();movement=manager.jogador.GetComponent<PlayerMovement>();
+        vidaHUD=manager.jogador.Vida;vidaHUD.aoReceberDano.AddListener(DanoHUD);vidaHUD.aoCurar.AddListener(CuraHUD);
         hud=Box("HUD",transform,Vector2.zero,Vector2.one);
         Frame("Vitals",hud.transform,new Vector2(0.025f,0.025f),new Vector2(0.275f,0.16f));
         health=Text(hud.transform,"",20,new Vector2(0.035f,0.112f),new Vector2(0.265f,0.15f));
@@ -165,10 +167,10 @@ public class GameInterface : MonoBehaviour
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
         var life=manager.jogador.Vida;
-        if(ultimoHP>=0&&life.VidaAtual<ultimoHP)feedbackDano=0.3f;
-        ultimoHP=life.VidaAtual;feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
+        feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
+        feedbackCura=Mathf.Max(0,feedbackCura-Time.unscaledDeltaTime);
         health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
-        hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
+        hpFill.color=feedbackDano>0?Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/.3f):Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(.3f,1,.5f),feedbackCura/.4f);
         status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.TempoAteProximaOnda>0?$"\nPróxima onda em {Mathf.CeilToInt(manager.TempoAteProximaOnda)}":"");
         if(manager.Continuo) {status.fontSize=17;status.text=$"{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta} eliminações\n{manager.Restantes} ativos • "+(manager.ProximoBuff>0?$"Melhoria em {Mathf.Max(0,manager.ProximoBuff-manager.Eliminados)}":"Melhorias concluídas");}
         if(objective!=null) {objective.text=manager.saida.Objetivo;objective.enabled=manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.Explorando;}
@@ -188,4 +190,8 @@ public class GameInterface : MonoBehaviour
         if(!ended&&(manager.Situacao==WaveManager.Estado.Vitoria||manager.Situacao==WaveManager.Estado.Derrota))
         { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+(manager.Continuo?$"\n{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta}":$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}")+$"\n{GameFlow.EliminadosAnteriores+manager.EliminadosTotais} inimigos eliminados • {finished-started:0}s"; }
     }
+    void DanoHUD(float valor){feedbackDano=.3f;feedbackCura=0;}
+    void CuraHUD(float valor){feedbackCura=.4f;feedbackDano=0;}
+    void OnDestroy()
+    {if(vidaHUD!=null){vidaHUD.aoReceberDano.RemoveListener(DanoHUD);vidaHUD.aoCurar.RemoveListener(CuraHUD);}}
 }

@@ -334,8 +334,8 @@ public class WaveManager : MonoBehaviour
         Eliminados++;ultimaEliminacao=enemy.transform.position;
         if(Continuo)foreach(var ai in vivos)if(ai!=null&&registros.TryGetValue(ai,out var r)&&!r.especial&&!r.vida.EstaMorto)AtualizarEspecial(r);
         if(coracaoPrefab==null||chanceCoracao<=0||(chanceCoracao<1&&Random.value>=chanceCoracao))return;
-        if(NavMesh.SamplePosition(ultimaEliminacao,out var hit,1.5f,NavMesh.AllAreas))
-            Instantiate(coracaoPrefab,hit.position+Vector3.up*.7f,Quaternion.identity).Configurar(this);
+        if(HealthPickup.PosicaoSegura(ultimaEliminacao,out var posicao))
+            Instantiate(coracaoPrefab,posicao,Quaternion.identity).Configurar(this);
     }
     public void EscolherBuff(int indice)
     {

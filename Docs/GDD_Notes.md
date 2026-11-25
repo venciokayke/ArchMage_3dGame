@@ -1,6 +1,6 @@
 # Underdog 3D — notas para o GDD
 
-Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 24/11/2026. **Regras vigentes de ritmo: CP27 abaixo; descrições anteriores de ondas são histórico.**
+Registro de trabalho, não é o GDD final. Atualizar os estados com evidências nos checkpoints de DESENVOLVIMENTO.md. Atualização: 25/11/2026. **Ciclo CP27, balanceamento/regeneração CP28 e drops/feedback CP29; descrições anteriores de ondas são histórico.**
 
 ## Implementado antes desta etapa
 
@@ -81,6 +81,16 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Implementada regeneração compartilhada pelas duas classes:5s sem dano real, depois3HP/s até máximo atual. Novo hit reinicia espera; hit ignorado por invulnerabilidade não reinicia. Sem cura em pausa/recompensa/countdown/gameplay desativado/morte; não revive. Valores editáveis em PlayerHp. Corações/Vitalidade preservados.
 - Configurações existentes atualizadas via APIs Unity com GUIDs preservados; cenas manuais, câmera e prefabs não alterados. Parâmetros iniciais precisam de avaliação humana; não são balanceamento final. Regras de objetivo/evento/chaves/porta do CP27 permanecem, inclusive Pátio aguardando integração final agora na meta50.
 - Evidências CP28: compilação/Edit Mode PASS, configurações válidas e layout/câmera/NavMesh preservados; PlayerRecoveryChecks Play Mode com prefabs reais das duas classes PASS (espera, cura parcial, novo hit, invulnerabilidade, pausa/recompensas, teto e morte); percurso real automatizado190 mortes/12 escolhas, sem Mage nos mapas1/2, persistência e reinício PASS. Registros em DESENVOLVIMENTO.md e relatórios. Não equivale a avaliação humana de dificuldade, percepção de cura, FPS ou build.
+
+## Drops e feedback de cura — CP29 (25/11/2026)
+
+- Corrigida referência vazia do coração nas três cenas reais por APIs Unity, com backup; não era cura automática por morte. Chance existente20% preservada/configurável, sem drop garantido na produção.
+- HeartMesh/HealthHeart existentes reutilizados: coração vermelho/rosado emissivo maior, flutuação/rotação e partículas. Cura25HP, alcance1,25m,45s ativos, coleta automática, conserva cheio, respeita máximo/buffs/morte/pausa/parede. Posição validada em NavMesh e volume livre; não forçar recompensa dentro de sólido. Sem collider para não interceptar tiros/mira/dash.
+- Feedback exclusivamente por coleta: texto verde com HP efetivamente recuperado, subida em coordenadas da câmera/fade~1s, anel de partículas verdes curto no personagem. HUD pulsa verde em eventos de cura mantendo números/barra reais, sem interpolar HP. Regeneração/buffs disparam somente feedback do HUD, sem criar texto/partículas por tick. Guarda de consumo antes de emitir evento impede reentrada/coleta duplicada.
+- Vida.aoCurar estende o sistema existente; não cria segunda vida ou aplica cura novamente. Sem áudio importado; som curto opcional configurável, sem recurso externo.
+- Prefabs reais de inimigos já existentes reutilizados: Generated/UnderdogSurvival/Melee,Fast,Ranged. Novos materiais URP e prefab HealingCollect em Generated/HealingFeedback; HealthHeart mantém GUID. Warrior.prefab criado pelo usuário preservado. Menu Create Prefab from Selected Actor oferece salvar/conectar atores com validação de referências de cena e backup, sem converter cenário/NavMesh indiscriminadamente.
+- Implementado/configurado no projeto principal. Metas15/30/50, IA, classes, buffs, câmera, mapas e menus preservados. Modificações locais de cenas mantidas fora do commit de scripts/assets para não incluir trabalho anterior do usuário; ferramenta permite reproduzir configuração.
+- Evidências: Edit Mode/idempotência/preservação/roundtrip prefab PASS, Play guiado nas duas classes PASS (25/parcial10,evento,HUD,texto,cheio,pausa,parede,morte,expiração); regressões de combate, regeneração e percurso190 eliminações/12 escolhas PASS. Avaliação humana de clareza na arena/720p/1080p/FPS pendente. Não é GDD final. [Guia](HealingFeedback.md).
 
 ## Planejado, sem considerar concluído
 
