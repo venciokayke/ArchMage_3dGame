@@ -80,7 +80,7 @@ public static class ContinuousSurvivalChecks
         var go=new GameObject("Manager");go.transform.SetParent(root.transform);go.SetActive(false);var manager=go.AddComponent<WaveManager>();manager.jogador=player;
         manager.basico=AssetDatabase.LoadAssetAtPath<EnemyAI>(SessionState.GetString(Key+"Basic",""));manager.rapido=AssetDatabase.LoadAssetAtPath<EnemyAI>(SessionState.GetString(Key+"Rogue",""));manager.distante=AssetDatabase.LoadAssetAtPath<EnemyAI>(SessionState.GetString(Key+"Mage",""));
         var config=ScriptableObject.CreateInstance<SurvivalEncounter>();config.metaEliminacoes=goal;config.quantidadeInicial=max;config.maxInicio=config.maxMeio=config.maxFinal=max;config.intervaloInicial=config.intervaloMinimo=.1f;config.atrasoInicial=0;config.marcosBuff=marks;
-        config.misturaInicio=config.misturaMeio=config.misturaFinal=Vector3.one;config.especialWarrior=2;config.especialRogue=config.especialMage=-1;manager.encontro=config;manager.avisoOndaConcluida=.05f;manager.contagemDepoisBuff=.2f;
+        config.misturaInicio=config.misturaMeio=config.misturaFinal=Vector3.one;config.especialWarrior=2;config.especialRogue=config.especialMage=-1;manager.encontro=config;manager.avisoOndaConcluida=.05f;
         var points=new List<Transform>();
         for(int x=-14;x<=14;x+=4)for(int z=-14;z<=14;z+=4)
             if(new Vector2(x,z).magnitude>=8) {var p=new GameObject("Spawn").transform;p.SetParent(root.transform);p.position=Origin+new Vector3(x,.08f,z);points.Add(p);}
@@ -127,7 +127,9 @@ public static class ContinuousSurvivalChecks
             while(manager.Situacao!=WaveManager.Estado.EscolhendoBuff||!manager.melhorias.PodeSelecionar)yield return null;
             int before=manager.melhorias.EscolhasAplicadas;manager.EscolherBuff(0);Assert(manager.melhorias.EscolhasAplicadas==before,"Selecionar aplicou melhoria.");
             while(!manager.melhorias.PodeConfirmar)yield return null;manager.ConfirmarBuff();manager.ConfirmarBuff();
-            Assert(manager.RecompensasConcluidas==n+1&&GamePause.EmRecompensa,"Confirmacao duplicou ou descongelou entre marcos pendentes.");yield return null;
+            Assert(manager.RecompensasConcluidas==n+1&&GamePause.EmRecompensa==(n<2),"Confirmacao duplicou ou pausa nao respeitou marcos pendentes.");
+            if(n==2)Assert(manager.TempoAteProximaOnda==0&&Time.timeScale>0&&manager.jogador.GetComponent<PlayerMovement>().enabled&&GamePause.BloqueiaCombate,"Confirmar deve retomar imediatamente, preservando bloqueio do clique.");
+            yield return null;
         }
         while(GamePause.EmRecompensa)yield return null;
         Assert(manager.Situacao==WaveManager.Estado.Jogando&&manager.RecompensasConcluidas==3&&manager.RecompensasPendentes==0,"Nao retomou apos fila.");

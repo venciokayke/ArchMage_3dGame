@@ -33,7 +33,7 @@ public static class BuffChecks
         {
             Assert(Application.isPlaying,"Play Mode interrompido.");
             if(checks.MoveNext())return;
-            Passed=true;Debug.Log("PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, countdown3s nao escalonado, morte, 40 spawns/quatro escolhas/cinco ondas.");
+            Passed=true;Debug.Log("PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, retorno sem contagem, morte, 40 spawns/quatro escolhas/cinco ondas.");
         }
         catch(Exception error){Debug.LogException(error);}
         EditorApplication.update-=Tick;checks=null;Cleanup();
@@ -172,23 +172,15 @@ public static class BuffChecks
                 while(!manager.melhorias.PodeConfirmar)yield return null;
                 var chosen=manager.melhorias.Ofertas[2].tipo;int antes=manager.melhorias.Acumulos(chosen);
                 var confirm=(UnityEngine.UI.Button)Get(ui,"confirmar");confirm.onClick.Invoke();confirm.onClick.Invoke();
-                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1,"Confirmacao aplica exatamente uma vez e inicia countdown.");
+                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1&&manager.TempoAteProximaOnda==0,"Confirmacao deve aplicar uma vez, sem countdown.");
                 Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Confirmar deve liberar componentes imediatamente.");
                 Assert(GamePause.BloqueiaCombate,"Clique de confirmar nao pode ser interpretado como ataque.");
                 Assert(manager.melhorias.Acumulos(chosen)==antes+1,"Confirmacao deve aplicar somente a ultima opcao selecionada.");
-                float confirmed=Time.unscaledTime;
-                float remaining=manager.TempoAteProximaOnda;
-                GamePause.Definir(true);float pauseEnd=Time.unscaledTime+0.2f;
-                while(Time.unscaledTime<pauseEnd)yield return null;
-                Assert(Mathf.Abs(manager.TempoAteProximaOnda-remaining)<0.02f,"Pause manual deve suspender contagem.");
-                GamePause.Definir(false);Time.timeScale=0;
                 while(manager.Situacao==WaveManager.Estado.PreparandoOnda)
                 {
                     manager.EscolherBuff(1);confirm.onClick.Invoke();
-                    Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled&&manager.OndaAtual==wave&&manager.Restantes==0&&!manager.Surgindo,"Countdown libera comandos sem gerar inimigos.");
                     yield return null;
                 }
-                Assert(Time.unscaledTime-confirmed>=2.95f,"Contagem deve aguardar3s nao escalonados.");
                 Time.timeScale=1;
                 Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Iniciar onda nao pode bloquear comandos novamente.");
                 inicioAviso=-1;

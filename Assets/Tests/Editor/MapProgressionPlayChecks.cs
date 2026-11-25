@@ -16,7 +16,7 @@ public static class MapProgressionPlayChecks
     static int classe,map,phase,spawned,buffsApplied,elites;
     static int frameElite=-1;
     static bool initialized;
-    static bool congelouNoCountdown;
+    static bool retomouSemContagem;
     static int[] expectedBuffs;
     static float expectedHP,expectedMax,expectedDamage,expectedSpeed,expectedCooldown,expectedResistance;
     static double deadline;
@@ -78,7 +78,7 @@ public static class MapProgressionPlayChecks
                 }
                 Time.timeScale=3;waves.encontro=UnityEngine.Object.Instantiate(waves.encontro);waves.encontro.intervaloInicial=waves.encontro.intervaloMinimo=.1f;
                 waves.jogador.Vida.invulnerabilidade=0;waves.jogador.Vida.ReceberDano(11);waves.jogador.Vida.aceitaDano=false;
-                initialized=true;congelouNoCountdown=false;frameElite=-1;
+                initialized=true;retomouSemContagem=false;frameElite=-1;
             }
             if(phase==1)
             {
@@ -108,18 +108,18 @@ public static class MapProgressionPlayChecks
                     else if(buffs.PodeConfirmar)
                     {
                         waves.ConfirmarBuff();buffsApplied++;
-                        Assert(!waves.jogador.GetComponent<PlayerMovement>().enabled&&!waves.jogador.GetComponent<PlayerCombat>().enabled&&GamePause.EmRecompensa&&Time.timeScale==0,"Confirmar descongelou antes da contagem.");
+                        Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled&&!GamePause.EmRecompensa&&Time.timeScale>0&&waves.TempoAteProximaOnda==0,"Confirmar nao retomou imediatamente.");retomouSemContagem=true;
                         Assert(GamePause.BloqueiaCombate,"Clique da interface deve continuar protegido.");
                     }
                 }
                 if(waves.Situacao==WaveManager.Estado.PreparandoOnda)
                 {
-                    Assert(GamePause.EmRecompensa&&Time.timeScale==0&&waves.Restantes>0&&!waves.Surgindo,"Countdown nao preservou combate suspenso/inimigos vivos.");congelouNoCountdown=true;
+                    Assert(!GamePause.EmRecompensa&&waves.TempoAteProximaOnda==0,"Ainda existe contagem apos confirmar.");
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
                     Assert(waves.Eliminados==waves.Meta&&waves.EliminadosEspeciais==1&&final.Concluido&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:3),"Progressao do mapa divergiu.");
-                    Assert(congelouNoCountdown,"Countdown congelado nao testado.");
+                    Assert(retomouSemContagem,"Retorno imediato nao testado.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
                     Move(waves.jogador,waves.saida.chave.position);phase=2;
@@ -128,7 +128,7 @@ public static class MapProgressionPlayChecks
                 {
                     if(final.Estado!=FinalEncounter.Etapa.PreparacaoFinal)return;
                     Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==6&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
-                    Assert(congelouNoCountdown,"Patio nao testou countdown congelado.");
+                    Assert(retomouSemContagem,"Patio nao testou retorno imediato.");
                     Assert(final.ElitesGerados==0&&waves.saida==null&&final.TesteFinalDisponivel,"Patio gerou elite/chave ou nao ofereceu saida de teste.");
                     File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+2 elites,6 melhorias,chaves garantidas depois dos elites. Pátio prepara evento final sem elite/chave/vitória automática; saída EXPLÍCITA de teste ao menu.\n");
                     if(classe==0){classe=1;phase=0;Assert(final.EncerrarTesteFinal(),"Modo de teste nao retornou ao menu.");}

@@ -35,8 +35,8 @@ O `DungeonSpawnDirector` mantém a seleção de vizinhança acessível (distânc
 - Mortes especiais registradas com `true` contam somente nas estatísticas especiais, sem avançar a meta normal nem oferecer buffs normais. A simples habilidade especial de um Skeleton comum **não** o transforma em encontro especial.
 - Marcos ultrapassados por uma única ação são enfileirados e processados em ordem. A pausa começa no processamento seguinte, permitindo concluir as mortes da mesma explosão sem perder alvos ou recompensas.
 - Aviso de melhoria ~1 s, proteção de leitura de 0,75 s, soltura das entradas, seleção destacada e confirmação explícita reutilizam o sistema existente. Clique/1–3 selecionam; somente Confirmar aplica. Efeitos, catálogo e limites inalterados.
-- Combate e spawns ficam congelados durante aviso, escolha e contagem de 3 s. Esta regra substitui a liberação imediata CP25 **no modo contínuo**, conforme a nova solicitação. Inimigos e projéteis permanecem presentes; dano, deslocamentos, cooldowns e tempo de gameplay ficam suspensos. Interface usa tempo não escalonado. Pause manual suspende também a contagem de interface.
-- Se há vários marcos pendentes, as cartas seguem sem descongelar o mundo entre elas; a contagem acontece após a última confirmação. Retorno exige soltura das entradas para não transformar cliques da interface em ataques.
+- Combate e spawns ficam congelados durante aviso e escolha. **CP31 remove a contagem após confirmar:** última confirmação libera imediatamente pausa e movimento, preservando o bloqueio de combate até soltar as entradas. Inimigos e projéteis permanecem presentes; dano, deslocamentos, cooldowns e tempo de gameplay ficam suspensos somente durante a recompensa. Interface usa tempo não escalonado; pause manual continua independente.
+- Se há vários marcos pendentes, as cartas seguem sem descongelar o mundo entre elas. A última confirmação retoma sem timer; nenhuma recompensa é perdida ou duplicada.
 - Morte encerra/cancela o fluxo. Reinício e troca de cena limpam a pausa de recompensa. Vida, classe e acúmulos persistem entre mapas pelas rotinas existentes; cada mapa começa com seu contador zerado. Estatística geral soma eliminações dos mapas anteriores. Nova partida/reinício/menu limpam progresso e buffs.
 
 Sem `encontro`, o `WaveManager` mantém o caminho legado de ondas, usado por fixtures antigas. Não remover os campos serializados antigos ou referências dos consumidores.
@@ -58,8 +58,8 @@ Relatórios automatizados: [combate contínuo](LevelDesign/ContinuousChecks.md),
 No Editor principal, após aplicar:
 
 1. Percorra os três mapas com ambas as classes; confira HUD de fase/meta/próximo buff e inimigos aparecendo com outros ainda vivos.
-2. Mantenha ataques repetidos ao cruzar um marco. Confirme leitura/soltura, troca de carta e confirmação única; nada deve atacar/mover durante a escolha ou os 3 s.
-3. Pause/continue durante combate, cartas e countdown; reinicie/volte ao menu nesses estados e confirme relógio e atributos limpos.
+2. Mantenha ataques repetidos ao cruzar um marco. Confirme leitura/soltura, troca de carta e confirmação única; nada deve atacar/mover durante a escolha. Confirmar deve liberar movimento sem timer e não gerar ataque pelo clique da interface.
+3. Pause/continue durante combate e cartas; reinicie/volte ao menu nesses estados e confirme relógio e atributos limpos.
 4. Use ataques em área perto de um marco para conferir múltiplas mortes e progresso único. Teste cooldowns, dash, sprint, colisões, efeitos e cura nas duas classes.
 5. Nas metas15/30, enfrente o elite, recolha a chave e avance; confira vida/buffs persistentes e contador da fase zerado. No Pátio confira preparação final e ausência de elite/chave/vitória automática em50.
 6. Caminhe pelos corredores e bordas, observando spawns sem atravessar obstáculos ou gerar inimigos inacessíveis. Ajuste caps/intervalos conforme ritmo real.

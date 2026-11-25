@@ -69,7 +69,6 @@ public class WaveManager : MonoBehaviour
     [Min(1f)] public float distanciaSegura = 6;
     [Header("Intervalo de melhorias (tempo de interface)")]
     [Min(0)] public float avisoOndaConcluida = 1;
-    [Min(0)] public float contagemDepoisBuff = 3;
     float esperaInterface;
     public float TempoAteProximaOnda => Situacao==Estado.PreparandoOnda?esperaInterface:Mathf.Max(0,ProximaOndaEm-Time.time);
     public Estado Situacao { get; private set; }
@@ -208,13 +207,11 @@ public class WaveManager : MonoBehaviour
     {
         pausaRecompensa=true;GamePause.Recompensa(true);Comandos(false);
         Situacao=Estado.OndaConcluida;melhorias.Aviso($"Melhoria disponível!\n{marco} eliminações");
-        yield return EsperarInterface(avisoOndaConcluida,false);
+        yield return EsperarInterface(avisoOndaConcluida);
         if(Situacao!=Estado.OndaConcluida)yield break;
         Situacao=Estado.EscolhendoBuff;
         if(!melhorias.Oferecer(marco)) {Debug.LogError("Recompensa indisponivel; combate mantido suspenso.",this);yield break;}
         while(Situacao==Estado.EscolhendoBuff)yield return null;
-        if(Situacao!=Estado.PreparandoOnda)yield break;
-        if(RecompensasPendentes==0)yield return EsperarInterface(contagemDepoisBuff,true);
         if(Situacao!=Estado.PreparandoOnda)yield break;
         melhorias.OcultarAviso();Situacao=Estado.Jogando;
         if(RecompensasPendentes==0) {LiberarPausaRecompensa();GamePause.BloquearAteSoltar();Comandos(true);}
@@ -264,26 +261,23 @@ public class WaveManager : MonoBehaviour
                 Situacao = Estado.OndaConcluida;
                 Comandos(false);
                 melhorias.Aviso("Onda concluída!");
-                yield return EsperarInterface(avisoOndaConcluida,false);
+                yield return EsperarInterface(avisoOndaConcluida);
                 if(Situacao!=Estado.OndaConcluida)yield break;
                 Situacao = Estado.EscolhendoBuff;
                 if (!melhorias.Oferecer(i + 1)) { Debug.LogError("Nao foi possivel oferecer melhorias.", this); yield break; }
                 while (Situacao == Estado.EscolhendoBuff) yield return null;
                 if (Situacao != Estado.PreparandoOnda) yield break;
-                if(proximaOnda)yield return EsperarInterface(contagemDepoisBuff,true);
-                if(Situacao!=Estado.PreparandoOnda)yield break;
                 melhorias.OcultarAviso();
                 Situacao=Estado.Jogando;
             }
         }
         Encerrar(true);
     }
-    IEnumerator EsperarInterface(float segundos,bool contagem)
+    IEnumerator EsperarInterface(float segundos)
     {
         esperaInterface=Mathf.Max(0,segundos);
         while(esperaInterface>0)
         {
-            if(contagem)melhorias.Aviso($"Melhoria aplicada: {melhorias.UltimaEscolha}\n{(Continuo?"Combate retorna":"Próxima onda")} em {Mathf.CeilToInt(esperaInterface)}");
             yield return null;
             // Pause manual suspende ondas; timeScale de uma interface nao bloqueia seu relogio.
             if(!GamePause.Pausado)esperaInterface=Mathf.Max(0,esperaInterface-Time.unscaledDeltaTime);
@@ -348,10 +342,10 @@ public class WaveManager : MonoBehaviour
     public void ConfirmarBuff()
     {
         if(Situacao!=Estado.EscolhendoBuff||melhorias==null||jogador.Vida.EstaMorto||!melhorias.Confirmar())return;
-        esperaInterface=Mathf.Max(0,contagemDepoisBuff);ProximaOndaEm=Time.time+esperaInterface;
+        esperaInterface=0;ProximaOndaEm=Time.time;
         Situacao=Estado.PreparandoOnda;
         RecompensasConcluidas++;
-        if(!Continuo) {GamePause.BloquearAteSoltar();Comandos(true);}
+        if(!Continuo||RecompensasPendentes==0) {LiberarPausaRecompensa();GamePause.BloquearAteSoltar();Comandos(true);}
     }
     void Encerrar(bool venceu)
     {

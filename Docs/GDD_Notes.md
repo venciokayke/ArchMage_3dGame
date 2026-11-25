@@ -105,6 +105,12 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Aplicação nativa2022.3.62f3 com backup em UserSettings/UnderdogBackups/FinalEncounters_20261125_133428_471; comparação das cenas mostrou somente componente/referências/chance10% e flag da chave, sem alteração de geometria/câmera/NavMesh. Cenas/Build Settings locais continuam fora do commit para preservar trabalho anterior do usuário. Ferramenta idempotente5 - Prepare Final Encounters permite reproduzir configuração com confirmação.
 - Evidências: compilação/Edit Mode PASS; Play guiado cobre objetivo/pausa/aviso/fallback/remoção indevida,normal sobrevivente,chave única independente de chance0/100%,obstáculo/coleta/reset e evento final único. Percurso real SceneManager nas duas classes PASS:190normais+4elites/12melhorias,persistência/chaves/portas/reinício/menu. Avaliação humana de dificuldade, visuais, morte durante encontro, desempenho e build pendente. [Guia e parâmetros](FinalEncounters.md).
 
+## Retorno imediato após melhoria — CP31 (25/11/2026)
+
+- Implementado: removida contagem de3s após confirmar melhoria. Última confirmação retoma mundo/movimento imediatamente, mantendo leitura0,75s,soltura de entradas,seleção e confirmação explícitas; clique da interface não vira ataque.
+- Marcos acumulados processados sem retomar combate entre escolhas. Pause manual independente. Metas15/30/50,efeitos/limites de buffs,coração10%/25HP preservados.
+- Compilação e Play Mode automatizado ContinuousSurvivalChecks PASS, incluindo25 ativos/reposição e fila de3recompensas. Validação humana pendente. Planejado na sequência CP32: guardiões Warrior/Rogue/Mage com especiais próprios; não considerar implementado antes do próximo checkpoint.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
