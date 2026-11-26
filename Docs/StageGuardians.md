@@ -1,10 +1,12 @@
 # Guardiões por fase — CP32
 
+**Balanceamento atualizado no [CP33](EnemyDifficulty.md): Warrior750HP,Rogue650HP,Mage1800HP e melee sem parada obrigatória. Aplicar comando7 após a configuração6. Valores abaixo registram o CP32.**
+
 Unity2022.3.62f3. CP31 removeu a espera após confirmar melhoria. CP32 substitui os encontros CP30 por **Warrior → Rogue → Mage**, mantendo metas15/30/50 e coração10%/25HP. O terceiro mapa passa a ter vitória após a morte real do Mage; o antigo modo de preparação/teste não é o fluxo atual.
 
 ## Aplicar no Editor principal
 
-O Editor principal estava aberto durante o desenvolvimento, sem Pipeline. **As cenas da raiz NÃO foram atualizadas para CP32 automaticamente.** Os scripts estão prontos e os novos assets foram gerados/validados na cópia isolada.
+CP32 foi aplicado pelo usuário: as três cenas reais confirmam versaoGuardiao1 e o Pátio possui vitória após Mage. **Não é necessário repetir6 agora; para o novo balanceamento, use comando7 do CP33.** O roteiro abaixo serve a outro checkout/reparação. O Editor principal continua sem Pipeline; preserve suas alterações antes de executar ferramentas.
 
 1. Saia de Play, salve suas edições manuais e feche Prefab Mode. Deixe uma única cena salva aberta.
 2. Execute **Tools → Underdog → Progression → 6 - Upgrade Warrior Rogue Mage Guardians**.

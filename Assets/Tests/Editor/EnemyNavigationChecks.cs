@@ -4,11 +4,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 
+[InitializeOnLoad]
 public static class EnemyNavigationChecks
 {
+    const string BatchKey="Underdog.MeleeNavigationChecks";
+    static double deadline;
+    static EnemyNavigationChecks(){EditorApplication.update+=BatchTick;}
+    public static void RunBatch()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Use copia batch.");
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);SessionState.SetInt(BatchKey,1);EditorApplication.isPlaying=true;
+    }
+    static void BatchTick()
+    {
+        int phase=SessionState.GetInt(BatchKey,0);if(phase==0||!Application.isPlaying)return;
+        if(phase==1){GamePause.Limpar();Time.captureDeltaTime=1f/60;Run();SessionState.SetInt(BatchKey,2);deadline=EditorApplication.timeSinceStartup+120;return;}
+        if(Running&&EditorApplication.timeSinceStartup<deadline)return;
+        SessionState.SetInt(BatchKey,0);Time.captureDeltaTime=0;EditorApplication.Exit(!Running&&Passed?0:1);
+    }
     static IEnumerator running;
     static GameObject root;
     static Transform target;
@@ -123,6 +140,42 @@ public static class EnemyNavigationChecks
     static void Assert(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
     static IEnumerator Suite()
     {
+        foreach(var style in new[]{EnemyAI.Comportamento.Guerreiro,EnemyAI.Comportamento.Flanqueador})
+        {
+            Fixture(Vector3.zero);var circling=Actor(Vector3.zero,style);circling.velocidade=0;circling.alcanceAtaque=2.5f;circling.usarAnimationEvent=true;circling.intervaloAtaque=.4f;circling.dano=5;
+            int ready=Time.frameCount;while(Time.frameCount<=ready+1)yield return null;Bind();target.GetComponent<Vida>().aceitaDano=true;
+            int attempts=0;float started=Time.time,stop=Time.time+1.8f;
+            while(Time.time<stop)
+            {
+                float angle=(Time.time-started)*2;target.position=circling.transform.position+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*2.4f;Physics.SyncTransforms();
+                if(Pending(circling)>=0){attempts++;circling.AplicarGolpe();circling.AplicarGolpe();}
+                yield return null;
+            }
+            Assert(attempts>=3&&target.GetComponent<Vida>().VidaAtual==100-attempts*5,"Alvo circulando no alcance nao deve depender de chegar ao slot nem receber dano duplicado: "+style+" tentativas="+attempts);
+            Debug.Log("PASS: melee ataca alvo circulando antes de chegar ao slot: "+style);
+
+            Fixture(Vector3.zero);var follower=Actor(new Vector3(-1.4f,0,0),style);follower.usarAnimationEvent=true;
+            ready=Time.frameCount;while(Time.frameCount<=ready+1)yield return null;Bind();float limit=Time.time+2;
+            while(Pending(follower)<0&&Time.time<limit)yield return null;Assert(Pending(follower)>=0,"Ataque pendente ausente na fixture.");
+            var initial=follower.transform.position;target.position+=Vector3.right*2;Physics.SyncTransforms();limit=Time.time+.4f;
+            while(Time.time<limit)yield return null;
+            Assert(Vector3.Distance(initial,follower.transform.position)>.2f&&Pending(follower)>=0&&follower.GetComponent<NavMeshAgent>().isOnNavMesh,"Melee congelou ou cancelou ataque ao acompanhar jogador: "+style);
+        }
+        foreach(string prefab in new[]{"Assets/Generated/UnderdogSurvival/Melee.prefab","Assets/Generated/UnderdogSurvival/Fast.prefab",FinalEncounterSetup.GuardiansFolder+"/WarriorGuardian.prefab",FinalEncounterSetup.GuardiansFolder+"/RogueGuardian.prefab"})
+        {
+            Fixture(Vector3.zero);var actual=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<EnemyAI>(prefab),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(actual);
+            actual.GetComponent<EnemySpecialAttack>().habilitado=false;actual.intervaloAtaque=10;actual.alcanceAtaque=2.5f;
+            int ready=Time.frameCount;while(Time.frameCount<=ready+1)yield return null;Bind();target.GetComponent<Vida>().aceitaDano=true;
+            int hits=0;target.GetComponent<Vida>().aoReceberDano.AddListener(_=>hits++);float stop=Time.time+1.5f,movedDuringWindup=0;
+            while(Time.time<stop)
+            {
+                float angle=Time.time*2;target.position=actual.transform.position+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*2.4f;Physics.SyncTransforms();
+                bool pending=Pending(actual)>=0;var before=actual.transform.position;yield return null;
+                if(pending)movedDuringWindup+=Vector3.ProjectOnPlane(actual.transform.position-before,Vector3.up).magnitude;
+            }
+            Assert(hits==1&&movedDuringWindup>.01f,"Prefab real precisa de evento unico durante locomocao: "+prefab+" hits="+hits+" movimento="+movedDuringWindup);
+            Debug.Log("PASS: Animation Event real unico durante movimento: "+prefab);
+        }
         Fixture(Vector3.zero);
         var single = Actor(new Vector3(-10, 0, 0), EnemyAI.Comportamento.Guerreiro);
         int frame = Time.frameCount;
@@ -143,10 +196,9 @@ public static class EnemyNavigationChecks
         while (Time.time < end && Pending(single) < 0) yield return null;
         Assert(Pending(single) >= 0 && Distance(single) <= single.alcanceAtaque,
             "A aproximacao deve terminar em um ataque valido. " + Diagnostics(single));
-        Vector3 attackPosition = single.transform.position;
         end = Time.time + 0.2f;
         while (Time.time < end) yield return null;
-        Assert(Vector3.Distance(attackPosition, single.transform.position) < 0.15f, "Golpe pendente deve pausar a locomocao.");
+        Assert(Pending(single)>=0,"Movimentacao nao deve cancelar o golpe pendente.");
         single.AplicarGolpe();
         single.AplicarGolpe();
         Assert(target.GetComponent<Vida>().VidaAtual == 90, "Evento duplicado nao pode duplicar dano.");
@@ -163,7 +215,7 @@ public static class EnemyNavigationChecks
         single.GetComponent<Vida>().ReceberDano(1000);
         single.AplicarGolpe();
         Assert(Pending(single) < 0 && target.GetComponent<Vida>().VidaAtual == 90, "Morte deve cancelar evento pendente.");
-        Debug.Log("PASS: alcance final, pausa no ataque, evento unico, cooldown, esquiva e cancelamento por morte.");
+        Debug.Log("PASS: alcance final, golpe pendente preservado, evento unico, cooldown, esquiva e cancelamento por morte.");
 
         Fixture(Vector3.zero);
         for (int i = 0; i < 8; i++) Actor(new Vector3(-10 - i * 0.8f, 0, (i - 3.5f) * 1.1f), EnemyAI.Comportamento.Guerreiro);

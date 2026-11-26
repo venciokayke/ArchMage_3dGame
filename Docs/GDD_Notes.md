@@ -120,6 +120,15 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Compilação/Edit Mode PASS; Play Mode dos especiais normais/novos,colisões/cancelamento/pausa e buffs legados PASS. Campanha SceneManager nas duas classes PASS:190normais+6guardiões,12melhorias sem timer,persistência/chaves/portas e duas vitórias após Mage. Não equivale a dificuldade humana,FPS ou build.
 - **Pendente no projeto principal:** sair de Play,salvar edição manual e executar comando6 para configurar as cenas. Editor principal estava aberto sem Pipeline; cenas em memória não foram sobrescritas. Novos assets gerados por APIs Unity na cópia foram copiados com GUIDs para importação; tool preserva arquivos existentes. Não copiar cenas da verificação. [Guia e parâmetros atuais](StageGuardians.md).
 
+## Dificuldade e resposta melee — CP33 (26/11/2026)
+
+- Usuário aprovou dinâmica Warrior/Rogue/Mage e solicitou minibosses mais duradouros,principalmente Mage,e melee mais ágil. Metas15/30/50,quantidades/caps/intervalos de spawn,especiais,mapas e progressão preservados.
+- Preset implementado/validado na cópia: Warrior750HP/16dano/0,9s,Rogue650HP/14dano/0,75s,Mage1800HP/18dano/1,05s. Deslocamento3,1/6,2/3,8 preservado. Rogue menos resistente para compensar mobilidade/dupla investida;Mage4,8× HP CP32 para lutas mais longas com a dinâmica aprovada. Valores precisam de avaliação humana,não são balanceamento final.
+- Comuns mantêm HP/velocidades/quantidades e passam a dano12/9/13,intervalos0,95/0,75/1,5. Somente ataques básicos acelerados nos Controllers;clipes/eventos/Hit/Death/locomoção/especiais inalterados. Impactos reais em~0,18–0,21s após início do estado,sem dano instantâneo/contato ou duplicações.
+- Corrigido melee que aguardava chegada ao slot e congelava durante animação:alcance/visão permitem ataque sem terminar rota;moverAoAtacar também vale para corpo a corpo. Mantém slots/separação/NavMesh/colisões/cooldown e avisos próprios dos especiais. Regressão reproduziu0ataques contra alvo circulando antes da correção;passou depois,com4prefabs/Animation Events reais durante movimento.
+- Ferramenta segura7 - Balance Enemies and Minibosses aplica dados aos6prefabs/Controllers atuais com backups/rollback/GUIDs preservados e repetição idempotente. Não salva cenas. Marcas1normais/2guardiões evitam pular variants por herança. CP32 confirmado aplicado nas3cenas;CP33 requer executar7 no Editor principal aberto sem Pipeline. Não copiar cenas da verificação nem regenerar mapas. [Guia atual](EnemyDifficulty.md).
+- Compilação/Edit Mode,preservação/idempotência,navegação25agentes,especiais/chaves/vitória e campanha das duas classes PASS:190normais+6guardiões/12buffs sem timer. Não é teste humano de dificuldade/duração,FPS ou build. Coração10%/25HP,regeneração,jogadores,buffs/câmera/arena/HUD mantidos. Notas para GDD,não documento final.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

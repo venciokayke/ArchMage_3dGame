@@ -22,11 +22,11 @@ public static class CombatExpansionChecks
     static void BatchTick()
     {
         int phase=SessionState.GetInt(BatchKey,0);if(phase==0||!Application.isPlaying)return;
-        if(phase==1){GamePause.Limpar();Run();SessionState.SetInt(BatchKey,2);batchDeadline=EditorApplication.timeSinceStartup+90;return;}
+        if(phase==1){GamePause.Limpar();Time.captureDeltaTime=1f/60;Run();SessionState.SetInt(BatchKey,2);batchDeadline=EditorApplication.timeSinceStartup+90;return;}
         if(Running&&EditorApplication.timeSinceStartup<batchDeadline)return;
         bool success=!Running&&Passed;SessionState.SetInt(BatchKey,0);
         System.IO.File.WriteAllText("Docs/LevelDesign/GuardianCombatChecks.md",success?"# Especiais CP32 — Play Mode\n\nPASS especiais normais e novos: impacto circular/parede,duas investidas com avisos/direcao travada/dano unico,colisao/NavMesh/cancelamento por morte,nova12/360graus/movimento/pausa. Fixtures conduzem posicoes/tempo; nao valida dificuldade humana,FPS ou build.\n":"FAIL: veja log de CombatExpansionChecks.\n");
-        EditorApplication.Exit(success?0:1);
+        Time.captureDeltaTime=0;EditorApplication.Exit(success?0:1);
     }
     static IEnumerator checks;
     static GameObject root;
@@ -113,7 +113,7 @@ public static class CombatExpansionChecks
         Assert(Vector3.Distance(before,player.position)>0.2f,"Pesado deve empurrar o jogador.");
         Debug.Log("PASS: pesado lento e empurrao.");
 
-        Fixture(EnemyAI.Comportamento.Flanqueador,new Vector3(-3,0,0),Vector3.zero);
+        Fixture(EnemyAI.Comportamento.Flanqueador,new Vector3(-3.5f,0,0),Vector3.zero);
         frame=Time.frameCount; while(Time.frameCount<=frame+1) yield return null; Bind(); skill=enemy.GetComponent<EnemySpecialAttack>();
         end=Time.time+1; while(!skill.Preparando && Time.time<end) yield return null;
         Assert(skill.Preparando,"Rogue precisa mostrar preparo.");

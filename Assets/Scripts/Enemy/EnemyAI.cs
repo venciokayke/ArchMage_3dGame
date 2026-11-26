@@ -23,6 +23,7 @@ public class EnemyAI : MonoBehaviour
     public float intervaloAtaque = 1.5f;
     // Tempo entre o início da animação de ataque e o golpe acertar.
     public float atrasoDoGolpe = 0.4f;
+    [HideInInspector] public int versaoDificuldade;
 
     [Header("Arma")]
     public GameObject arma;
@@ -47,7 +48,7 @@ public class EnemyAI : MonoBehaviour
     public bool AtaqueBasicoOcupado => momentoDoGolpe >= 0 || AnimacaoDeAtaque();
     CombatDisplacement displacement;
     EnemySpecialAttack special;
-    bool PodeMoverAtacando => ataqueDistancia && moverAoAtacar;
+    bool PodeMoverAtacando => moverAoAtacar;
 
 
     public enum Comportamento { Automatico, Guerreiro, Flanqueador, Distante }
@@ -265,7 +266,7 @@ public class EnemyAI : MonoBehaviour
             EscolherDestino(flanco ? raioFlanco : Mathf.Max(0.5f, alcanceAtaque * 0.8f), angulo, !flanco, false);
         }
         bool chegou = temDestino && Vector3.ProjectOnPlane(destinoTatico - transform.position, Vector3.up).magnitude < 0.2f;
-        estado = chegou && distancia <= alcanceAtaque && livre ? Estado.Atacando : flanco ? Estado.Reposicionando : Estado.Perseguindo;
+        estado = distancia <= alcanceAtaque && livre ? Estado.Atacando : flanco ? Estado.Reposicionando : Estado.Perseguindo;
         moverNav = !chegou && temDestino;
     }
 
