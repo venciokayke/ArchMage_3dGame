@@ -69,16 +69,17 @@ public class LevelExit : MonoBehaviour
         if(!ComChave)
         {
             chave.position=baseChave+Vector3.up*(Mathf.Sin(Time.time*2.5f)*0.12f);chave.Rotate(Vector3.up,65*Time.deltaTime,Space.World);
-            if(Perto(position,chave.position,alcanceChave)) {ComChave=true;chave.gameObject.SetActive(false);}
+            if(Perto(position,chave.position,alcanceChave)) {ComChave=true;chave.gameObject.SetActive(false);UnderdogAudio.Play(AudioCue.KeyPickup,chave.position);UnderdogAudio.Play(AudioCue.DoorUnlock,porta.position);}
         }
         if(ComChave)Objetivo=Perto(position,porta.position,alcancePorta)?"Porta desbloqueada • E — abrir e continuar":"Chave recolhida! Porta desbloqueada. Vá até a saída iluminada.";
         if(ComChave && !carregando && Perto(position,porta.position,alcancePorta) && Input.GetKeyDown(KeyCode.E)) TentarEntrar();
+        else if(!ComChave&&Perto(position,porta.position,alcancePorta)&&Input.GetKeyDown(KeyCode.E))UnderdogAudio.Play(AudioCue.DoorLocked,porta.position);
     }
     public bool TentarEntrar()
     {
         if(!Configurada || carregando || !ComChave || FaseDaChave!=partida.gameObject.scene.path || GamePause.BloqueiaComandos || partida.jogador.Vida.EstaMorto ||
             !Perto(partida.jogador.transform.position,porta.position,alcancePorta))return false;
-        carregando=fluxo.Avancar(proximaCena,partida);return carregando;
+        var soundPoint=porta.position;carregando=fluxo.Avancar(proximaCena,partida);if(carregando)UnderdogAudio.Play(AudioCue.DoorOpen,soundPoint);return carregando;
     }
     void AtualizarTutorial()
     {

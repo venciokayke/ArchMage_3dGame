@@ -167,6 +167,17 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Reutiliza PlayerHp.regeneracaoPorSegundo;atraso após dano5s,pausa,vida máxima e morte preservados. Recalcula sobre a base por partida,sem multiplicação por frame;restaura acúmulos entre mapas e reinício remove o bônus. Tipo acrescentado no fim do enum,sem mudar IDs/catálogos anteriores.
 - Metas/marcos,guardiões/recompensas/corações50/100,comuns10%/25HP,mapas/câmera/combate intactos. Próxima etapa continua trilha/efeitos sonoros,não implementados neste checkpoint. Avaliação humana de balanceamento pendente;GDD final não produzido.
 
+## Identidade sonora — CP39 (27/11/2026)
+
+- Implementado em scripts/catálogo:manager persistente sem dependência de cena inicial,menu/três mapas/guardiões com trilhas próprias,crossfade1,8s,ambientação discreta e56arquivos selecionados dos recursos fornecidos. Apenas Heavy Dungeon OGG;ZIPs/previews ficam fora de Assets. Autores e CC0 confirmados nos textos Kenney/páginas originais,registrados em AudioCredits.md.
+- Identidade proposta:magias com energia/fogo/vidro;Guerreiro com lâmina/metal;esqueletos com pedra/correntes,sem vozes orgânicas incompatíveis. Avisos distintos antes dos especiais,baseados nos telegraphs reais. Não foi afirmada qualidade auditiva ou balanceamento humano.
+- Execução sonora acompanha preparação/Animation Events/instanciação/colisão/dano/morte/coleta efetivos,sem alterar dano,cooldown/IA/tempos/Animation Events. Passos por distância real no piso seguem movimento/corrida/sprint,dash separado. Cura só após recuperação efetiva;buffs/chaves/portas/UI reutilizados.
+- Pool24,limites/cooldowns/variantes/pitch discreto,avisos priorizados,margem de ganho estimada. Um Listener no jogador com orientação da câmera,sem alterar seu enquadramento;efeitos3D e UI/música2D. Pause/recompensa suspendem gameplay sonoro e reduzem música;UI e fades não escalonados continuam.
+- Cinco volumes persistentes:Master100%,Music35%,SFX75%,Ambience25%,UI60%. Sliders existentes ampliados,sem remodelar HUD. Mixer UnderdogAudioMixer criado pelo usuário,5grupos/parâmetros conferidos e conectado ao catálogo pelo Setup no Editor principal,sem regravar cenas/prefabs. Fallback por fontes disponível quando não houver Mixer válido;estrutura não foi editada por YAML/reflexão.
+- Loops:Whispers15,36s mantido por solicitação/descrição da fonte;avaliar repetição em escuta. Menu/FinalBattle usam sobreposição de emendas porque não presumimos finais perfeitos. Inventário de duração/picos/bordas e testes separados de avaliação auditiva/build em AudioInventory/AudioChecks/AudioSystem.
+- Planejado/pendente:audição humana no Editor/build,Profiler de25agentes e leitura dos5sliders. Mapas/câmera/NavMesh/Warrior personalizado/metas15/30/50/cura/buffs/guardiões/persistência preservados. GDD final não produzido.
+- Evidências CP39:Edit/Play automatizados com Mixer obrigatório PASS (cinco volumes em dB/roteamento real/sem Master duplicado),regressões de combate/cura/buffs/navegação e campanha das duas classes PASS. Build Windows64 reconstruído com Mixer:0erros/10avisos legados ou headless,aproximadamente133,7MiB totais/11,5MiB atribuídos ao áudio. Build não executado;compilação/estado das fontes não confirmam qualidade sonora nem desempenho em hardware.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

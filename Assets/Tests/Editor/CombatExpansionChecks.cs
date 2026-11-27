@@ -228,7 +228,9 @@ public static class CombatExpansionChecks
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
         var meleeCombat=player.gameObject.AddComponent<PlayerCombat>();meleeCombat.enabled=false;meleeCombat.danoPrimario=10;
         var warrior=player.gameObject.AddComponent<PlayerMelee>();warrior.alcance=4;
+        int swordSounds=UnderdogAudio.Instance!=null?UnderdogAudio.Instance.Count(AudioCue.WarriorSwing):0;
         Set(enemy,"momentoDoGolpe",Time.time+10);before=enemy.transform.position;EmitMelee(meleeCombat,warrior);
+        if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.Count(AudioCue.WarriorSwing)==swordSounds+1,"Evento duplicado reproduziu golpe extra.");
         Assert(enemy.GetComponent<Vida>().VidaAtual==90&&enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Evento primario deve empurrar/cancelar basico uma vez.");
         end=Time.time+.45f;while(Time.time<end)yield return null;
         Assert(enemy.transform.position.z>before.z+.8f&&!enemy.GetComponent<CombatDisplacement>().Ativo&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Impacto maior deve abrir espaco,terminar e respeitar NavMesh.");
@@ -252,10 +254,14 @@ public static class CombatExpansionChecks
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
         var mageCombat=player.gameObject.AddComponent<PlayerCombat>();mageCombat.enabled=false;mageCombat.danoPrimario=10;
         mageCombat.projectilePrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");mageCombat.spellSpawnPoint=Item("Mage cast point",Vector3.up*1.1f).transform;
+        int casts=UnderdogAudio.Instance!=null?UnderdogAudio.Instance.Count(AudioCue.MageCast):0;
+        int impacts=UnderdogAudio.Instance!=null?UnderdogAudio.Instance.Count(AudioCue.MagicImpact):0;
         Set(enemy,"momentoDoGolpe",Time.time+10);EmitMelee(mageCombat,null);
+        if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.Count(AudioCue.MageCast)==casts+1,"Disparo real precisa produzir um som,nao dois pelo evento duplicado.");
         var playerShots=UnityEngine.Object.FindObjectsOfType<Projectile>().Where(p=>p.dono==player).ToArray();
         Assert(playerShots.Length==1&&playerShots[0].empurrao==9&&playerShots[0].duracaoEmpurrao==.28f,"Magia precisa configurar mesmo impacto sem duplicar evento.");
         before=enemy.transform.position;playerShots[0].Avancar(1);playerShots[0].Avancar(1);
+        if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.Count(AudioCue.MagicImpact)==impacts+1,"Colisao/evento repetido duplicou som de impacto.");
         Assert(enemy.GetComponent<Vida>().VidaAtual==90&&enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Magia deve cancelar basico e aplicar impacto unico.");
         end=Time.time+.45f;while(Time.time<end)yield return null;
         Assert(enemy.transform.position.z>before.z+.8f&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Magia precisa afastar sem sair da malha.");

@@ -195,6 +195,7 @@ public class PlayerCombat : MonoBehaviour
             preparoAtual.transform.SetParent(spellSpawnPoint, true);
         }
         Diagnostico("ACEITO " + ataqueAtual);
+        if(melee==null)UnderdogAudio.Play(AudioCue.MageCharge,transform.position,transform,true,true);
     }
 
     // Unico ponto de emissao: clipes gerados recebem exatamente um Animation Event.
@@ -205,6 +206,7 @@ public class PlayerCombat : MonoBehaviour
         if (!animator.isActiveAndEnabled || (vida != null && vida.EstaMorto) || (melee == null && (spellSpawnPoint == null || projectilePrefab == null)))
         { CancelarAtaque("referencia/inativo"); return; }
         ataquePendente = false;
+        UnderdogAudio.StopActor(transform);
         if (preparoAtual != null) Destroy(preparoAtual);
         AplicarMira();
         if (melee != null) melee.Golpear(tipoPendente);
@@ -232,12 +234,14 @@ public class PlayerCombat : MonoBehaviour
         var item = Instantiate(prefab, spellSpawnPoint.position, Quaternion.LookRotation(direcao));
         if (item.TryGetComponent(out Projectile projectile))
         {projectile.Configurar(transform, damage, speed);projectile.empurrao=empurraoProjetil;projectile.duracaoEmpurrao=duracaoEmpurraoProjetil;}
+        if(projectile!=null)UnderdogAudio.Play(tipoPendente==2?AudioCue.MageBurst:AudioCue.MageCast,item.transform.position,transform);
         Diagnostico("INSTANCIADO " + ataqueAtual);
         return projectile;
     }
 
     void Explodir()
     {
+        UnderdogAudio.Play(AudioCue.MageExplosion,transform.position,transform);
         if (explosao.efeito != null)
         {
             var efeito = Instantiate(explosao.efeito, transform.position + Vector3.up * 0.15f, Quaternion.identity);
@@ -290,6 +294,7 @@ public class PlayerCombat : MonoBehaviour
 
     void CancelarAtaque(string motivo)
     {
+        UnderdogAudio.StopActor(transform);
         if (melee != null) melee.Cancelar();
         if (ataquePendente) Diagnostico("CANCELADO " + motivo);
         ataquePendente = false;

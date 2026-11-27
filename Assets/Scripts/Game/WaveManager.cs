@@ -178,7 +178,7 @@ public class WaveManager : MonoBehaviour
             if(Eliminados>=Meta)
             {
                 ObjetivoAtingido=true;Situacao=Estado.ObjetivoConcluido;Surgindo=false;
-                aoConcluirObjetivo.Invoke();yield break;
+                UnderdogAudio.Play(AudioCue.Objective,Vector3.zero);aoConcluirObjetivo.Invoke();yield break;
             }
             OndaAtual=Estagio+1;
             if(Time.time>=spawnEm&&Restantes<encontro.Limite(Eliminados)&&Eliminados+NormaisVivos<Meta)
@@ -370,6 +370,7 @@ public class WaveManager : MonoBehaviour
             saida.Liberar(Eliminados>0?ultimaEliminacao:jogador.transform.position);Comandos(true);return;
         }
         Situacao = venceu ? Estado.Vitoria : Estado.Derrota;
+        UnderdogAudio.RefreshContext();
         Comandos(false);
         jogador.Vida.aceitaDano = false;
         Surgindo = false;

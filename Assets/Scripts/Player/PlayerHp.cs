@@ -24,6 +24,7 @@ public class PlayerHp : MonoBehaviour
         vida.aoReceberDano.AddListener(Atingido);
         vida.aoMorrer.AddListener(Morrer);
         ultimoDano=Time.time;
+        UnderdogAudio.Attach(gameObject);
     }
 
     void Update()

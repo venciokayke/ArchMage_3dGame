@@ -80,6 +80,7 @@ public class Projectile : MonoBehaviour
     {
         if (consumido) return;
         consumido = true;
+        UnderdogAudio.Play(raioExplosao>0?AudioCue.MageExplosion:alvo.GetComponentInParent<Vida>()!=null?AudioCue.MagicImpact:AudioCue.WallImpact,ponto);
         var vida = alvo.GetComponentInParent<Vida>();
         if (vida != null) AplicarDano(vida);
         if(raioExplosao>0&&permitirArea)DanoEmArea(vida);

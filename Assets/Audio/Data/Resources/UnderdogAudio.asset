@@ -1,0 +1,473 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b15d631b6d9134ebe4fd569e6dd0ae, type: 3}
+  m_Name: UnderdogAudio
+  m_EditorClassIdentifier: 
+  mixer: {fileID: 24100000, guid: 1167dfd4c9421894e80bf813af7d4225, type: 2}
+  musicGroup: {fileID: 1112747424017944067, guid: 1167dfd4c9421894e80bf813af7d4225,
+    type: 2}
+  sfxGroup: {fileID: 16325207560766936, guid: 1167dfd4c9421894e80bf813af7d4225, type: 2}
+  ambienceGroup: {fileID: 2516083183984571286, guid: 1167dfd4c9421894e80bf813af7d4225,
+    type: 2}
+  uiGroup: {fileID: -2368219184592213413, guid: 1167dfd4c9421894e80bf813af7d4225,
+    type: 2}
+  scenes:
+  - scenePath: Assets/Scenes/MainMenu.unity
+    music: {fileID: 8300000, guid: f5166b40f7cebf24e994cbf176d6f1d7, type: 3}
+    ambience: {fileID: 0}
+    ambienceGain: 0
+    overlapMusicLoop: 1
+  - scenePath: Assets/Scenes/UnderdogSurvival.unity
+    music: {fileID: 8300000, guid: 10b9a871ffa075c4fbe93f40e86bcdbb, type: 3}
+    ambience: {fileID: 8300000, guid: 2e08359b683b76e4898aed5b907f0336, type: 3}
+    ambienceGain: 0.35
+    overlapMusicLoop: 0
+  - scenePath: Assets/Scenes/DungeonGuarnicao.unity
+    music: {fileID: 8300000, guid: 673aab0f46dd01f44be7150eb69a29d2, type: 3}
+    ambience: {fileID: 8300000, guid: c3bfc74d2df27f14090357f9d3c9dac9, type: 3}
+    ambienceGain: 0.7
+    overlapMusicLoop: 0
+  - scenePath: Assets/Scenes/PatioRuinas.unity
+    music: {fileID: 8300000, guid: b3451c60b8ca41e499b6e23c5b601406, type: 3}
+    ambience: {fileID: 8300000, guid: c3bfc74d2df27f14090357f9d3c9dac9, type: 3}
+    ambienceGain: 0.18
+    overlapMusicLoop: 0
+  effects:
+  - cue: 0
+    clips:
+    - {fileID: 8300000, guid: b3f05576420eeff4aaa5f894b5bc7e83, type: 3}
+    - {fileID: 8300000, guid: 6ac5ad824b4e7d246a5a9f44cb18e5c5, type: 3}
+    - {fileID: 8300000, guid: 705e274a755bf2048b6e697d8d75b6ac, type: 3}
+    - {fileID: 8300000, guid: 6f26300a73bb8e845b5f5d1b430d45d3, type: 3}
+    - {fileID: 8300000, guid: 4733f0555d792a04e81e31573d5387e8, type: 3}
+    bus: 2
+    volume: 0.23
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 210
+    interval: 0.1
+    simultaneous: 2
+  - cue: 1
+    clips:
+    - {fileID: 8300000, guid: e320f800e5a12ae4380f2748924cb7f2, type: 3}
+    - {fileID: 8300000, guid: eadf4613731579d42817051721070a6c, type: 3}
+    bus: 2
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 70
+    interval: 0.12
+    simultaneous: 2
+  - cue: 2
+    clips:
+    - {fileID: 8300000, guid: 2af805c8a6a01f24eb899e2e298984ec, type: 3}
+    - {fileID: 8300000, guid: 673cb9312bda46f41b547ca963bfebd7, type: 3}
+    - {fileID: 8300000, guid: f09a60cb4bff7d349bab8dacd665ae51, type: 3}
+    bus: 2
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 85
+    interval: 0.08
+    simultaneous: 2
+  - cue: 3
+    clips:
+    - {fileID: 8300000, guid: b1f469bab6754e841ae11ca9a21a3d1a, type: 3}
+    bus: 2
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 60
+    interval: 0.3
+    simultaneous: 1
+  - cue: 4
+    clips:
+    - {fileID: 8300000, guid: 322ad37c5cfd34c4ebd43801385d0017, type: 3}
+    bus: 2
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 50
+    interval: 0.3
+    simultaneous: 1
+  - cue: 5
+    clips:
+    - {fileID: 8300000, guid: a13679ff97aa7f24f9be2e505f0abb9f, type: 3}
+    - {fileID: 8300000, guid: 1d3de6ff6f2304642a7c099f47fe2538, type: 3}
+    - {fileID: 8300000, guid: 3dc1bd7c0f49d8d45bb9e1ee9e21b017, type: 3}
+    bus: 2
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 160
+    interval: 0.07
+    simultaneous: 3
+  - cue: 6
+    clips:
+    - {fileID: 8300000, guid: 02e04bd036ab4c145809d1cf8357b1b6, type: 3}
+    bus: 2
+    volume: 0.22
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 75
+    interval: 0.06
+    simultaneous: 3
+  - cue: 7
+    clips:
+    - {fileID: 8300000, guid: c1e2a60936d4f6d49b4a840a4e2f77b9, type: 3}
+    - {fileID: 8300000, guid: ab7fce7848d29c54d9d4181fcf15c9b7, type: 3}
+    bus: 2
+    volume: 0.44
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 95
+    interval: 0.06
+    simultaneous: 3
+  - cue: 8
+    clips:
+    - {fileID: 8300000, guid: 5d9c88a1354656049bfcb9bb9636b353, type: 3}
+    bus: 2
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 65
+    interval: 0.1
+    simultaneous: 3
+  - cue: 9
+    clips:
+    - {fileID: 8300000, guid: b4a86edb82814b545af77df1058f1d82, type: 3}
+    bus: 2
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 55
+    interval: 0.16
+    simultaneous: 2
+  - cue: 10
+    clips:
+    - {fileID: 8300000, guid: 3e0c5c06a0459284986dcc43ecd62ea9, type: 3}
+    - {fileID: 8300000, guid: 2bcf377c802d12a4bb9a84db7bfa7b00, type: 3}
+    bus: 2
+    volume: 0.25
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 180
+    interval: 0.07
+    simultaneous: 4
+  - cue: 11
+    clips:
+    - {fileID: 8300000, guid: c273d127f95131642b472355ee989a4e, type: 3}
+    - {fileID: 8300000, guid: 9df3668171219cb4e9dcda5fc14609fb, type: 3}
+    bus: 2
+    volume: 0.2
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 200
+    interval: 0.1
+    simultaneous: 3
+  - cue: 12
+    clips:
+    - {fileID: 8300000, guid: c273d127f95131642b472355ee989a4e, type: 3}
+    bus: 2
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 20
+    interval: 0.12
+    simultaneous: 1
+  - cue: 13
+    clips:
+    - {fileID: 8300000, guid: 6a66e1624a15952468b8ef6d19cf36a6, type: 3}
+    bus: 2
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 10
+    interval: 0.3
+    simultaneous: 1
+  - cue: 14
+    clips:
+    - {fileID: 8300000, guid: cdd86d8dd1b6f724295a1054e70c6e7b, type: 3}
+    - {fileID: 8300000, guid: 2af805c8a6a01f24eb899e2e298984ec, type: 3}
+    bus: 2
+    volume: 0.25
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 190
+    interval: 0.08
+    simultaneous: 3
+  - cue: 15
+    clips:
+    - {fileID: 8300000, guid: d571040f02138224a996227e085c4477, type: 3}
+    - {fileID: 8300000, guid: abc1108caf7f42e4b98a431aea3fe22b, type: 3}
+    bus: 2
+    volume: 0.23
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 200
+    interval: 0.08
+    simultaneous: 3
+  - cue: 16
+    clips:
+    - {fileID: 8300000, guid: e7e7a0112c872d54e828a92dda077d16, type: 3}
+    - {fileID: 8300000, guid: f3eb858069befec44a61d8a5a1fe8f4d, type: 3}
+    bus: 2
+    volume: 0.32
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 190
+    interval: 0.1
+    simultaneous: 3
+  - cue: 17
+    clips:
+    - {fileID: 8300000, guid: 992a3dadf1b7f3b43b6160db96e03b41, type: 3}
+    bus: 2
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 15
+    interval: 0.06
+    simultaneous: 3
+  - cue: 18
+    clips:
+    - {fileID: 8300000, guid: cdd86d8dd1b6f724295a1054e70c6e7b, type: 3}
+    bus: 2
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 15
+    interval: 0.06
+    simultaneous: 3
+  - cue: 19
+    clips:
+    - {fileID: 8300000, guid: 02e04bd036ab4c145809d1cf8357b1b6, type: 3}
+    bus: 2
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 15
+    interval: 0.06
+    simultaneous: 3
+  - cue: 20
+    clips:
+    - {fileID: 8300000, guid: eadf4613731579d42817051721070a6c, type: 3}
+    bus: 2
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 60
+    interval: 0.06
+    simultaneous: 3
+  - cue: 21
+    clips:
+    - {fileID: 8300000, guid: 6a66e1624a15952468b8ef6d19cf36a6, type: 3}
+    bus: 2
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 60
+    interval: 0.1
+    simultaneous: 2
+  - cue: 22
+    clips:
+    - {fileID: 8300000, guid: e9b7e9ad2d330f64982b4b7424f7b6ad, type: 3}
+    - {fileID: 8300000, guid: 7ed010f77e8a880409cd7af4bcb759c3, type: 3}
+    bus: 2
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 40
+    interval: 0.1
+    simultaneous: 2
+  - cue: 23
+    clips:
+    - {fileID: 8300000, guid: cfda662ea0535634d8dc686b842f7fbe, type: 3}
+    bus: 2
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 45
+    interval: 0.1
+    simultaneous: 1
+  - cue: 24
+    clips:
+    - {fileID: 8300000, guid: 992a3dadf1b7f3b43b6160db96e03b41, type: 3}
+    bus: 2
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 80
+    interval: 0.15
+    simultaneous: 1
+  - cue: 25
+    clips:
+    - {fileID: 8300000, guid: cfda662ea0535634d8dc686b842f7fbe, type: 3}
+    bus: 2
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    priority: 100
+    interval: 0.5
+    simultaneous: 1
+  - cue: 26
+    clips:
+    - {fileID: 8300000, guid: a108ca1baca994244af1ab3cd6557089, type: 3}
+    - {fileID: 8300000, guid: ae07c09308c729c41b2dbb4b5e4a92b0, type: 3}
+    bus: 2
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 80
+    interval: 0.2
+    simultaneous: 1
+  - cue: 27
+    clips:
+    - {fileID: 8300000, guid: e9b7e9ad2d330f64982b4b7424f7b6ad, type: 3}
+    bus: 4
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 40
+    interval: 0.2
+    simultaneous: 1
+  - cue: 28
+    clips:
+    - {fileID: 8300000, guid: fec153e8293715443b2495ee6b599cec, type: 3}
+    bus: 4
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 75
+    interval: 0.1
+    simultaneous: 1
+  - cue: 29
+    clips:
+    - {fileID: 8300000, guid: c4313116e45785044b157e7cbd32eb7c, type: 3}
+    - {fileID: 8300000, guid: 44c6de458435a844a8741fa831020386, type: 3}
+    - {fileID: 8300000, guid: 73fbb5feb29ca2b4b924fe2080d78148, type: 3}
+    bus: 4
+    volume: 0.35
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 75
+    interval: 0.07
+    simultaneous: 1
+  - cue: 30
+    clips:
+    - {fileID: 8300000, guid: 30ba2daeabf4beb448e1a8e2b9d7bf21, type: 3}
+    - {fileID: 8300000, guid: a1083b410f1cfc444ae656b0f372141f, type: 3}
+    bus: 4
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 40
+    interval: 0.15
+    simultaneous: 1
+  - cue: 31
+    clips:
+    - {fileID: 8300000, guid: 7ed010f77e8a880409cd7af4bcb759c3, type: 3}
+    bus: 4
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 40
+    interval: 0.2
+    simultaneous: 1
+  - cue: 32
+    clips:
+    - {fileID: 8300000, guid: c4313116e45785044b157e7cbd32eb7c, type: 3}
+    - {fileID: 8300000, guid: 44c6de458435a844a8741fa831020386, type: 3}
+    bus: 4
+    volume: 0.2
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 110
+    interval: 0.08
+    simultaneous: 1
+  - cue: 33
+    clips:
+    - {fileID: 8300000, guid: d72781d7e65fe5f47aedacfd5fdf641a, type: 3}
+    - {fileID: 8300000, guid: a9975257ad3412d4e895bf597de7f1c5, type: 3}
+    bus: 4
+    volume: 0.3
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 100
+    interval: 0.07
+    simultaneous: 2
+  - cue: 34
+    clips:
+    - {fileID: 8300000, guid: 6f3cc0b82b644544e9f50089c1578bd6, type: 3}
+    bus: 4
+    volume: 0.3
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 100
+    interval: 0.1
+    simultaneous: 1
+  - cue: 35
+    clips:
+    - {fileID: 8300000, guid: fec153e8293715443b2495ee6b599cec, type: 3}
+    bus: 4
+    volume: 0.3
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 100
+    interval: 0.1
+    simultaneous: 1
+  - cue: 36
+    clips:
+    - {fileID: 8300000, guid: 4e6fd6badabe03d47a13d1efd0e309bc, type: 3}
+    bus: 4
+    volume: 0.3
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 100
+    interval: 0.1
+    simultaneous: 1
+  - cue: 37
+    clips:
+    - {fileID: 8300000, guid: 383101767bf59044ab2866c3c912f7d0, type: 3}
+    bus: 4
+    volume: 0.3
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 90
+    interval: 0.2
+    simultaneous: 1
+  - cue: 38
+    clips:
+    - {fileID: 8300000, guid: 7ed010f77e8a880409cd7af4bcb759c3, type: 3}
+    bus: 4
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 15
+    interval: 0.3
+    simultaneous: 1
+  - cue: 39
+    clips:
+    - {fileID: 8300000, guid: bf7863b7a5b53a645a8cf03509edb60d, type: 3}
+    bus: 4
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    priority: 15
+    interval: 0.3
+    simultaneous: 1
+  minibossMusic: {fileID: 8300000, guid: 45bf9ec5d4cf5fd469b80fe82be9dde6, type: 3}
+  crossfade: 1.8
+  voices: 24
+  pausedMusic: 0.35
+  minDistance: 3
+  maxDistance: 26
+  footstepDistance: 0.9

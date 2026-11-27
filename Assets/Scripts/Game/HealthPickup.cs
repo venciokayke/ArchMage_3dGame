@@ -57,7 +57,7 @@ public class HealthPickup : MonoBehaviour
         if(vida.VidaAtual<=before){Consumido=false;return false;}
         float recuperado=vida.VidaAtual-before;
         if(efeitoColeta!=null)Instantiate(efeitoColeta,player.transform.position,Quaternion.identity).Mostrar(player.transform,recuperado);
-        if(somColeta!=null)AudioSource.PlayClipAtPoint(somColeta,player.transform.position,volume);
+        UnderdogAudio.Play(AudioCue.Heal,player.transform.position,clip:somColeta,gain:volume);
         Destroy(gameObject);return true;
     }
 }

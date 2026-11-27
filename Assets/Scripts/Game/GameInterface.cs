@@ -43,7 +43,7 @@ public class GameInterface : MonoBehaviour
         colors.normalColor=new Color(0.065f,0.065f,0.09f,0.72f);colors.highlightedColor=new Color(0.28f,0.22f,0.12f,0.88f);colors.selectedColor=colors.highlightedColor;colors.pressedColor=new Color(0.42f,0.32f,0.16f,0.95f);button.colors=colors;
         Border(item.transform,0.45f);
         item.AddComponent<UICardMotion>();
-        Text(item.transform,label,20,new Vector2(0.04f,0),new Vector2(0.96f,1));button.onClick.AddListener(action);return button;
+        Text(item.transform,label,20,new Vector2(0.04f,0),new Vector2(0.96f,1));button.onClick.AddListener(()=>{if(button.interactable&&button.GetComponentInParent<BuffSelectionUI>()==null)UnderdogAudio.Play(AudioCue.UIClick,Vector3.zero);action();});return button;
     }
     static GameObject Frame(string name,Transform parent,Vector2 min,Vector2 max)
     {
@@ -103,6 +103,7 @@ public class GameInterface : MonoBehaviour
     }
     void Show(GameObject target)
     {
+        UnderdogAudio.Play(target==home?AudioCue.UIBack:AudioCue.UIOpen,Vector3.zero);
         foreach(Transform child in transform)if(child.gameObject!=hud)child.gameObject.SetActive(child.gameObject==target);
         target.SetActive(true);
         var button=target.GetComponentInChildren<UnityEngine.UI.Button>();if(button!=null&&EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(button.gameObject);
@@ -110,20 +111,26 @@ public class GameInterface : MonoBehaviour
     void BuildSettings()
     {
         settings=Panel("Settings","CONFIGURAÇÕES");
-        Text(settings.transform,"Volume geral",24,new Vector2(0.2f,0.64f),new Vector2(0.8f,0.72f));
-        var track=Box("MasterVolume",settings.transform,new Vector2(0.35f,0.58f),new Vector2(0.65f,0.60f),new Color(0.12f,0.12f,0.16f));
-        var slider=track.AddComponent<UnityEngine.UI.Slider>();slider.minValue=0;slider.maxValue=1;slider.value=PlayerPrefs.GetFloat("Underdog.Volume",1);
-        var fill=Box("Fill",track.transform,Vector2.zero,Vector2.one,Ouro);slider.fillRect=(RectTransform)fill.transform;
-        var handle=Box("Handle",track.transform,Vector2.zero,new Vector2(0.04f,1),Color.white);slider.handleRect=(RectTransform)handle.transform;slider.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();
-        AudioListener.volume=slider.value;slider.onValueChanged.AddListener(v=>{AudioListener.volume=v;PlayerPrefs.SetFloat("Underdog.Volume",v);PlayerPrefs.Save();});
-        var fullscreen=Button(settings.transform,"",0.44f,()=>{bool full=!Screen.fullScreen;Screen.fullScreen=full;PlayerPrefs.SetInt("Underdog.FullScreen",full?1:0);PlayerPrefs.Save();});
+        var labels=new[]{"Geral","Música","Efeitos","Ambiente","Interface"};
+        foreach(AudioBus bus in System.Enum.GetValues(typeof(AudioBus)))VolumeSlider(bus,labels[(int)bus],.71f-(int)bus*.078f);
+        var fullscreen=Button(settings.transform,"",0.29f,()=>{bool full=!Screen.fullScreen;Screen.fullScreen=full;PlayerPrefs.SetInt("Underdog.FullScreen",full?1:0);PlayerPrefs.Save();});
         fullscreen.GetComponentInChildren<UnityEngine.UI.Text>().text="Alternar tela cheia / janela";
         var resolutions=Screen.resolutions.Select(r=>new Vector2Int(r.width,r.height)).Distinct().ToArray();int current=System.Array.FindIndex(resolutions,r=>r.x==Screen.width&&r.y==Screen.height);
-        var resolution=Button(settings.transform,$"Resolução {Screen.width}×{Screen.height}",0.32f,()=>{});
+        var resolution=Button(settings.transform,$"Resolução {Screen.width}×{Screen.height}",0.20f,()=>{});
         resolution.interactable=resolutions.Length>0;resolution.onClick.AddListener(()=>{current=(current+1)%resolutions.Length;var r=resolutions[current];Screen.SetResolution(r.x,r.y,Screen.fullScreen);resolution.GetComponentInChildren<UnityEngine.UI.Text>().text=$"Resolução {r.x}×{r.y}";PlayerPrefs.SetInt("Underdog.Width",r.x);PlayerPrefs.SetInt("Underdog.Height",r.y);PlayerPrefs.Save();});
-        var quality=Button(settings.transform,"Qualidade: "+QualitySettings.names[QualitySettings.GetQualityLevel()],0.20f,()=>{});
+        var quality=Button(settings.transform,"Qualidade: "+QualitySettings.names[QualitySettings.GetQualityLevel()],0.11f,()=>{});
         quality.onClick.AddListener(()=>{int level=(QualitySettings.GetQualityLevel()+1)%QualitySettings.names.Length;QualitySettings.SetQualityLevel(level);quality.GetComponentInChildren<UnityEngine.UI.Text>().text="Qualidade: "+QualitySettings.names[level];PlayerPrefs.SetInt("Underdog.Quality",level);PlayerPrefs.Save();});
-        Button(settings.transform,"Voltar",0.06f,()=>Show(fluxo.menu?home:pause));
+        Button(settings.transform,"Voltar",0.02f,()=>Show(fluxo.menu?home:pause));
+    }
+    void VolumeSlider(AudioBus bus,string label,float y)
+    {
+        float value=UnderdogAudio.GetVolume(bus);
+        var text=Text(settings.transform,label+$" {value:P0}",18,new Vector2(.30f,y),new Vector2(.51f,y+.045f));
+        var track=Box(bus+"Volume",settings.transform,new Vector2(.54f,y+.01f),new Vector2(.69f,y+.035f),new Color(.12f,.12f,.16f));
+        var slider=track.AddComponent<UnityEngine.UI.Slider>();slider.minValue=0;slider.maxValue=1;slider.value=value;
+        slider.fillRect=(RectTransform)Box("Fill",track.transform,Vector2.zero,Vector2.one,Ouro).transform;
+        var handle=Box("Handle",track.transform,Vector2.zero,new Vector2(.04f,1),Color.white);slider.handleRect=(RectTransform)handle.transform;slider.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();
+        slider.onValueChanged.AddListener(v=>{UnderdogAudio.SetVolume(bus,v);text.text=label+$" {v:P0}";});
     }
     void BuildArena()
     {
@@ -164,7 +171,7 @@ public class GameInterface : MonoBehaviour
         fill.raycastTarget=false;return fill;
     }
     static void Fill(UnityEngine.UI.Image image,float value){var rect=(RectTransform)image.transform;rect.anchorMax=new Vector2(Mathf.Clamp01(value),1);}
-    void Resume(){GamePause.Definir(false);pause.SetActive(false);settings.SetActive(false);}
+    void Resume(){UnderdogAudio.Play(AudioCue.UIClose,Vector3.zero);GamePause.Definir(false);pause.SetActive(false);settings.SetActive(false);}
     void Restart(){GamePause.Definir(false);manager.Reiniciar();}
     void Update()
     {

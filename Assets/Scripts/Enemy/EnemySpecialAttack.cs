@@ -63,6 +63,7 @@ public class EnemySpecialAttack : MonoBehaviour
     Mesh warningMesh;
     Material fallbackMaterial;
     static float nextRogue;
+    int warningAudio;
     public bool Ativo => fase != Fase.Livre;
     public bool Preparando => fase == Fase.Preparo;
     public bool BloqueiaMovimento => Ativo && owner != null && (owner.Tipo != EnemyAI.Comportamento.Distante||usandoExplosivo);
@@ -94,6 +95,7 @@ public class EnemySpecialAttack : MonoBehaviour
             if(usandoExplosivo&&direction.sqrMagnitude<.001f)direction=transform.forward;
             investidasRestantes = rogue ? Mathf.Clamp(investida.repeticoes,1,3)-1 : 0;
             fase = Fase.Preparo;
+            SomPreparo();
             float preparo=usandoExplosivo?Mathf.Max(.4f,explosivo.preparo):mage?rajada.preparo:rogue?investida.aviso:pesado.preparo;
             until = Time.time + preparo;
             nextUse = Time.time + Mathf.Max(0.2f, usandoExplosivo?explosivo.cooldown:mage ? rajada.cooldown : rogue ? investida.cooldown : pesado.cooldown);
@@ -127,8 +129,9 @@ public class EnemySpecialAttack : MonoBehaviour
             if (Time.time < until) return;
             if (warning != null) warning.SetActive(false);
             LimparCarga();
+            UnderdogAudio.Stop(warningAudio);warningAudio=0;
             owner.ConcluirAnimacaoEspecial(rogue);
-            if (rogue) { fase = Fase.Investida; until = Time.time + investida.duracao; hitCharge = false; }
+            if (rogue) { fase = Fase.Investida; until = Time.time + investida.duracao; hitCharge = false;UnderdogAudio.Play(AudioCue.RogueDash,transform.position,transform,true); }
             else
             {
                 if (owner.TemLinhaDeVisao())
@@ -139,6 +142,7 @@ public class EnemySpecialAttack : MonoBehaviour
                         {
                             var shot=Instantiate(explosivo.projetil,transform.position+Vector3.up*1.1f+direction*.65f,Quaternion.LookRotation(direction));
                             shot.Configurar(transform,explosivo.dano,explosivo.velocidade,true);shot.raioExplosao=explosivo.raio;shot.escalaImpacto=explosivo.raio;proximoExplosivo=false;
+                            UnderdogAudio.Play(AudioCue.MageBurst,shot.transform.position,gain:.65f);
                         }
                     }
                     else if (mage){DispararRajada();if(explosivo.habilitado)proximoExplosivo=true;}
@@ -161,6 +165,7 @@ public class EnemySpecialAttack : MonoBehaviour
             {
                 investidasRestantes--;direction=Vector3.ProjectOnPlane(owner.AlvoAtual.position-transform.position,Vector3.up).normalized;
                 fase=Fase.Preparo;until=Time.time+Mathf.Max(.2f,investida.aviso);
+                SomPreparo();
                 owner.AnimarEspecial(Mathf.Max(.2f,investida.aviso));MostrarAviso(investida.velocidade*investida.duracao,investida.largura);
             }
             else fase=Fase.Livre;
@@ -185,6 +190,7 @@ public class EnemySpecialAttack : MonoBehaviour
 
     void AcertarPesado()
     {
+        UnderdogAudio.Play(AudioCue.HeavyImpact,transform.position);
         if(efeitoImpacto!=null)
         {
             var effect=Instantiate(efeitoImpacto,transform.position+Vector3.up*.12f,Quaternion.identity);
@@ -203,6 +209,7 @@ public class EnemySpecialAttack : MonoBehaviour
         if (Vector3.Distance(transform.position, owner.AlvoAtual.position) > owner.alcanceAtaque) return;
         var prefab = projetilRajada != null ? projetilRajada : owner.projetil;
         if (prefab == null) return;
+        UnderdogAudio.Play(AudioCue.MageBurst,transform.position,gain:.65f);
         Vector3 aim = Vector3.ProjectOnPlane(owner.AlvoAtual.position - transform.position, Vector3.up).normalized;
         int count=Mathf.Clamp(rajada.quantidade,3,16);
         for (int i = 0; i < count; i++)
@@ -220,12 +227,19 @@ public class EnemySpecialAttack : MonoBehaviour
     void Recuperar(float time) { fase = Fase.Recuperacao; until = Time.time + Mathf.Max(0, time); }
     public void Cancelar()
     {
+        UnderdogAudio.Stop(warningAudio);warningAudio=0;
         LimparCarga();usandoExplosivo=false;
         if (warning != null) warning.SetActive(false);
         fase = Fase.Livre; Passo = Vector3.zero; movedCharge = false;investidasRestantes=0;
         nextUse = Mathf.Max(nextUse, Time.time + 0.4f);
     }
     void LimparCarga(){if(cargaAtual!=null){cargaAtual.SetActive(false);Destroy(cargaAtual);}cargaAtual=null;}
+    void SomPreparo()
+    {
+        UnderdogAudio.Stop(warningAudio);
+        var cue=owner.Tipo==EnemyAI.Comportamento.Distante?AudioCue.MageWarning:owner.Tipo==EnemyAI.Comportamento.Flanqueador?AudioCue.RogueWarning:AudioCue.WarriorWarning;
+        warningAudio=UnderdogAudio.Play(cue,transform.position,transform,true,owner.Tipo==EnemyAI.Comportamento.Distante);
+    }
     void MostrarAviso(float length, float width)
     {
         if (warning == null)

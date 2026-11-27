@@ -119,6 +119,7 @@ public class PlayerBuffs : MonoBehaviour
         entrada.Reiniciar(Time.unscaledTime,atrasoInteracao);
         if(ui==null) ui=BuffSelectionUI.Criar(manager);
         ui.Mostrar(this);
+        UnderdogAudio.Play(AudioCue.BuffOpen,Vector3.zero);
         return true;
     }
 
@@ -127,6 +128,7 @@ public class PlayerBuffs : MonoBehaviour
         if(!PodeSelecionar || index<0 || index>=ofertas.Length || ultimaOndaEscolhida>=ondaOferecida) return false;
         if(Selecionado==index)return true;
         Selecionado=index;confirmacao.Reiniciar(Time.unscaledTime,0);
+        UnderdogAudio.Play(AudioCue.BuffSelect,Vector3.zero);
         if(ui!=null)ui.Selecionar(index);
         return true;
     }
@@ -155,6 +157,7 @@ public class PlayerBuffs : MonoBehaviour
     }
     void Aplicar(DefinicaoBuff selected)
     {
+        UnderdogAudio.Play(AudioCue.BuffConfirm,Vector3.zero);
         acumulos[(int)selected.tipo]++;
         if(selected.tipo==TipoBuff.Vitalidade)player.AumentarVidaMaxima(Mathf.RoundToInt(Valor(selected.valor)));
         Recalcular();UltimaEscolha=selected.nome;
@@ -187,7 +190,7 @@ public class PlayerBuffs : MonoBehaviour
     }
     static float Valor(float value)=>float.IsNaN(value)||float.IsInfinity(value)?0:Mathf.Max(0,value);
     public void Aviso(string texto)
-    {if(ui==null)ui=BuffSelectionUI.Criar(manager);ui.Avisar(texto);}
+    {UnderdogAudio.Play(AudioCue.BuffAvailable,Vector3.zero);if(ui==null)ui=BuffSelectionUI.Criar(manager);ui.Avisar(texto);}
     public void OcultarAviso(){if(ui!=null)ui.Ocultar();}
     public void Cancelar() { Pendente=false;Selecionado=-1; if(ui!=null) ui.Ocultar(); }
 }

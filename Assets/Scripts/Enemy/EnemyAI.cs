@@ -162,6 +162,7 @@ public class EnemyAI : MonoBehaviour
 
         vida.aoReceberDano.AddListener(AoReceberDano);
         vida.aoMorrer.AddListener(AoMorrer);
+        UnderdogAudio.Attach(gameObject);
 
         if (usarNavMesh && !suspenso && !grupo.Contains(this)) grupo.Add(this);
         EquiparArma();
@@ -445,6 +446,7 @@ public class EnemyAI : MonoBehaviour
 
         proximoAtaque = Time.time + intervaloAtaque;
         momentoDoGolpe = Time.time + atrasoDoGolpe;
+        if(!ataqueDistancia)UnderdogAudio.Play(AudioCue.EnemySwing,transform.position,transform,true);
         if (camadaAtaque > 0 && animator != null) animator.CrossFadeInFixedTime("Upper Body.Attack", 0.05f, camadaAtaque, 0);
         else SetTrigger("Attack");
     }
@@ -484,6 +486,7 @@ public class EnemyAI : MonoBehaviour
             if (direction.sqrMagnitude < 0.001f) return;
             var shot = Instantiate(projetil, transform.position + Vector3.up * 1.1f + direction * 0.65f, Quaternion.LookRotation(direction));
             shot.Configurar(transform, dano, velocidadeProjetil, true);
+            UnderdogAudio.Play(AudioCue.MageCast,shot.transform.position,gain:.65f);
             return;
         }
 
@@ -569,6 +572,7 @@ public class EnemyAI : MonoBehaviour
     }
     void InterromperBasico(bool forcar=false)
     {
+        UnderdogAudio.StopActor(transform);
         bool ocupado=AtaqueBasicoOcupado;momentoDoGolpe=-1;ResetTrigger("Attack");
         if((!ocupado&&!forcar)||animator==null||animator.runtimeAnimatorController==null)return;
         string rest=camadaAtaque>0?"Upper Body.Empty":"Base Layer.Locomotion";

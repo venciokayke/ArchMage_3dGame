@@ -66,6 +66,7 @@ public static class MapProgressionPlayChecks
                 Assert(waves.Continuo&&waves.Meta==new[]{15,30,50}[map]&&GameFlow.EliminadosAnteriores==new[]{0,16,47}[map],"Configuracao/progresso de cena incorretos.");
                 Assert((waves.jogador.GetComponent<PlayerMelee>()!=null)==(classe==1),"Classe errada na nova cena.");
                 Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Comandos desabilitados.");
+                if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.RequestedMusic==UnderdogAudio.Instance.catalog.scenes[map+1].music,"Trilha incorreta ao iniciar mapa.");
                 if(expectedBuffs==null)Assert(waves.melhorias.EscolhasAplicadas==0,"Nova partida reteve buffs.");
                 else
                 {
@@ -90,7 +91,7 @@ public static class MapProgressionPlayChecks
                     {
                         if(frameElite<0)frameElite=Time.frameCount;
                         if(Time.frameCount>frameElite+1)
-                        {Assert(final.ElitesGerados==1&&waves.EspeciaisVivos==1&&final.EliteAtual.Tipo==new[]{EnemyAI.Comportamento.Guerreiro,EnemyAI.Comportamento.Flanqueador,EnemyAI.Comportamento.Distante}[map],"Elite duplicado/sem registro/arquetipo errado.");final.EliteAtual.GetComponent<Vida>().ReceberDano(10000);elites++;}
+                        {Assert(final.ElitesGerados==1&&waves.EspeciaisVivos==1&&final.EliteAtual.Tipo==new[]{EnemyAI.Comportamento.Guerreiro,EnemyAI.Comportamento.Flanqueador,EnemyAI.Comportamento.Distante}[map],"Elite duplicado/sem registro/arquetipo errado.");if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.RequestedMusic==UnderdogAudio.Instance.catalog.minibossMusic,"Encontro sem trilha do boss.");final.EliteAtual.GetComponent<Vida>().ReceberDano(10000);elites++;}
                     }
                 }
                 if(map<2)Assert(!UnityEngine.Object.FindObjectsOfType<EnemyAI>().Any(e=>e.Tipo==EnemyAI.Comportamento.Distante),"Magos surgiram antes do terceiro mapa.");
@@ -118,6 +119,7 @@ public static class MapProgressionPlayChecks
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
+                    if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.RequestedMusic==UnderdogAudio.Instance.catalog.scenes[map+1].music,"Trilha nao retornou apos boss.");
                     Assert(waves.Eliminados==waves.Meta&&waves.EliminadosEspeciais==1&&final.Concluido&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?2:5),"Progressao do mapa divergiu.");
                     Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Count(h=>h.cura==(map==0?50:100))==1&&waves.coracaoPrefab.cura==25,"Coracao garantido do boss ausente/duplicado ou prefab original alterado.");
                     var bossHeart=UnityEngine.Object.FindObjectsOfType<HealthPickup>().Single(h=>h.cura==(map==0?50:100));var playerLife=waves.jogador.Vida;
@@ -132,6 +134,7 @@ public static class MapProgressionPlayChecks
                 }
                 if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
                 {
+                    if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.RequestedMusic==null,"Musica de boss nao encerrou na vitoria.");
                     Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==8&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
                     Assert(retomouSemContagem,"Patio nao testou retorno imediato.");
                     Assert(final.ElitesGerados==1&&waves.saida==null&&final.Concluido&&waves.EliminadosEspeciais==1&&!final.TesteFinalDisponivel,"Patio gerou chave/vitoria sem Mage real.");

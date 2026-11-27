@@ -85,6 +85,8 @@ public class PlayerMelee : MonoBehaviour
         var hits=new HashSet<Vida>();
         bool podeEmpurrar=tipo==0&&Time.time>=proximoEmpurraoPrimario&&empurraoPrimario>0&&duracaoEmpurraoPrimario>0;
         bool empurrou=false;
+        bool somImpacto=false;
+        UnderdogAudio.Play(tipo==0?AudioCue.WarriorSwing:tipo==1?AudioCue.WarriorSpin:AudioCue.WarriorHeavy,transform.position,transform,true);
         foreach(var collider in Physics.OverlapSphere(transform.position,radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
         {
             var target=collider.GetComponentInParent<Vida>();
@@ -96,6 +98,7 @@ public class PlayerMelee : MonoBehaviour
                 if(!hit.transform.IsChildOf(transform)&&hit.collider.GetComponentInParent<Vida>()==null)blocked=true;
             if(blocked)continue;
             float before=target.VidaAtual; target.ReceberDano(damage);
+            if(!somImpacto&&target.VidaAtual<before){somImpacto=true;UnderdogAudio.Play(AudioCue.BladeImpact,target.transform.position);}
             if(impacto!=null&&target.VidaAtual<before){var feedback=Instantiate(impacto,target.transform.position+Vector3.up*0.3f,Quaternion.identity);feedback.transform.localScale*=0.18f;}
             if(tipo==0&&target.VidaAtual<before&&!target.EstaMorto)
             {

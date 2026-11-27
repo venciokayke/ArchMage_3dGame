@@ -21,7 +21,7 @@ public class GameFlow : MonoBehaviour
     void Awake()
     {
         GamePause.Limpar();
-        AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("Underdog.Volume",1));
+        UnderdogAudio.RefreshVolumes();
         if(PlayerPrefs.HasKey("Underdog.Quality"))QualitySettings.SetQualityLevel(Mathf.Clamp(PlayerPrefs.GetInt("Underdog.Quality"),0,QualitySettings.names.Length-1));
         if(PlayerPrefs.HasKey("Underdog.Width"))Screen.SetResolution(Mathf.Max(640,PlayerPrefs.GetInt("Underdog.Width")),Mathf.Max(360,PlayerPrefs.GetInt("Underdog.Height")),PlayerPrefs.GetInt("Underdog.FullScreen",1)==1);
         else if(PlayerPrefs.HasKey("Underdog.FullScreen"))Screen.fullScreen=PlayerPrefs.GetInt("Underdog.FullScreen")==1;

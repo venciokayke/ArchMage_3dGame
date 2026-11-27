@@ -150,6 +150,7 @@ public class PlayerMovement : MonoBehaviour
         int dash = Animator.StringToHash("Base Layer.Dash");
         if (animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, dash)) animator.CrossFadeInFixedTime(dash, 0.035f, 0);
         if (efeitoDash != null) Instantiate(efeitoDash, transform.position + Vector3.up * 0.3f, Quaternion.identity);
+        UnderdogAudio.Play(AudioCue.Dash,transform.position,transform,true);
     }
 
     void OnDisable()

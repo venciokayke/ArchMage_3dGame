@@ -54,7 +54,7 @@ public class FinalEncounter : MonoBehaviour
     void Iniciar()
     {
         if(Iniciado||!partida.ObjetivoAtingido||partida.jogador.Vida.EstaMorto)return;
-        Iniciado=true;preparo=StartCoroutine(Preparar());
+        Iniciado=true;UnderdogAudio.RefreshContext();preparo=StartCoroutine(Preparar());
     }
     IEnumerator Preparar()
     {
@@ -141,6 +141,7 @@ public class FinalEncounter : MonoBehaviour
             partida.melhorias.RecompensarGuardiao(elitePrefab.Tipo==EnemyAI.Comportamento.Guerreiro);
         }
         TentarConclusao();
+        UnderdogAudio.RefreshContext();
     }
     void TentarCoracao()
     {
