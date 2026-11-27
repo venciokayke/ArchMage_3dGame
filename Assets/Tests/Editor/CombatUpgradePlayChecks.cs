@@ -52,12 +52,12 @@ public static class CombatUpgradePlayChecks
         Assert(data!=null,"NavMesh fixture ausente.");nav=NavMesh.AddNavMeshData(data);
         var camera=new GameObject("Fixture camera").AddComponent<Camera>();camera.tag="MainCamera";camera.orthographic=true;camera.orthographicSize=9;
         camera.transform.SetPositionAndRotation(Origin+new Vector3(0,20,-10),Quaternion.Euler(65,0,0));
-        var mage=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PlayerHp>(SessionState.GetString(Key+"Mage","")),Origin+Vector3.up*.08f,Quaternion.identity);
+        var mage=UnityEngine.Object.Instantiate(PrefabAssets.Load<PlayerHp>(SessionState.GetString(Key+"Mage","")),Origin+Vector3.up*.08f,Quaternion.identity);
         mage.regeneracaoPorSegundo=0;
         var game=new GameObject("Fixture encounter");game.SetActive(false);var manager=game.AddComponent<WaveManager>();manager.jogador=mage;game.SetActive(true);
         Set(manager,"<Situacao>k__BackingField",WaveManager.Estado.Jogando);
-        var combat=mage.GetComponent<PlayerCombat>();combat.projectilePrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");
-        combat.projetilExplosivoPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcaneExplosive.prefab");combat.enabled=true;
+        var combat=mage.GetComponent<PlayerCombat>();combat.projectilePrefab=PrefabAssets.Load<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");
+        combat.projetilExplosivoPrefab=PrefabAssets.Load<GameObject>(GameplayAssets.Folder+"/ArcaneExplosive.prefab");combat.enabled=true;
         yield return null;yield return null;
         mage.GetComponent<PlayerMovement>().enabled=false;
         var buffs=manager.melhorias;buffs.Inicializar(mage,manager);
@@ -93,7 +93,7 @@ public static class CombatUpgradePlayChecks
             UnityEngine.Object.DestroyImmediate(emitted.gameObject);
         }
         File.AppendAllText(Report,"\nPASS: buff selecionado/confirmado,limite1,seis disparos2+1 por eventos reais,dano25/25/45,area2.4,cancelamento nao consome ciclo,eventos duplicados/cooldown nao repetem tiro.\n");
-        var warrior=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PlayerHp>(SessionState.GetString(Key+"Warrior","")),Origin+Vector3.right*20,Quaternion.identity);
+        var warrior=UnityEngine.Object.Instantiate(PrefabAssets.Load<PlayerHp>(SessionState.GetString(Key+"Warrior","")),Origin+Vector3.right*20,Quaternion.identity);
         yield return null;warrior.GetComponent<PlayerMovement>().enabled=false;warrior.GetComponent<PlayerCombat>().enabled=false;
         var wb=new GameObject("Warrior buff fixture").AddComponent<PlayerBuffs>();wb.Inicializar(warrior,manager);wb.RestaurarAcumulos(new[]{0,0,0,0,0,0,1});
         Assert(!warrior.GetComponent<PlayerCombat>().TiroExplosivoHabilitado&&wb.Acumulos(TipoBuff.ProjetilExplosivo)==0,"Guerreiro recebeu buff exclusivo.");
@@ -103,7 +103,7 @@ public static class CombatUpgradePlayChecks
         combat.enabled=false;
         PhysicsChecks(mage);
         File.AppendAllText(Report,"\nPASS: colisao continua120m/s,area multialvo sem dano duplicado/aliado,parede protege alvo,origem em solido consumida,raio0.3 acerta alvo lateral antes perdido.\n");
-        manager.coracaoPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/HealthHeart.prefab").GetComponent<HealthPickup>();
+        manager.coracaoPrefab=PrefabAssets.Load<GameObject>(GameplayAssets.Folder+"/HealthHeart.prefab").GetComponent<HealthPickup>();
         int count=UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length;
         manager.chanceCoracao=0;KillFixture(manager);Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length==count,"Chance zero soltou coracao.");
         manager.chanceCoracao=1;KillFixture(manager);Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length==count+1,"Chance100% nao soltou um coracao.");

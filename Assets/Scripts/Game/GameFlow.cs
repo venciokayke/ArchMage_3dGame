@@ -28,11 +28,12 @@ public class GameFlow : MonoBehaviour
         if(menu) {LimparProgressao();EliminadosAnteriores=0;return;}
         var manager=FindFirstObjectByType<WaveManager>();
         if(manager==null||definicao==null)return;
-        if(Classe==1)
+        var prefab=Classe==1?definicao.guerreiro:definicao.mago;
+        if(prefab==null){Debug.LogError("Prefab da classe selecionada nao configurado.",this);return;}
+        if(manager.jogador!=null)
         {
-            if(definicao.guerreiro==null) { Debug.LogError("Guerreiro nao configurado.",this);return; }
             var old=manager.jogador;
-            var replacement=Instantiate(definicao.guerreiro,old.transform.position,old.transform.rotation);
+            var replacement=Instantiate(prefab,old.transform.position,old.transform.rotation);
             old.gameObject.SetActive(false);
             foreach(var camera in FindObjectsOfType<CinemachineVirtualCamera>())
             {

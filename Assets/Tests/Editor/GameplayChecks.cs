@@ -55,7 +55,7 @@ public static class GameplayChecks
         var items=new[]{("HealthHeart",new Vector3(0,.65f,0)),("ArcanePrimary",new Vector3(-1,-.55f,0)),("ArcaneExplosive",new Vector3(1,-.55f,0))};
         foreach(var pair in items)
         {
-            var item=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/"+pair.Item1+".prefab"));item.transform.position=pair.Item2;
+            var item=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(GameplayAssets.Folder+"/"+pair.Item1+".prefab"));item.transform.position=pair.Item2;
             foreach(var ps in item.GetComponentsInChildren<ParticleSystem>())ps.Simulate(.2f,true,true,true);
         }
         var target=new RenderTexture(1050,700,24);var texture=new Texture2D(1050,700,TextureFormat.RGB24,false);var previous=RenderTexture.active;

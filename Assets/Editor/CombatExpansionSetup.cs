@@ -78,7 +78,7 @@ public static class CombatExpansionSetup
     {
         var animator=ai.GetComponentInChildren<Animator>(true);
         string path=folder+"/"+label+".controller";
-        if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),path))throw new IOException("Falha ao copiar Controller de "+label);
+        if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),path))throw new IOException("Falha ao copiar Controller de "+label);
         var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
         var machine=controller.layers[0].stateMachine;
         var attack=Find(machine,"Attack");var source=attack.motion as AnimationClip;
@@ -136,8 +136,8 @@ public static class CombatExpansionSetup
     }
     static Projectile Burst(Projectile source,string folder)
     {
-        string path=folder+"/MageBurst.prefab";if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source.gameObject),path))throw new IOException("Falha ao copiar projetil.");
-        var contents=PrefabUtility.LoadPrefabContents(path);
+        string path=folder+"/MageBurst.prefab";if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(source.gameObject),path))throw new IOException("Falha ao copiar projetil.");
+        var contents=PrefabAssets.Contents(path);
         try
         {
             var renderer=contents.GetComponentInChildren<Renderer>();
@@ -147,10 +147,10 @@ public static class CombatExpansionSetup
                 if(material.HasProperty("_EmissionColor"))material.SetColor("_EmissionColor",new Color(1.2f,0.4f,3));AssetDatabase.CreateAsset(material,folder+"/MageBurst.mat");
                 foreach(var item in contents.GetComponentsInChildren<Renderer>())item.sharedMaterial=material;
             }
-            PrefabUtility.SaveAsPrefabAsset(contents,path);
+            PrefabAssets.Save(contents,path);
         }
         finally{PrefabUtility.UnloadPrefabContents(contents);}
-        return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<Projectile>();
+        return PrefabAssets.Load<GameObject>(path).GetComponent<Projectile>();
     }
     public static string Aplicar(WaveManager manager)
     {
@@ -158,22 +158,22 @@ public static class CombatExpansionSetup
         if(!AssetDatabase.IsValidFolder("Assets/Generated"))AssetDatabase.CreateFolder("Assets","Generated");
         string folder=AssetDatabase.GenerateUniqueAssetPath("Assets/Generated/CombatExpansion_"+DateTime.Now.ToString("yyyyMMdd_HHmmss"));AssetDatabase.CreateFolder("Assets/Generated",Path.GetFileName(folder));
         string[] paths=new[]{manager.basico,manager.rapido,manager.distante}.Select(p=>AssetDatabase.GetAssetPath(p.gameObject)).ToArray();
-        if(!AssetDatabase.CopyAsset(scene.path,folder+"/SceneBefore.unity"))throw new IOException("Falha no backup da cena.");
-        for(int i=0;i<3;i++)if(!AssetDatabase.CopyAsset(paths[i],folder+"/Before_"+i+".prefab"))throw new IOException("Falha no backup dos prefabs.");
+        if(!PrefabAssets.Copy(scene.path,folder+"/SceneBefore.unity"))throw new IOException("Falha no backup da cena.");
+        for(int i=0;i<3;i++)if(!PrefabAssets.Copy(paths[i],folder+"/Before_"+i+".prefab"))throw new IOException("Falha no backup dos prefabs.");
         Undo.IncrementCurrentGroup();int undo=Undo.GetCurrentGroup();
         try
         {
             var material=WarningMaterial(folder);var burst=Burst(manager.distante.projetil,folder);var dodge=KayKitClip("Dodge_Forward");
             for(int i=0;i<3;i++)
             {
-                var contents=PrefabUtility.LoadPrefabContents(paths[i]);
+                var contents=PrefabAssets.Contents(paths[i]);
                 try
                 {
                     var ai=contents.GetComponent<EnemyAI>();var special=contents.GetComponent<EnemySpecialAttack>();if(special==null)special=contents.AddComponent<EnemySpecialAttack>();
                     if(contents.GetComponent<CombatDisplacement>()==null)contents.AddComponent<CombatDisplacement>();
                     special.materialAviso=material;if(i==2)special.projetilRajada=burst;
                     Configure(ai,folder,i==0?"Warrior":i==1?"Rogue":"Mage",dodge);ai.moverAoAtacar=true;
-                    if(PrefabUtility.SaveAsPrefabAsset(contents,paths[i])==null)throw new IOException("Falha ao salvar prefab.");
+                    if(PrefabAssets.Save(contents,paths[i])==null)throw new IOException("Falha ao salvar prefab.");
                 }
                 finally{PrefabUtility.UnloadPrefabContents(contents);}
             }
@@ -187,7 +187,7 @@ public static class CombatExpansionSetup
         catch
         {
             Undo.RevertAllDownToGroup(undo);
-            for(int i=0;i<3;i++){File.Copy(folder+"/Before_"+i+".prefab",paths[i],true);AssetDatabase.ImportAsset(paths[i],ImportAssetOptions.ForceUpdate);}
+            for(int i=0;i<3;i++){File.Copy(PrefabAssets.PathFor(folder+"/Before_"+i+".prefab"),paths[i],true);AssetDatabase.ImportAsset(paths[i],ImportAssetOptions.ForceUpdate);}
             File.Copy(folder+"/SceneBefore.unity",scene.path,true);AssetDatabase.ImportAsset(scene.path,ImportAssetOptions.ForceUpdate);
             EditorSceneManager.OpenScene(scene.path);throw;
         }

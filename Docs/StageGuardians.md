@@ -1,5 +1,8 @@
 # Guardiões por fase — CP32
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 **Balanceamento atualizado no [CP33](EnemyDifficulty.md): Warrior750HP,Rogue650HP,Mage1800HP e melee sem parada obrigatória. Aplicar comando7 após a configuração6. Valores abaixo registram o CP32.**
 
 Unity2022.3.62f3. CP31 removeu a espera após confirmar melhoria. CP32 substitui os encontros CP30 por **Warrior → Rogue → Mage**, mantendo metas15/30/50 e coração10%/25HP. O terceiro mapa passa a ter vitória após a morte real do Mage; o antigo modo de preparação/teste não é o fluxo atual.
@@ -51,7 +54,7 @@ Projéteis reutilizam colisão contínua, raio, duração, impacto e filtro de d
 
 ## Arquivos e configuração
 
-`Assets/Generated/FinalEncounters/StageGuardians/`: WarriorGuardian,RogueGuardian,MageGuardian, seus prefabs variants/Controllers/metas. Fontes reais: `Assets/Generated/UnderdogSurvival/Melee.prefab`, `Fast.prefab`, `Ranged.prefab`. Mesmos modelos/rigs/clipes existentes; nenhum FBX ou clipe KayKit alterado. Aviso dourado/material CP30 e efeitos/projéteis existentes reutilizados.
+`Assets/Prefabs/Enemies/Guardians/`: WarriorGuardian,RogueGuardian,MageGuardian e seus metas. Controllers continuam em `Assets/Generated/FinalEncounters/StageGuardians/`. Fontes reais: `Assets/Prefabs/Enemies/Common/Melee.prefab`, `Fast.prefab`, `Ranged.prefab`. Mesmos modelos/rigs/clipes existentes; nenhum FBX ou clipe KayKit alterado. Aviso dourado/material CP30 e efeitos/projéteis existentes reutilizados.
 
 No prefab: Vida.vidaMaxima,EnemyAI.velocidade/dano/intervaloAtaque e EnemySpecialAttack.pesado/investida/rajada. Novos campos: pesado.circular,investida.repeticoes,rajada.quantidade/circular,efeitoImpacto. Defaults mantêm comportamento normal; somente os variants dos guardiões recebem especiais novos. Controllers próprios controlam ritmo de Attack, sem acelerar Death ou Hit.
 

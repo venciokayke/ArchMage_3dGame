@@ -65,6 +65,9 @@ public static class MapProgressionPlayChecks
                 Assert(waves.GetComponent<FinalEncounter>()!=null,"Prepare os encontros finais antes da suite.");
                 Assert(waves.Continuo&&waves.Meta==new[]{15,30,50}[map]&&GameFlow.EliminadosAnteriores==new[]{0,16,47}[map],"Configuracao/progresso de cena incorretos.");
                 Assert((waves.jogador.GetComponent<PlayerMelee>()!=null)==(classe==1),"Classe errada na nova cena.");
+                var selected=classe==0?flow.definicao.mago:flow.definicao.guerreiro;
+                Assert(waves.jogador.name==selected.name+"(Clone)"&&UnityEngine.Object.FindObjectsOfType<PlayerHp>().Length==1,"Classe deve usar o prefab configurado sem duplicar jogador.");
+                if(classe==0)Assert(Mathf.Approximately(waves.jogador.GetComponent<PlayerCombat>().empurraoProjetil,selected.GetComponent<PlayerCombat>().empurraoProjetil),"Mago ignorou ajuste de empurrao do prefab.");
                 Assert(waves.jogador.GetComponent<PlayerMovement>().enabled&&waves.jogador.GetComponent<PlayerCombat>().enabled,"Comandos desabilitados.");
                 if(UnderdogAudio.Instance!=null)Assert(UnderdogAudio.Instance.RequestedMusic==UnderdogAudio.Instance.catalog.scenes[map+1].music,"Trilha incorreta ao iniciar mapa.");
                 if(expectedBuffs==null)Assert(waves.melhorias.EscolhasAplicadas==0,"Nova partida reteve buffs.");

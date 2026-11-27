@@ -1,5 +1,8 @@
 # Drops e feedback de cura — CP29
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 O sistema de vida continua sendo `Vida`. O drop já era um pickup, mas `WaveManager.coracaoPrefab` estava vazio nas três cenas salvas. O coração existente tinha20HP, escala0,65 e nenhuma apresentação de coleta. Não havia cura automática ao matar para remover.
 
 ## Aplicação no Editor principal
@@ -15,7 +18,7 @@ O comando cria backups em `UserSettings/UnderdogBackups/Healing_*`, melhora o pr
 ## Comportamento e parâmetros
 
 - Chance atual **10%**, por solicitação do usuário no CP30 (era20% no CP29); editar `WaveManager.chanceCoracao`. Zero desliga,1 garante; uma morte registrada gera no máximo um item. Elites usam o mesmo sorteio de coração, independente de sua chave garantida.
-- Cura padrão **25HP** no prefab `Assets/Generated/GameplayBalance/HealthHeart.prefab`. `cura`, `alcance` (1,25m), `duracao` (45s de gameplay), `rotacao` (35°/s), `flutuacao` (0,12m), efeito e som opcionais configuráveis em HealthPickup. Sem tecla de coleta.
+- Cura padrão **25HP** no prefab `Assets/Prefabs/Pickups/HealthHeart.prefab`. `cura`, `alcance` (1,25m), `duracao` (45s de gameplay), `rotacao` (35°/s), `flutuacao` (0,12m), efeito e som opcionais configuráveis em HealthPickup. Sem tecla de coleta.
 - Posição amostrada no NavMesh, mantendo ligação direta com a origem e procurando alternativa local; esfera de segurança rejeita paredes/props sólidos. Se não há posição segura, não força item dentro de um obstáculo. Centro visual0,8m sobre piso, escala0,9, emissão vermelha/rosada, flutuação, rotação e partículas discretas.
 - Sem Collider/Rigidbody/Projectile; hierarquia do pickup usa Ignore Raycast. Não bloqueia movimento/dash/inimigos, não intercepta mira/projéteis e não disputa navegação.
 - Coleta valida jogador atual da partida, distância, altura, linha livre, HP e estado. Vida cheia conserva item; morte/pausa/escolha/countdown não coletam. `Consumido` impede reutilização antes da destruição efetiva do GameObject.
@@ -29,9 +32,9 @@ O comando cria backups em `UserSettings/UnderdogBackups/Healing_*`, melhora o pr
 
 Atualização CP37: os guardiões Warrior do tutorial e Rogue da Guarnição agora deixam um único coração garantido de50/100HP,independente da chance10% dos comuns25HP e da chave. Reutiliza o mesmo prefab/feedback,alterando apenas a instância. Também concedem bônus automático por classe,com nome/efeito visíveis sem pausa. [Recompensas,parâmetros e testes](GuardianRewards.md).
 
-Reutilizados: HeartMesh/HealthHeart já existentes em Generated/GameplayBalance e os inimigos variants `Assets/Generated/UnderdogSurvival/Melee.prefab`, `Fast.prefab`, `Ranged.prefab`. Novo prefab `Assets/Generated/HealingFeedback/HealingCollect.prefab` reúne texto world-space e partículas; materiais URP próprios na mesma pasta. Nenhum asset original KayKit modificado. Garrafas KayKit foram encontradas, mas o coração já existente dá leitura mais direta sem trocar o modelo.
+Reutilizados: HeartMesh/HealthHeart já existentes em Generated/GameplayBalance e os inimigos variants `Assets/Prefabs/Enemies/Common/Melee.prefab`, `Fast.prefab`, `Ranged.prefab`. Novo prefab `Assets/Prefabs/Effects/Healing/HealingCollect.prefab` reúne texto world-space e partículas; materiais URP próprios na mesma pasta. Nenhum asset original KayKit modificado. Garrafas KayKit foram encontradas, mas o coração já existente dá leitura mais direta sem trocar o modelo.
 
-O `Assets/Prefabs/Warrior.prefab` do usuário é o Guerreiro jogável, preservado. A definição de classe ainda utiliza o Warrior já configurado em Generated/VisualPolish; não substituir automaticamente um pelo outro. O relatório `Docs/LevelDesign/HealingPrefabs.md` relaciona referências reais verificadas.
+O `Assets/Prefabs/Players/Warrior.prefab` do usuário é o Guerreiro jogável,preservado byte a byte. Desde CP41,as definições ativas usam esse prefab personalizado,conforme nova solicitação do usuário;Mago também usa seu prefab em Players. O relatório `Docs/LevelDesign/HealingPrefabs.md` é histórico;consultar Docs/Prefabs/Catalog.md para caminhos atuais.
 
 Para outros atores, **Tools → Underdog → Gameplay → Create Prefab from Selected Actor**: selecione a raiz do jogador/inimigo na Hierarchy, salve a cena e escolha um novo arquivo. O comando rejeita referências externas de cena, scripts ausentes e destinos existentes; cria backup, salva/conecta usando a API Unity e conserva referências ao ator. Prefabs regulares/variants já existentes são reconhecidos. Um modelo importado com componentes de gameplay pode virar variant sem alterar o FBX original. Não converte cenários/NavMesh/HUD indiscriminadamente.
 
@@ -49,4 +52,4 @@ Runtime: `Vida.cs`, `HealthPickup.cs`, `WaveManager.cs` (somente posicionamento 
 
 Assets: `Generated/GameplayBalance/HealthHeart.prefab` atualizado sem trocar GUID; `Generated/HealingFeedback/HealingCollect.prefab`, `HealGreen.mat`, `HeartGlow.mat`, `DropSparkle.mat`, pasta e metas. Documentos: este guia, DESENVOLVIMENTO, GDD_Notes, HealingChecks/HealingPrefabs/CombatUpgradeChecks e preview PNG.
 
-As três cenas receberam a conexão pelo Editor, preservando o restante byte a byte salvo pelos campos novos de cura. Continuam fora do commit de scripts/assets junto com alterações locais prévias e Build Settings. `Assets/Prefabs/Warrior.prefab` do usuário permanece intacto e não foi incluído automaticamente. Backups e cópias de verificação também não entram no commit.
+As três cenas receberam a conexão pelo Editor, preservando o restante byte a byte salvo pelos campos novos de cura. Continuam fora do commit de scripts/assets junto com alterações locais prévias e Build Settings. `Assets/Prefabs/Players/Warrior.prefab` do usuário permanece intacto e não foi incluído automaticamente. Backups e cópias de verificação também não entram no commit.

@@ -163,7 +163,7 @@ public static class EnemyNavigationChecks
         }
         foreach(string prefab in new[]{"Assets/Generated/UnderdogSurvival/Melee.prefab","Assets/Generated/UnderdogSurvival/Fast.prefab",FinalEncounterSetup.GuardiansFolder+"/WarriorGuardian.prefab",FinalEncounterSetup.GuardiansFolder+"/RogueGuardian.prefab"})
         {
-            Fixture(Vector3.zero);var actual=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<EnemyAI>(prefab),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(actual);
+            Fixture(Vector3.zero);var actual=UnityEngine.Object.Instantiate(PrefabAssets.Load<EnemyAI>(prefab),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(actual);
             actual.GetComponent<EnemySpecialAttack>().habilitado=false;actual.intervaloAtaque=10;actual.alcanceAtaque=2.5f;
             int ready=Time.frameCount;while(Time.frameCount<=ready+1)yield return null;Bind();target.GetComponent<Vida>().aceitaDano=true;
             int hits=0;target.GetComponent<Vida>().aoReceberDano.AddListener(_=>hits++);float stop=Time.time+1.5f,movedDuringWindup=0;
@@ -177,7 +177,7 @@ public static class EnemyNavigationChecks
             Debug.Log("PASS: Animation Event real unico durante movimento: "+prefab);
         }
         Fixture(Vector3.zero);
-        var interrupted=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<EnemyAI>("Assets/Generated/UnderdogSurvival/Melee.prefab"),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(interrupted);
+        var interrupted=UnityEngine.Object.Instantiate(PrefabAssets.Load<EnemyAI>("Assets/Generated/UnderdogSurvival/Melee.prefab"),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(interrupted);
         interrupted.GetComponent<EnemySpecialAttack>().habilitado=false;interrupted.intervaloAtaque=.1f;interrupted.alcanceAtaque=2.5f;
         int initialized=Time.frameCount;while(Time.frameCount<=initialized+1)yield return null;Bind();target.GetComponent<Vida>().aceitaDano=true;
         float attackDeadline=Time.time+2;while(Pending(interrupted)<0&&Time.time<attackDeadline)yield return null;

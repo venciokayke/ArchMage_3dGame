@@ -335,7 +335,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 613643172831059534}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28100064, y: 0.00000006192384, z: -0.00000019044086, w: 0.95970756}
+  m_LocalRotation: {x: 0.28100067, y: 0.00000006192385, z: -0.00000019044087, w: 0.9597076}
   m_LocalPosition: {x: 0.000000017036612, y: 0.22707745, z: -0.0000000017018253}
   m_LocalScale: {x: 1, y: 0.9999999, z: 0.9999997}
   m_ConstrainProportionsScale: 0
@@ -838,7 +838,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2519532446207164053}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000007951126, y: -0.000000050276153, z: -0.37804, w: 0.92578924}
+  m_LocalRotation: {x: 0.000000007951127, y: -0.000000050276157, z: -0.37804002, w: 0.9257893}
   m_LocalPosition: {x: -2.1567625e-10, y: 0.24189739, z: -0.00000011685303}
   m_LocalScale: {x: 1.0000001, y: 0.99999994, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1108,7 +1108,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3786796626823071543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2699871, y: -0.0000000627811, z: 0.00000017614666, w: 0.9628639}
+  m_LocalRotation: {x: 0.26998714, y: -0.000000062781105, z: 0.00000017614667, w: 0.962864}
   m_LocalPosition: {x: -0.000000017618165, y: 0.22707745, z: -0.0000000026764533}
   m_LocalScale: {x: 1, y: 0.9999998, z: 0.99999964}
   m_ConstrainProportionsScale: 0
@@ -1302,7 +1302,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5477420380917969413}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.53452986, y: 0.11499142, z: 0.77087635, w: 0.32680947}
+  m_LocalRotation: {x: -0.5345299, y: 0.11499142, z: 0.7708764, w: 0.32680947}
   m_LocalPosition: {x: -0.21200734, y: 0.13413215, z: 0.00000008288771}
   m_LocalScale: {x: 0.99999934, y: 0.99999934, z: 0.9999998}
   m_ConstrainProportionsScale: 0
@@ -1602,6 +1602,9 @@ GameObject:
   - component: {fileID: 7964384561476926606}
   - component: {fileID: 8870356208818510343}
   - component: {fileID: 6805631610638526760}
+  - component: {fileID: 5962746772347768815}
+  - component: {fileID: 6586153470582578767}
+  - component: {fileID: 8043749653488997277}
   m_Layer: 0
   m_Name: Mage
   m_TagString: Untagged
@@ -1671,12 +1674,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95c2b49e39a30ef41a51036bb84823f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  velocidade: 4
+  gravidade: -9.81
+  velocidadeRotacao: 10
+  aceleracao: 40
+  desaceleracao: 55
+  teclaCorrida: 306
+  multiplicadorCorrida: 1.4
+  staminaMaxima: 100
+  consumoStamina: 18
+  regeneracaoStamina: 25
+  atrasoRegeneracao: 0.75
+  recuperacaoMinima: 20
   velocidadeDash: 12
   duracaoDash: 0.2
   cooldownDash: 1
-  velocidade: 5
-  gravidade: -9.81
-  velocidadeRotacao: 10
+  desaceleracaoFimDash: 120
+  efeitoDash: {fileID: 2556080252842014355, guid: 7d66e52dd03aadc4f86a213b15aae397,
+    type: 3}
 --- !u!95 &8870356208818510343
 Animator:
   serializedVersion: 5
@@ -1687,7 +1702,7 @@ Animator:
   m_GameObject: {fileID: 7212136441660978909}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 58d4c74e969dae242b9e91482fb6a2d0, type: 2}
+  m_Controller: {fileID: 9100000, guid: 2e8ad752ab1e7c149b0e7169a703295c, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -1712,10 +1727,108 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cajado: {fileID: 5081880964995033449}
   offsetRotacaoCajado: {x: 0, y: 0, z: 0}
-  projectilePrefab: {fileID: 2292526205649061453, guid: b989d5a096b03104e82ee8b501ce8f37,
+  projectilePrefab: {fileID: 3540814139625155109, guid: 3a843842a69a5bf42a55f4c501880c77,
     type: 3}
   spellSpawnPoint: {fileID: 2336240461282714818}
-  cooldown: 0.5
+  cooldown: 0.7
+  danoPrimario: 20
+  velocidadePrimario: 18
+  raioPrimario: 0.3
+  empurraoProjetil: 1
+  duracaoEmpurraoProjetil: 0.18
+  projetilExplosivoPrefab: {fileID: 0}
+  preparoPrimario: {fileID: 502162788958604910, guid: a41f94c9cde896a4da325606f6508bd4,
+    type: 3}
+  zonaMortaMira: 0.5
+  camadaAtaque: 1
+  estadoPrimario: Upper Body.Ranged_Magic_Raise
+  explosao:
+    dano: 50
+    cooldown: 4
+    velocidade: 18
+    raio: 4.5
+    quantidade: 3
+    intervalo: 0.1
+    projetil: {fileID: 0}
+    preparo: {fileID: 3295069959494060315, guid: 75dc0fdc892b5ff40878e5b7366ba3df,
+      type: 3}
+    efeito: {fileID: 7367307474693367580, guid: 2e685fad78bb0f543a025457fad632cf,
+      type: 3}
+    estado: Upper Body.Area
+    empurrao: 12
+    duracaoEmpurrao: 0.3
+  rajada:
+    dano: 15
+    cooldown: 6
+    velocidade: 18
+    raio: 4.5
+    quantidade: 3
+    intervalo: 0.1
+    projetil: {fileID: 1696974388161293860, guid: afd5ac2609879e44685c3066f99fa27f,
+      type: 3}
+    preparo: {fileID: 5174744106641540468, guid: 31db44f43b01a4547a5a7b96884da7d0,
+      type: 3}
+    efeito: {fileID: 0}
+    estado: Upper Body.Burst
+    empurrao: 12
+    duracaoEmpurrao: 0.3
+  versaoExplosao: 0
+--- !u!114 &5962746772347768815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7212136441660978909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06ea1b2b7916ecdcc4e8afac5346b928, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vidaMaxima: 100
+  invulnerabilidade: 0
+  reducaoDano: 0
+  aoReceberDano:
+    m_PersistentCalls:
+      m_Calls: []
+  aoCurar:
+    m_PersistentCalls:
+      m_Calls: []
+  aoMorrer:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6586153470582578767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7212136441660978909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8a37f3f635e61f4e86457dc7c104713, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vidaMaxima: 100
+  invulnerabilidade: 0.6
+  atrasoRegeneracao: 5
+  regeneracaoPorSegundo: 3
+--- !u!114 &8043749653488997277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7212136441660978909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dc20fd8df1fa3947956dd47d2c843cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  efeitoHit: {fileID: 1004672161642947535, guid: 52f5ceb69d21a5a4f8e56eca8b56d615,
+    type: 3}
+  efeitoMorte: {fileID: 2134376119977050754, guid: d22fd915606734d40a91350b04b4bbfc,
+    type: 3}
 --- !u!1 &7216673768272393834
 GameObject:
   m_ObjectHideFlags: 0
@@ -1740,7 +1853,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7216673768272393834}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.5628852, y: -0.11446613, z: 0.009225271, w: 0.8185185}
+  m_LocalRotation: {x: -0.5628853, y: -0.11446614, z: 0.009225272, w: 0.8185186}
   m_LocalPosition: {x: -0.0000000054323515, y: 0.14943695, z: 8.426966e-10}
   m_LocalScale: {x: 1, y: 1.0000005, z: 0.999999}
   m_ConstrainProportionsScale: 0
@@ -1804,7 +1917,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7321782510575235823}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.21231289, y: -0.3836711, z: 0.13936327, w: 0.8878612}
+  m_LocalRotation: {x: -0.2123129, y: -0.38367113, z: 0.13936329, w: 0.88786125}
   m_LocalPosition: {x: 1.6058266e-12, y: 0.073825896, z: 0.00000011935722}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1867,7 +1980,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7912580489112785580}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.9919756, y: -0.058061983, z: -0.070613675, w: 0.0873321}
+  m_LocalRotation: {x: 0.99197567, y: -0.058061987, z: -0.07061368, w: 0.08733211}
   m_LocalPosition: {x: -0.17094505, y: 0.11358729, z: 0.000000011826271}
   m_LocalScale: {x: 1, y: 0.99999976, z: 1.0000011}
   m_ConstrainProportionsScale: 0

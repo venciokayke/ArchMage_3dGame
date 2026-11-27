@@ -17,7 +17,7 @@ public static class AudioChecks
     public static void Edit()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Use copia isolada.");
-        var protectedFiles=GameplayBalanceSetup.Scenes.Concat(new[]{"Assets/Scenes/MainMenu.unity","Assets/Prefabs/Warrior.prefab","ProjectSettings/EditorBuildSettings.asset"}).ToDictionary(p=>p,File.ReadAllBytes);
+        var protectedFiles=GameplayBalanceSetup.Scenes.Concat(new[]{"Assets/Scenes/MainMenu.unity","Assets/Prefabs/Players/Warrior.prefab","ProjectSettings/EditorBuildSettings.asset"}).ToDictionary(p=>p,File.ReadAllBytes);
         AudioSetup.Prepare();var data=AssetDatabase.LoadAssetAtPath<GameAudioCatalog>(AudioSetup.CatalogPath);AudioSetup.Validate(data);RequireMixer(data);
         var files=Directory.GetFiles("Assets/Audio","*",SearchOption.AllDirectories).ToDictionary(p=>p,File.ReadAllBytes);AudioSetup.Prepare();
         Assert(files.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&protectedFiles.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key))),"Setup alterou arquivo protegido ou nao e idempotente.");

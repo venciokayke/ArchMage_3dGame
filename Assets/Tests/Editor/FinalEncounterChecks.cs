@@ -20,7 +20,7 @@ public static class FinalEncounterChecks
     public static void EditChecks()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Somente copia batch.");
-        var protectedPaths=new[]{"Assets/Prefabs/Warrior.prefab","Assets/Scenes/MainMenu.unity","ProjectSettings/EditorBuildSettings.asset",HealingSetup.HeartPath,"Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"};
+        var protectedPaths=new[]{"Assets/Prefabs/Players/Warrior.prefab","Assets/Scenes/MainMenu.unity","ProjectSettings/EditorBuildSettings.asset",HealingSetup.HeartPath,"Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"};
         var files=protectedPaths.ToDictionary(p=>p,File.ReadAllBytes);
         var snapshots=GameplayBalanceSetup.Scenes.Select(path=>
         {

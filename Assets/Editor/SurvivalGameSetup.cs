@@ -54,7 +54,7 @@ public static class SurvivalGameSetup
             if (!AssetDatabase.IsValidFolder("Assets/Generated")) AssetDatabase.CreateFolder("Assets", "Generated");
             output = AssetDatabase.GenerateUniqueAssetPath("Assets/Generated/UnderdogSurvival");
             AssetDatabase.CreateFolder("Assets/Generated", Path.GetFileName(output));
-            if (!AssetDatabase.CopyAsset(source.path, output + "/ArenaSourceBackup.unity")) throw new IOException("Falha ao criar backup da origem.");
+            if (!PrefabAssets.Copy(source.path, output + "/ArenaSourceBackup.unity")) throw new IOException("Falha ao criar backup da origem.");
             File.Copy("ProjectSettings/EditorBuildSettings.asset", output + "/EditorBuildSettings.backup.txt");
             temporary = AssetDatabase.GenerateUniqueAssetPath("Assets/Scenes/Survival_build.unity");
             if (!EditorSceneManager.SaveScene(source, temporary, true)) throw new IOException("Falha ao copiar a arena.");
@@ -116,7 +116,7 @@ public static class SurvivalGameSetup
             ValidateScene(copy, player, waves);
             if (File.Exists(Destination))
             {
-                if (!AssetDatabase.CopyAsset(Destination, output + "/PreviousSurvivalBackup.unity")) throw new IOException("Falha ao criar backup do destino.");
+                if (!PrefabAssets.Copy(Destination, output + "/PreviousSurvivalBackup.unity")) throw new IOException("Falha ao criar backup do destino.");
             }
             AssetDatabase.SaveAssets();
             if (!EditorSceneManager.SaveScene(copy, Destination)) throw new IOException("Falha ao salvar a partida.");
@@ -170,7 +170,7 @@ public static class SurvivalGameSetup
         var paths = AssetDatabase.FindAssets(name + " t:Model", new[] { "Assets/Assets_Externos/KayKit_Skeletons_1.1_FREE" })
             .Select(AssetDatabase.GUIDToAssetPath).Where(p => Path.GetFileNameWithoutExtension(p) == name && p.EndsWith(".fbx")).ToArray();
         if (paths.Length != 1) throw new InvalidOperationException("Modelo ambiguo/ausente: " + name);
-        return AssetDatabase.LoadAssetAtPath<GameObject>(paths[0]);
+        return PrefabAssets.Load<GameObject>(paths[0]);
     }
 
     static AnimatorState State(AnimatorStateMachine machine, string name, Motion motion, float speed = 1)
@@ -365,7 +365,7 @@ public static class SurvivalGameSetup
             feedback.efeitoHit = hit;
             feedback.efeitoMorte = death;
             ConvertMaterials(item);
-            return PrefabUtility.SaveAsPrefabAsset(item, output + "/" + label + ".prefab").GetComponent<EnemyAI>();
+            return PrefabAssets.Save(item, output + "/" + label + ".prefab").GetComponent<EnemyAI>();
         }
         finally { UnityEngine.Object.DestroyImmediate(item); }
     }
@@ -459,7 +459,7 @@ public static class SurvivalGameSetup
         {
             Particles(item, material, false, count, duration, speed, ring);
             item.AddComponent<TimedEffect>().duracao = duration + 0.2f;
-            return PrefabUtility.SaveAsPrefabAsset(item, output + "/" + name + ".prefab");
+            return PrefabAssets.Save(item, output + "/" + name + ".prefab");
         }
         finally { UnityEngine.Object.DestroyImmediate(item); }
     }
@@ -483,7 +483,7 @@ public static class SurvivalGameSetup
             trail.endWidth = 0;
             trail.minVertexDistance = 0.05f;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            return PrefabUtility.SaveAsPrefabAsset(item, output + "/" + name + ".prefab");
+            return PrefabAssets.Save(item, output + "/" + name + ".prefab");
         }
         finally { UnityEngine.Object.DestroyImmediate(item); }
     }

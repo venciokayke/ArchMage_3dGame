@@ -183,6 +183,13 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Implementado:Impacto é exclusivo do Guerreiro nas novas cartas e recompensas automáticas. Mago usa a alternativa válida já prevista no catálogo para a recompensa do segundo guardião;normalmente Poder Arcano,se disponível. Não foram alterados efeitos/acúmulos do Guerreiro,as outras melhorias ou o combate.
 - Preservado ajuste manual do usuário no prefab Mage:empurraoProjetil=1,duracaoEmpurraoProjetil=0,18. Nenhuma edição de prefab/cena/PlayerCombat/Projectile ou purga de buffs antigos nesta etapa. Esta decisão substitui a disponibilidade para ambas as classes documentada no CP37.
 
+## Jogadores por prefab e organização — CP41
+
+- Implementado:ambas as classes passam a ser instanciadas de GameDefinition.mago/guerreiro em todas as fases. Fonte editável única em Assets/Prefabs/Players/Mage.prefab e Warrior.prefab. O objeto antigo nas cenas fornece o spawn e é substituído em runtime;WaveManager e câmera recebem o jogador selecionado,sem alterar as cenas ou seu enquadramento.
+- O prefab Mage personalizado era antigo,tinha apenas PlayerMovement/PlayerCombat e Animator anterior. Configuração completada com os componentes de vida/feedback e referências funcionais de animações/efeitos existentes,sem mudar os ajustes numéricos do usuário (empurrão1/duração0,18). Warrior personalizado preservado e agora explicitamente conectado às definições ativas.
+- Organização implementada:56prefabs movidos por AssetDatabase,GUIDs preservados;92prefabs catalogados,60do jogo sob Assets/Prefabs,32originais externos mantidos nas pastas dos pacotes por escolha do usuário. Categorias Players,Enemies,Spells,Effects,Pickups,Cameras e Archive. Materiais,Controllers,NavMesh e demais assets permanecem nos diretórios originais. Não apagar Generated.
+- Evidências:Edit Mode/idempotência,habilidades das duas classes por Animation Events reais,campanha dos3mapas e regressões de áudio/cura/navegação PASS na cópia isolada. Aplicação no Editor principal confirmada por hash:91prefabs intactos,Mage completado,35arquivos protegidos iguais. Avaliação visual humana e build novo pendentes. [Guia/catálogo](Prefabs/README.md).
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

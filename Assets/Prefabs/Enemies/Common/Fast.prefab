@@ -150,6 +150,9 @@ MonoBehaviour:
   aoReceberDano:
     m_PersistentCalls:
       m_Calls: []
+  aoCurar:
+    m_PersistentCalls:
+      m_Calls: []
   aoMorrer:
     m_PersistentCalls:
       m_Calls: []
@@ -171,9 +174,10 @@ MonoBehaviour:
   raioDeteccao: 60
   raioPerderAlvo: 70
   alcanceAtaque: 1.5
-  dano: 8
-  intervaloAtaque: 1.2
-  atrasoDoGolpe: 0.4
+  dano: 9
+  intervaloAtaque: 0.75
+  atrasoDoGolpe: 0.18
+  versaoDificuldade: 1
   arma: {fileID: 919132149155446097, guid: 218c85a72cc269444bd3be89f2a29c16, type: 3}
   ossoDaMao: handslot.r
   tempoParaSumir: 1.0500001
@@ -280,6 +284,7 @@ MonoBehaviour:
     empurrao: 7
     duracaoEmpurrao: 0.2
     angulo: 100
+    circular: 0
   investida:
     ondaMinima: 4
     aviso: 0.65
@@ -293,6 +298,7 @@ MonoBehaviour:
     largura: 1
     intervaloEntreRogues: 0.35
     variacaoEntreRogues: 0.15
+    repeticoes: 1
   rajada:
     ondaMinima: 5
     cooldown: 7
@@ -300,8 +306,11 @@ MonoBehaviour:
     recuperacao: 0.25
     dano: 12
     abertura: 12
+    quantidade: 3
+    circular: 0
   materialAviso: {fileID: 2100000, guid: 534af0bd8185d8d46946c080e951cdef, type: 2}
   projetilRajada: {fileID: 0}
+  efeitoImpacto: {fileID: 0}
   habilitado: 1
   atrasoInicial: {x: 1, y: 2}
 --- !u!114 &7617688868823750398

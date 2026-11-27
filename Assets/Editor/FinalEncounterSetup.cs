@@ -49,8 +49,8 @@ public static class FinalEncounterSetup
                     if(existing.partida!=w||((i==2)!= (existing.prepararBatalhaFinal||existing.vitoriaAoDerrotar))||(!existing.prepararBatalhaFinal&&existing.elitePrefab==null))throw new InvalidOperationException("Encontro personalizado incompleto; preservado: "+scene.path);
                     report.AppendLine("- Configuracao existente preservada: "+scene.path);continue;
                 }
-                Undo.RecordObject(w,"Configure final encounter");var final=Undo.AddComponent<FinalEncounter>(w.gameObject);final.partida=w;final.prepararBatalhaFinal=i==2;final.avisoPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/EliteArrival.prefab");
-                final.elitePrefab=i==2?null:AssetDatabase.LoadAssetAtPath<EnemyAI>(Folder+(i==0?"/EliteTutorial.prefab":"/EliteGuarnicao.prefab"));final.nomeElite=i==0?"Sentinela da Entrada":"Guardiao da Guarnicao";
+                Undo.RecordObject(w,"Configure final encounter");var final=Undo.AddComponent<FinalEncounter>(w.gameObject);final.partida=w;final.prepararBatalhaFinal=i==2;final.avisoPrefab=PrefabAssets.Load<GameObject>(Folder+"/EliteArrival.prefab");
+                final.elitePrefab=i==2?null:PrefabAssets.Load<EnemyAI>(Folder+(i==0?"/EliteTutorial.prefab":"/EliteGuarnicao.prefab"));final.nomeElite=i==0?"Sentinela da Entrada":"Guardiao da Guarnicao";
                 if(i<2)
                 {
                     var navigation=Objects<ArenaNavigation>(scene).Single(n=>n.enabled);var instance=NavMesh.AddNavMeshData(navigation.dados);
@@ -120,7 +120,7 @@ public static class FinalEncounterSetup
                 {
                     report.AppendLine($"- Preservado {scene.path}: meta{w.Meta},{final.nomeElite},{final.pontosPreferidos.Length} pontos,HP{final.elitePrefab.GetComponent<Vida>().vidaMaxima},velocidade{final.elitePrefab.velocidade},intervalo{final.elitePrefab.intervaloAtaque},prefab{AssetDatabase.GetAssetPath(final.elitePrefab)}.");continue;
                 }
-                Undo.RecordObject(final,"Upgrade stage guardian");final.partida=w;final.elitePrefab=AssetDatabase.LoadAssetAtPath<EnemyAI>(GuardiansFolder+"/"+GuardianAssets[i]+".prefab");
+                Undo.RecordObject(final,"Upgrade stage guardian");final.partida=w;final.elitePrefab=PrefabAssets.Load<EnemyAI>(GuardiansFolder+"/"+GuardianAssets[i]+".prefab");
                 final.nomeElite=GuardianNames[i];final.prepararBatalhaFinal=false;final.vitoriaAoDerrotar=i==2;final.permitirEncerrarTeste=false;
                 var nav=Objects<ArenaNavigation>(scene).Single(n=>n.enabled);var data=NavMesh.AddNavMeshData(nav.dados);
                 try
@@ -146,7 +146,7 @@ public static class FinalEncounterSetup
     }
     static void Guardian(EnemyAI source,int index,Material material,GameObject impact)
     {
-        string path=GuardiansFolder+"/"+GuardianAssets[index]+".prefab";if(AssetDatabase.LoadAssetAtPath<EnemyAI>(path)!=null)return;
+        string path=GuardiansFolder+"/"+GuardianAssets[index]+".prefab";if(PrefabAssets.Load<EnemyAI>(path)!=null)return;
         var scene=EditorSceneManager.NewPreviewScene();
         try
         {
@@ -163,7 +163,7 @@ public static class FinalEncounterSetup
             if(!AssetDatabase.IsValidFolder(GuardiansFolder))throw new InvalidOperationException("Pasta ausente.");
             if(AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath)==null)
             {
-                if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath))throw new IOException("Controller nao copiado: "+controllerPath);
+                if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath))throw new IOException("Controller nao copiado: "+controllerPath);
                 var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
                 foreach(var layer in controller.layers)foreach(var state in layer.stateMachine.states)
                 {
@@ -173,7 +173,7 @@ public static class FinalEncounterSetup
                 EditorUtility.SetDirty(controller);AssetDatabase.SaveAssetIfDirty(controller);
             }
             animator.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);ai.atrasoDoGolpe/=1.25f;
-            Ring(root.transform,material,.55f,2.1f);if(PrefabUtility.SaveAsPrefabAsset(root,path)==null)throw new IOException("Prefab nao salvo: "+path);
+            Ring(root.transform,material,.55f,2.1f);if(PrefabAssets.Save(root,path)==null)throw new IOException("Prefab nao salvo: "+path);
         }
         finally{EditorSceneManager.ClosePreviewScene(scene);}
     }
@@ -185,14 +185,14 @@ public static class FinalEncounterSetup
     }
     static GameObject Warning(Material material)
     {
-        string path=Folder+"/EliteArrival.prefab";var existing=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(existing!=null)return existing;
+        string path=Folder+"/EliteArrival.prefab";var existing=PrefabAssets.Load<GameObject>(path);if(existing!=null)return existing;
         var root=new GameObject("EliteArrival");
-        try{Ring(root.transform,material,1,0.12f);return PrefabUtility.SaveAsPrefabAsset(root,path);}
+        try{Ring(root.transform,material,1,0.12f);return PrefabAssets.Save(root,path);}
         finally{UnityEngine.Object.DestroyImmediate(root);}
     }
     static EnemyAI Elite(EnemyAI source,string name,bool tutorial,Material material)
     {
-        string path=Folder+"/"+name+".prefab";var existing=AssetDatabase.LoadAssetAtPath<EnemyAI>(path);if(existing!=null)return existing;
+        string path=Folder+"/"+name+".prefab";var existing=PrefabAssets.Load<EnemyAI>(path);if(existing!=null)return existing;
         var scene=EditorSceneManager.NewPreviewScene();
         try
         {
@@ -205,7 +205,7 @@ public static class FinalEncounterSetup
             special.habilitado=true;special.pesado.ondaMinima=1;special.pesado.cooldown=tutorial?8:5.5f;special.pesado.preparo=tutorial?1.2f:1;
             special.pesado.dano=tutorial?20:special.pesado.dano*1.3f;special.pesado.alcance=tutorial?2.8f:3.1f;
             Ring(root.transform,material,.55f,2.1f);
-            return PrefabUtility.SaveAsPrefabAsset(root,path).GetComponent<EnemyAI>();
+            return PrefabAssets.Save(root,path).GetComponent<EnemyAI>();
         }
         finally{EditorSceneManager.ClosePreviewScene(scene);}
     }

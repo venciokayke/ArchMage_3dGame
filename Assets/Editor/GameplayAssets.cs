@@ -19,7 +19,7 @@ public static class GameplayAssets
     }
     static HealthPickup Heart()
     {
-        string path=Folder+"/HealthHeart.prefab";var existing=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        string path=Folder+"/HealthHeart.prefab";var existing=PrefabAssets.Load<GameObject>(path);
         if(existing!=null)return existing.GetComponent<HealthPickup>()??throw new InvalidOperationException("HealthHeart existente sem componente; preservado.");
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Folder+"/HeartMesh.asset");
         if(mesh==null)
@@ -46,16 +46,16 @@ public static class GameplayAssets
         {
             root.GetComponent<MeshFilter>().sharedMesh=mesh;root.GetComponent<MeshRenderer>().sharedMaterial=material;
             root.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;root.transform.localScale=Vector3.one*.65f;
-            return PrefabUtility.SaveAsPrefabAsset(root,path).GetComponent<HealthPickup>();
+            return PrefabAssets.Save(root,path).GetComponent<HealthPickup>();
         }
         finally {UnityEngine.Object.DestroyImmediate(root);}
     }
     static GameObject Shot(GameObject source,string name,float scale,float radius,float area,GameObject impact,Color color)
     {
-        string path=Folder+"/"+name+".prefab";var existing=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        string path=Folder+"/"+name+".prefab";var existing=PrefabAssets.Load<GameObject>(path);
         if(existing!=null) {if(existing.GetComponent<Projectile>()==null)throw new InvalidOperationException("Projetil existente invalido: "+path);return existing;}
         string original=AssetDatabase.GetAssetPath(source);if(string.IsNullOrEmpty(original))throw new InvalidOperationException("Fonte de projetil precisa ser prefab real.");
-        var root=PrefabUtility.LoadPrefabContents(original);
+        var root=PrefabAssets.Contents(original);
         try
         {
             root.name=name;root.transform.localScale*=scale;var projectile=root.GetComponent<Projectile>();
@@ -63,16 +63,16 @@ public static class GameplayAssets
             projectile.raio=radius;projectile.raioExplosao=area;projectile.escalaImpacto=area>0?area:1;
             if(impact!=null)projectile.impactoPrefab=impact;
             foreach(var trail in root.GetComponentsInChildren<TrailRenderer>(true))trail.widthMultiplier*=scale;
-            Tint(root,color,name);return PrefabUtility.SaveAsPrefabAsset(root,path);
+            Tint(root,color,name);return PrefabAssets.Save(root,path);
         }
         finally {PrefabUtility.UnloadPrefabContents(root);}
     }
     static GameObject Effect(GameObject source)
     {
-        string path=Folder+"/ArcaneImpact.prefab";var existing=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(existing!=null)return existing;
+        string path=Folder+"/ArcaneImpact.prefab";var existing=PrefabAssets.Load<GameObject>(path);if(existing!=null)return existing;
         if(source==null||string.IsNullOrEmpty(AssetDatabase.GetAssetPath(source)))throw new InvalidOperationException("Efeito de impacto existente nao encontrado.");
-        var root=PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(source));
-        try {root.name="ArcaneImpact";Tint(root,new Color(1,.35f,.12f),"ArcaneImpact");return PrefabUtility.SaveAsPrefabAsset(root,path);}
+        var root=PrefabAssets.Contents(AssetDatabase.GetAssetPath(source));
+        try {root.name="ArcaneImpact";Tint(root,new Color(1,.35f,.12f),"ArcaneImpact");return PrefabAssets.Save(root,path);}
         finally {PrefabUtility.UnloadPrefabContents(root);}
     }
     static void Tint(GameObject root,Color color,string prefix)

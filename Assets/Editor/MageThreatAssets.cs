@@ -19,7 +19,7 @@ public static class MageThreatAssets
         var mesh=source.GetComponentInChildren<MeshFilter>();
         var charge=Effect("ChargedCast",material,true,mesh!=null?mesh.sharedMesh:null);
         var impact=Effect("ExplosiveImpact",material,false,null);
-        string path=Folder+"/EnemyExplosive.prefab";var shot=AssetDatabase.LoadAssetAtPath<Projectile>(path);
+        string path=Folder+"/EnemyExplosive.prefab";var shot=PrefabAssets.Load<Projectile>(path);
         if(shot==null)
         {
             var scene=EditorSceneManager.NewPreviewScene();
@@ -30,16 +30,16 @@ public static class MageThreatAssets
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=material;
                 foreach(var ps in root.GetComponentsInChildren<ParticleSystem>()){var main=ps.main;main.startColor=new Color(1,.4f,.08f);main.startSizeMultiplier*=1.3f;}
                 foreach(var trail in root.GetComponentsInChildren<TrailRenderer>()){trail.startColor=new Color(1,.5f,.1f);trail.endColor=new Color(1,.15f,0,0);trail.widthMultiplier*=1.4f;}
-                if(PrefabUtility.SaveAsPrefabAsset(root,path)==null)throw new InvalidOperationException("Nao salvou projetil explosivo.");
+                if(PrefabAssets.Save(root,path)==null)throw new InvalidOperationException("Nao salvou projetil explosivo.");
             }
             finally{EditorSceneManager.ClosePreviewScene(scene);}
-            shot=AssetDatabase.LoadAssetAtPath<Projectile>(path);
+            shot=PrefabAssets.Load<Projectile>(path);
         }
         return(shot,charge);
     }
     static GameObject Effect(string name,Material material,bool loop,Mesh mesh)
     {
-        string path=Folder+"/"+name+".prefab";var existing=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(existing!=null)return existing;
+        string path=Folder+"/"+name+".prefab";var existing=PrefabAssets.Load<GameObject>(path);if(existing!=null)return existing;
         var root=new GameObject(name);root.layer=2;
         try
         {
@@ -54,7 +54,7 @@ public static class MageThreatAssets
                 var core=new GameObject("ChargeCore");core.layer=2;core.transform.SetParent(root.transform,false);core.transform.localScale=Vector3.one*.3f;core.AddComponent<MeshFilter>().sharedMesh=mesh;core.AddComponent<MeshRenderer>().sharedMaterial=material;
             }
             if(!loop)root.AddComponent<TimedEffect>().duracao=1;
-            return PrefabUtility.SaveAsPrefabAsset(root,path);
+            return PrefabAssets.Save(root,path);
         }
         finally{UnityEngine.Object.DestroyImmediate(root);}
     }

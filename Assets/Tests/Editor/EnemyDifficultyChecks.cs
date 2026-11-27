@@ -12,7 +12,7 @@ public static class EnemyDifficultyChecks
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Use copia batch.");
-        var protectedPaths=GameplayBalanceSetup.Scenes.SelectMany(p=>new[]{p,p+".meta"}).Concat(new[]{"Assets/Scenes/MainMenu.unity","Assets/Prefabs/Warrior.prefab","ProjectSettings/EditorBuildSettings.asset",HealingSetup.HeartPath,"Assets/Generated/ContinuousSurvival/Tutorial.asset","Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"}).ToArray();
+        var protectedPaths=GameplayBalanceSetup.Scenes.SelectMany(p=>new[]{p,p+".meta"}).Concat(new[]{"Assets/Scenes/MainMenu.unity","Assets/Prefabs/Players/Warrior.prefab","ProjectSettings/EditorBuildSettings.asset",HealingSetup.HeartPath,"Assets/Generated/ContinuousSurvival/Tutorial.asset","Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"}).ToArray();
         var protectedFiles=protectedPaths.ToDictionary(p=>p,File.ReadAllBytes);
         var normalPaths=new List<string>();var guardianPaths=new List<string>();
         foreach(string path in GameplayBalanceSetup.Scenes)
@@ -24,7 +24,7 @@ public static class EnemyDifficultyChecks
         var paths=normalPaths.Concat(guardianPaths).ToArray();
         var before=paths.Select(p=>
         {
-            var ai=AssetDatabase.LoadAssetAtPath<EnemyAI>(p);var animator=ai.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
+            var ai=PrefabAssets.Load<EnemyAI>(p);var animator=ai.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
             return(path:p,hp:ai.GetComponent<Vida>().vidaMaxima,speed:ai.velocidade,weapon:AssetDatabase.GetAssetPath(ai.arma),scale:ai.transform.localScale,avatar:AssetDatabase.GetAssetPath(animator.avatar),controller:AssetDatabase.GetAssetPath(controller),special:StableJson(ai.GetComponent<EnemySpecialAttack>()),agent:StableJson(ai.GetComponent<UnityEngine.AI.NavMeshAgent>()),body:StableJson(ai.GetComponent<CharacterController>()),states:States(controller),clips:controller.animationClips.Where(c=>!string.IsNullOrEmpty(AssetDatabase.GetAssetPath(c))).Select(AssetDatabase.GetAssetPath).Distinct().ToDictionary(c=>c,File.ReadAllBytes));
         }).ToArray();
         var metas=paths.Concat(before.Select(p=>p.controller)).Select(p=>p+".meta").Distinct().ToDictionary(p=>p,File.ReadAllBytes);
@@ -32,7 +32,7 @@ public static class EnemyDifficultyChecks
         var report=new System.Text.StringBuilder("# Balanceamento CP35 — Edit Mode\n\n");
         for(int i=0;i<paths.Length;i++)
         {
-            var old=before[i];var ai=AssetDatabase.LoadAssetAtPath<EnemyAI>(paths[i]);var animator=ai.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
+            var old=before[i];var ai=PrefabAssets.Load<EnemyAI>(paths[i]);var animator=ai.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
             Assert(ai.versaoDificuldade==(i==2?2:i==5?3:i<3?1:2)&&ai.moverAoAtacar&&ai.dano==new[]{12,9,10,16,14,13}[i]&&Mathf.Approximately(ai.intervaloAtaque,new[]{.95f,.75f,1.8f,.9f,.75f,1.8f}[i]),"Cadencia/dano/movimento divergentes: "+paths[i]);
             Assert(ai.GetComponent<Vida>().vidaMaxima==(i<3?old.hp:EnemyDifficultySetup.GuardianHealth[i-3])&&ai.velocidade==old.speed&&AssetDatabase.GetAssetPath(ai.arma)==old.weapon&&ai.transform.localScale==old.scale&&AssetDatabase.GetAssetPath(animator.avatar)==old.avatar&&AssetDatabase.GetAssetPath(controller)==old.controller,"Vida/identidade/prefab alterado indevidamente: "+paths[i]);
             var skill=ai.GetComponent<EnemySpecialAttack>();

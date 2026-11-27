@@ -1,5 +1,8 @@
 # Guerreiro e Mage inimigo — CP34/35
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 Unity2022.3.62f3/URP. CP34 adiciona defesa ofensiva ao Guerreiro jogável; CP35 reduz a pressão do Mage inimigo e acrescenta explosivo carregado. Mago jogador,HPs750/650/1800,metas15/30/50,quantidades,arena,câmera,buffs e portas preservados.
 
 ## Aplicar no Editor
@@ -46,7 +49,7 @@ Configurar em EnemySpecialAttack > explosivo:habilitado,preparo,recuperacao,cool
 
 ## Assets e arquivos
 
-Novos assets `Assets/Generated/MageThreats/`: ChargedCast.prefab (loop/núcleo mesh real do projétil),EnemyExplosive.prefab (variant do projétil real inimigo),ExplosiveImpact.prefab (burst temporário) e ExplosiveAmber.mat (derivado do material URP existente EliteGold). Carga e impacto limitados40partículas por sistema;impacto32 por disparo;nenhuma luz dinâmica ou asset externo. Materiais/clipes originais KayKit não alterados. Carga instanciada uma vez por preparo,sem instanciações por frame.
+Prefabs ChargedCast e ExplosiveImpact em `Assets/Prefabs/Effects/Enemies/`;EnemyExplosive em `Assets/Prefabs/Spells/Enemies/`. Material ExplosiveAmber.mat permanece em `Assets/Generated/MageThreats/`,derivado do material URP existente EliteGold. Carga e impacto limitados40partículas por sistema;impacto32 por disparo;nenhuma luz dinâmica ou asset externo. Materiais/clipes originais KayKit não alterados. Carga instanciada uma vez por preparo,sem instanciações por frame.
 
 CP34: PlayerMelee,PlayerMeleeChecks,CombatExpansionChecks. CP35: EnemySpecialAttack,EnemyDifficultySetup,FinalEncounterSetup,novo MageThreatAssets.cs/.meta,EnemyDifficultyChecks,FinalEncounterChecks e ampliação CombatExpansionChecks. Guias,DESENVOLVIMENTO,GDD_Notes e relatórios atualizados. Configurações locais de cenas/12assets CP33/Warrior preservadas fora dos commits.
 

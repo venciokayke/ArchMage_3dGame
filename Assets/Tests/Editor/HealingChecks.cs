@@ -21,7 +21,7 @@ public static class HealingChecks
     public static void EditChecks()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Use copia batch.");
-        var protectedPaths=new[]{"Assets/Prefabs/Warrior.prefab","Assets/Scenes/MainMenu.unity","ProjectSettings/EditorBuildSettings.asset","Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"};
+        var protectedPaths=new[]{"Assets/Prefabs/Players/Warrior.prefab","Assets/Scenes/MainMenu.unity","ProjectSettings/EditorBuildSettings.asset","Assets/Generated/ContinuousSurvival/Guarnicao.asset","Assets/Generated/ContinuousSurvival/Patio.asset"};
         var files=protectedPaths.ToDictionary(p=>p,File.ReadAllBytes);
         var snapshots=GameplayBalanceSetup.Scenes.Select(path=>
         {
@@ -38,7 +38,7 @@ public static class HealingChecks
             Assert(saved.poses.All(p=>poses.TryGetValue(p.Key,out var value)&&value==p.Value)&&saved.rotation==camera.transform.rotation&&saved.lens==JsonUtility.ToJson(camera.m_Lens),"Mapa/camera alterado.");
             Assert(saved.enemies.SequenceEqual(new[]{w.basico,w.rapido,w.distante}.Select(AssetDatabase.GetAssetPath))&&saved.nav.SequenceEqual(roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>(true)).Where(n=>n.enabled).Select(n=>AssetDatabase.GetAssetPath(n.dados))),"Prefabs inimigos/NavMesh alterados.");
         }
-        var heart=AssetDatabase.LoadAssetAtPath<HealthPickup>(HealingSetup.HeartPath);
+        var heart=PrefabAssets.Load<HealthPickup>(HealingSetup.HeartPath);
         Assert(AssetDatabase.AssetPathToGUID(HealingSetup.HeartPath)==heartGuid&&heart.GetComponentInChildren<ParticleSystem>()!=null&&heart.GetComponentsInChildren<Collider>(true).Length==0&&heart.GetComponent<Projectile>()==null,"GUID,particulas ou colisao incorretos.");
         var after=GameplayBalanceSetup.Scenes.Concat(new[]{HealingSetup.HeartPath,HealingSetup.FeedbackPath}).ToDictionary(p=>p,File.ReadAllBytes);HealingSetup.Prepare();
         Assert(after.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&files.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key))),"Idempotencia ou arquivos protegidos alterados.");
@@ -72,10 +72,10 @@ public static class HealingChecks
         RenderSettings.skybox=null;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.4f,.4f,.45f);
         var camera=new GameObject("Preview camera").AddComponent<Camera>();camera.tag="MainCamera";camera.transform.SetPositionAndRotation(Vector3.up-angle*Vector3.forward*15,angle);camera.orthographic=true;camera.orthographicSize=3;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.025f,.035f,.05f);
         var light=new GameObject("Preview light").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.2f;light.transform.rotation=Quaternion.Euler(40,-30,0);
-        var actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath));actor.transform.position=Vector3.zero;
+        var actor=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(prefabPath));actor.transform.position=Vector3.zero;
         var anim=actor.GetComponent<Animator>();var idle=anim.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.IndexOf("Idle",StringComparison.OrdinalIgnoreCase)>=0);if(idle!=null)idle.SampleAnimation(actor,0);
-        var heart=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HealingSetup.HeartPath));heart.transform.position=new Vector3(-1.3f,.8f,0);heart.transform.rotation=angle;
-        var feedback=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HealingSetup.FeedbackPath));feedback.GetComponent<HealingFeedback>().Mostrar(actor.transform,10);feedback.GetComponent<HealingFeedback>().texto.transform.parent.rotation=angle;
+        var heart=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(HealingSetup.HeartPath));heart.transform.position=new Vector3(-1.3f,.8f,0);heart.transform.rotation=angle;
+        var feedback=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(HealingSetup.FeedbackPath));feedback.GetComponent<HealingFeedback>().Mostrar(actor.transform,10);feedback.GetComponent<HealingFeedback>().texto.transform.parent.rotation=angle;
         foreach(var ps in UnityEngine.Object.FindObjectsOfType<ParticleSystem>())ps.Simulate(.2f,true,true,true);Canvas.ForceUpdateCanvases();
         var target=new RenderTexture(1440,1000,24);var texture=new Texture2D(1440,1000,TextureFormat.RGB24,false);var old=RenderTexture.active;
         try

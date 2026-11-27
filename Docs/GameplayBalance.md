@@ -1,5 +1,8 @@
 # Ritmo das fases, corações e Cadência Explosiva — CP25/26
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 Atualização solicitada em24/11/2026. Substitui a regra CP24 de cinco ondas iguais nos três mapas. Não reconstrói mapas, não altera câmera, IA ou ataques especiais dos inimigos.
 
 ## Aplicar no Editor
@@ -40,7 +43,7 @@ Ao confirmar uma melhoria, o jogador retoma movimento, mira, dash e combate. Os 
 - Cura20 HP ao aproximar-se a1,25m, sem ultrapassar máximo; não consome com vida cheia e não revive morto.
 - Posição amostrada no NavMesh; visual flutua e acompanha a câmera. Sem collider/Rigidbody para não atrapalhar movimento, projéteis ou navegação.
 - Paredes impedem coleta. Pausa manual e seleção de buff suspendem coleta/expiração. Tempo de vida45s de gameplay ativo.
-- Cura, alcance e duração configuráveis em Assets/Generated/GameplayBalance/HealthHeart.prefab. Chance configurável por mapa em WaveManager.chanceCoracao. Corações não recolhidos ficam na cena anterior; não persistem entre mapas.
+- Cura, alcance e duração configuráveis em Assets/Prefabs/Pickups/HealthHeart.prefab. Chance configurável por mapa em WaveManager.chanceCoracao. Corações não recolhidos ficam na cena anterior; não persistem entre mapas.
 - Malha de coração própria, pequena e low poly, porque o catálogo KayKit importado não contém coração. Não utiliza recurso externo nem modifica modelos KayKit.
 
 ## Mago

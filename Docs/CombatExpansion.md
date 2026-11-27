@@ -1,5 +1,8 @@
 # Expansão do combate e buffs
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 Unity 2022.3.62f3 / URP. A implementação amplia os componentes existentes. Não há pacote novo, alteração de câmera, reconstrução da arena ou mudança na composição das cinco ondas. A IA coletiva e o Sprint/Stamina encontrados no projeto foram preservados; não foram adicionados buffs de Stamina.
 
 ## Aplicar na partida existente

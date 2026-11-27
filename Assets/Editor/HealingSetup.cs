@@ -9,8 +9,8 @@ using UnityEngine.SceneManagement;
 public static class HealingSetup
 {
     public const string Folder="Assets/Generated/HealingFeedback";
-    public const string HeartPath=GameplayAssets.Folder+"/HealthHeart.prefab";
-    public const string FeedbackPath=Folder+"/HealingCollect.prefab";
+    public const string HeartPath="Assets/Prefabs/Pickups/HealthHeart.prefab";
+    public const string FeedbackPath="Assets/Prefabs/Effects/Healing/HealingCollect.prefab";
     public static void PrepareBatch()
     {
         if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-underdog-confirm-healing"))throw new InvalidOperationException("Batch requer confirmacao explicita.");
@@ -67,7 +67,7 @@ public static class HealingSetup
                 else if(w.coracaoPrefab!=heart)report.AppendLine("- Pickup personalizado preservado: "+AssetDatabase.GetAssetPath(w.coracaoPrefab));
                 report.AppendLine("- Chance preservada: "+w.chanceCoracao+".");
             }
-            report.AppendLine("\nPrefabs: `"+HeartPath+"`, `"+FeedbackPath+"`. Warrior do usuario preservado em Assets/Prefabs/Warrior.prefab; nao e inimigo. Sem AudioClip importado no inventario atual. Esta execucao configura somente o projeto aberto; nao copiar cenas da verificacao sobre edicoes manuais.");
+            report.AppendLine("\nPrefabs: `"+HeartPath+"`, `"+FeedbackPath+"`. Warrior do usuario preservado em Assets/Prefabs/Players/Warrior.prefab; nao e inimigo. Sem AudioClip importado no inventario atual. Esta execucao configura somente o projeto aberto; nao copiar cenas da verificacao sobre edicoes manuais.");
             Directory.CreateDirectory("Docs/LevelDesign");File.WriteAllText("Docs/LevelDesign/HealingPrefabs.md",report.ToString());
             Debug.Log("PASS Healing setup: prefab25HP, feedback, inimigos existentes reutilizados, chance/progressao preservadas. Backup: "+backup);
         }
@@ -77,7 +77,7 @@ public static class HealingSetup
     public static HealthPickup CreateAssets(PlayerCombat mage)
     {
         if(!AssetDatabase.IsValidFolder(Folder))AssetDatabase.CreateFolder("Assets/Generated","HealingFeedback");
-        var feedback=AssetDatabase.LoadAssetAtPath<HealingFeedback>(FeedbackPath);
+        var feedback=PrefabAssets.Load<HealingFeedback>(FeedbackPath);
         var green=Material("HealGreen",new Color(.25f,1,.45f),true);
         var red=Material("HeartGlow",new Color(1,.09f,.22f),false);
         var sparkle=Material("DropSparkle",new Color(1,.3f,.45f),true);
@@ -92,20 +92,20 @@ public static class HealingSetup
                 var label=GameInterface.Text(canvas.transform,"+25 HP",52,Vector2.zero,Vector2.one);label.color=new Color(.55f,1,.65f);label.fontStyle=FontStyle.Bold;
                 var outline=label.gameObject.AddComponent<UnityEngine.UI.Outline>();outline.effectColor=new Color(.02f,.08f,.03f,.9f);outline.effectDistance=new Vector2(2,-2);
                 effect.GetComponent<HealingFeedback>().texto=label;effect.GetComponent<HealingFeedback>().versaoVisual=1;
-                feedback=PrefabUtility.SaveAsPrefabAsset(effect,FeedbackPath).GetComponent<HealingFeedback>();
+                feedback=PrefabAssets.Save(effect,FeedbackPath).GetComponent<HealingFeedback>();
             }
             finally{UnityEngine.Object.DestroyImmediate(effect);}
         }
         else if(feedback.versaoVisual<1)
         {
-            var effect=PrefabUtility.LoadPrefabContents(FeedbackPath);
-            try{AjustarCura(effect.GetComponentInChildren<ParticleSystem>());effect.GetComponent<HealingFeedback>().versaoVisual=1;feedback=PrefabUtility.SaveAsPrefabAsset(effect,FeedbackPath).GetComponent<HealingFeedback>();}
+            var effect=PrefabAssets.Contents(FeedbackPath);
+            try{AjustarCura(effect.GetComponentInChildren<ParticleSystem>());effect.GetComponent<HealingFeedback>().versaoVisual=1;feedback=PrefabAssets.Save(effect,FeedbackPath).GetComponent<HealingFeedback>();}
             finally{PrefabUtility.UnloadPrefabContents(effect);}
         }
-        var existing=AssetDatabase.LoadAssetAtPath<HealthPickup>(HeartPath);
+        var existing=PrefabAssets.Load<HealthPickup>(HeartPath);
         if(existing==null)existing=GameplayAssets.Create(mage).heart;
         if(existing.versaoVisual>=1&&existing.efeitoColeta!=null)return existing;
-        var root=PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(existing));
+        var root=PrefabAssets.Contents(AssetDatabase.GetAssetPath(existing));
         try
         {
             var item=root.GetComponent<HealthPickup>();
@@ -117,7 +117,7 @@ public static class HealingSetup
             }
             if(item.efeitoColeta==null)item.efeitoColeta=feedback;
             foreach(var t in root.GetComponentsInChildren<Transform>(true))t.gameObject.layer=2;
-            return PrefabUtility.SaveAsPrefabAsset(root,HeartPath).GetComponent<HealthPickup>();
+            return PrefabAssets.Save(root,HeartPath).GetComponent<HealthPickup>();
         }
         finally{PrefabUtility.UnloadPrefabContents(root);AssetDatabase.SaveAssets();}
     }

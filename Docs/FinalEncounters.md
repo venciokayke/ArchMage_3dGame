@@ -1,5 +1,8 @@
 # Elites, chaves e preparação final — CP30
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 **Histórico CP30. A configuração atual CP32 usa Warrior/Rogue/Mage e vitória após Mage. Consulte [Guardiões por fase](StageGuardians.md); o modo de preparação final descrito abaixo foi substituído.**
 
 Referência CP29 `b609608`, Unity2022.3.62f3. Usuário confirmou **15/30/50**, preservando balanceamento CP28, e reduziu coração de20% para **10%**. Cura25HP, regeneração, efeitos e prefabs CP29 permanecem.
@@ -32,7 +35,7 @@ Variants do **Warrior inimigo existente**, com mesmo rig/Animator/ataques/Hit/De
 | Cooldown pesado | 8s | 5,5s |
 | Alcance pesado | 2,8m | 3,1m |
 
-Prefabs `Assets/Generated/FinalEncounters/EliteTutorial.prefab` e `EliteGuarnicao.prefab`. Editar Vida/EnemyAI/EnemySpecialAttack no Inspector. Tutorial deliberadamente mais acessível; guarnição aumenta pressão/alcance/frequência, sem novo boss ou IA. Escala/cápsula/agente ajustados moderadamente. Material/partículas douradas próprias identificam elite; HUD mostra nome e HP real.
+Prefabs `Assets/Prefabs/Enemies/Elites/EliteTutorial.prefab` e `EliteGuarnicao.prefab`. Editar Vida/EnemyAI/EnemySpecialAttack no Inspector. Tutorial deliberadamente mais acessível; guarnição aumenta pressão/alcance/frequência, sem novo boss ou IA. Escala/cápsula/agente ajustados moderadamente. Material/partículas douradas próprias identificam elite; HUD mostra nome e HP real.
 
 ## Spawn e recuperação
 

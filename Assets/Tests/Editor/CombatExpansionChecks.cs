@@ -214,7 +214,7 @@ public static class CombatExpansionChecks
         Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();
         skill.rajada.circular=true;skill.rajada.quantidade=12;skill.rajada.preparo=.85f;skill.rajada.dano=19;
-        enemy.projetil=AssetDatabase.LoadAssetAtPath<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
+        enemy.projetil=PrefabAssets.Load<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
         end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;Assert(skill.Preparando,"Nova nao preparou.");
         warning=(GameObject)Get(skill,"warning");Assert(warning!=null&&warning.activeSelf,"Nova sem aviso.");before=enemy.transform.position;
         GamePause.Definir(true);float realEnd=Time.unscaledTime+.2f;while(Time.unscaledTime<realEnd)yield return null;
@@ -253,7 +253,7 @@ public static class CombatExpansionChecks
         Fixture(EnemyAI.Comportamento.Guerreiro,Vector3.forward*3,Vector3.zero);
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
         var mageCombat=player.gameObject.AddComponent<PlayerCombat>();mageCombat.enabled=false;mageCombat.danoPrimario=10;
-        mageCombat.projectilePrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");mageCombat.spellSpawnPoint=Item("Mage cast point",Vector3.up*1.1f).transform;
+        mageCombat.projectilePrefab=PrefabAssets.Load<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");mageCombat.spellSpawnPoint=Item("Mage cast point",Vector3.up*1.1f).transform;
         int casts=UnderdogAudio.Instance!=null?UnderdogAudio.Instance.Count(AudioCue.MageCast):0;
         int impacts=UnderdogAudio.Instance!=null?UnderdogAudio.Instance.Count(AudioCue.MagicImpact):0;
         Set(enemy,"momentoDoGolpe",Time.time+10);EmitMelee(mageCombat,null);
@@ -299,7 +299,7 @@ public static class CombatExpansionChecks
 
         Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
-        var explosivePrefab=AssetDatabase.LoadAssetAtPath<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");
+        var explosivePrefab=PrefabAssets.Load<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");
         var extraCollider=new GameObject("Player second collider");extraCollider.transform.SetParent(player,false);extraCollider.AddComponent<SphereCollider>().center=Vector3.up;
         var explosiveShot=UnityEngine.Object.Instantiate(explosivePrefab,player.position+Vector3.back*4+Vector3.up*1.1f,Quaternion.identity);explosiveShot.Configurar(enemy.transform,20,8,true);Physics.SyncTransforms();explosiveShot.Avancar(1);explosiveShot.Avancar(1);
         Assert(player.GetComponent<Vida>().VidaAtual==80,"Explosivo direto/area/colliders nao podem duplicar dano.");
@@ -310,8 +310,8 @@ public static class CombatExpansionChecks
     }
     static void ConfigureExplosive(EnemySpecialAttack skill)
     {
-        skill.GetComponent<EnemyAI>().projetil=AssetDatabase.LoadAssetAtPath<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
-        skill.explosivo.habilitado=true;skill.explosivo.projetil=AssetDatabase.LoadAssetAtPath<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");skill.explosivo.carga=AssetDatabase.LoadAssetAtPath<GameObject>(MageThreatAssets.Folder+"/ChargedCast.prefab");
+        skill.GetComponent<EnemyAI>().projetil=PrefabAssets.Load<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
+        skill.explosivo.habilitado=true;skill.explosivo.projetil=PrefabAssets.Load<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");skill.explosivo.carga=PrefabAssets.Load<GameObject>(MageThreatAssets.Folder+"/ChargedCast.prefab");
         skill.rajada.circular=true;skill.rajada.quantidade=8;skill.rajada.preparo=1;skill.rajada.recuperacao=.65f;skill.rajada.cooldown=8;skill.rajada.dano=10;
     }
     static void EmitMelee(PlayerCombat combat,PlayerMelee melee)
