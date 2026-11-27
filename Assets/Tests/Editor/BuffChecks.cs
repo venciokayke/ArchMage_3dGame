@@ -60,7 +60,7 @@ public static class BuffChecks
         var body=actor.GetComponent<CharacterController>();body.height=2;body.radius=0.4f;body.center=Vector3.up;
         controller=new AnimatorController();controller.AddLayer("Base Layer");controller.layers[0].stateMachine.AddState("Ranged_Magic_Raise");
         actor.GetComponent<Animator>().runtimeAnimatorController=controller;
-        var combat=actor.AddComponent<PlayerCombat>();combat.cajado=Item("Staff",Vector3.zero).transform;combat.spellSpawnPoint=combat.cajado;
+        var combat=actor.AddComponent<PlayerCombat>();combat.empurraoProjetil=1;combat.cajado=Item("Staff",Vector3.zero).transform;combat.spellSpawnPoint=combat.cajado;
         combat.projectilePrefab=Item("Shot template",Vector3.right*40);combat.projectilePrefab.SetActive(false);
         actor.SetActive(true);
         var template=Item("Enemy template",Vector3.right*30);template.SetActive(false);
@@ -112,8 +112,8 @@ public static class BuffChecks
         Apply(buffs,TipoBuff.ConjuracaoRapida,9);Apply(buffs,TipoBuff.ConjuracaoRapida,10);
         Assert(Mathf.Abs(combat.cooldown-0.4f)<0.001f,"Limite de reducao de cooldown deve ser respeitado.");
         float projectilePush=combat.empurraoProjetil;
-        Apply(buffs,TipoBuff.Impacto,11);
-        Assert(Mathf.Approximately(combat.empurraoProjetil,projectilePush*1.2f)&&Mathf.Abs(combat.explosao.empurrao-16.2f)<.01f,"Impacto deve ampliar projeteis e combinar aditivamente com explosao.");
+        Assert(buffs.RecompensarGuardiao(false)&&buffs.Acumulos(TipoBuff.Impacto)==0&&Mathf.Approximately(combat.empurraoProjetil,projectilePush)&&Mathf.Abs(combat.explosao.empurrao-13.8f)<.01f,"Mago nao deve receber Impacto nem aumentar empurrao pela recompensa do guardiao.");
+        Assert(buffs.Oferecer(11)&&!buffs.Ofertas.Any(d=>d.tipo==TipoBuff.Impacto),"Impacto nao pode aparecer nas cartas do Mago.");buffs.Cancelar();
         float regeneration=player.regeneracaoPorSegundo,delay=player.atrasoRegeneracao;
         Apply(buffs,TipoBuff.Regeneracao,12);Assert(Mathf.Approximately(player.regeneracaoPorSegundo,regeneration+1),"Regeneracao deve somar1HPs sobre a base.");
         Apply(buffs,TipoBuff.Regeneracao,13);buffs.bonusRegeneracaoMaximo=2.5f;Apply(buffs,TipoBuff.Regeneracao,14);
@@ -127,7 +127,8 @@ public static class BuffChecks
         var blade=player.gameObject.AddComponent<PlayerMelee>();combat=player.GetComponent<PlayerCombat>();buffs=manager.melhorias;buffs.Inicializar(player,manager);
         float reach=blade.alcance,heavy=blade.alcancePesado,area=combat.explosao.raio,push=blade.empurraoPrimario;
         Assert(buffs.RecompensarGuardiao(true)&&Mathf.Approximately(blade.alcance,reach*1.2f)&&!combat.TiroExplosivoHabilitado,"Warrior deve receber alcance em vez de magia.");
-        Apply(buffs,TipoBuff.AlcanceLamina,1);Apply(buffs,TipoBuff.AlcanceLamina,2);Apply(buffs,TipoBuff.Impacto,3);
+        Apply(buffs,TipoBuff.AlcanceLamina,1);Apply(buffs,TipoBuff.AlcanceLamina,2);
+        Assert(buffs.RecompensarGuardiao(false)&&buffs.Acumulos(TipoBuff.Impacto)==1,"Guerreiro deve continuar recebendo Impacto.");
         Apply(buffs,TipoBuff.Regeneracao,4);
         Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.alcancePesado,heavy*1.6f)&&Mathf.Approximately(combat.explosao.raio,area*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f),"Alcance/impacto melee devem partir da base e respeitar acumulos.");
         var hit=Item("Blade range target",Vector3.forward*(reach*1.4f));var hitLife=hit.AddComponent<Vida>();hit.AddComponent<CapsuleCollider>().center=Vector3.up;Physics.SyncTransforms();

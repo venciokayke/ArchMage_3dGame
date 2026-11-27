@@ -144,7 +144,7 @@ public class PlayerBuffs : MonoBehaviour
     }
 
     bool Disponivel(DefinicaoBuff d)=>acumulos[(int)d.tipo]<Mathf.Max(1,d.maxAcumulos)&&
-        (d.tipo!=TipoBuff.ProjetilExplosivo||(combat!=null&&!combat.CorpoACorpo))&&(d.tipo!=TipoBuff.AlcanceLamina||melee!=null);
+        (d.tipo!=TipoBuff.ProjetilExplosivo||(combat!=null&&!combat.CorpoACorpo))&&((d.tipo!=TipoBuff.AlcanceLamina&&d.tipo!=TipoBuff.Impacto)||melee!=null);
     public bool RecompensarGuardiao(bool primeiro)
     {
         if(!initialized||Pendente||player.Vida.EstaMorto)return false;

@@ -178,6 +178,11 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Planejado/pendente:audição humana no Editor/build,Profiler de25agentes e leitura dos5sliders. Mapas/câmera/NavMesh/Warrior personalizado/metas15/30/50/cura/buffs/guardiões/persistência preservados. GDD final não produzido.
 - Evidências CP39:Edit/Play automatizados com Mixer obrigatório PASS (cinco volumes em dB/roteamento real/sem Master duplicado),regressões de combate/cura/buffs/navegação e campanha das duas classes PASS. Build Windows64 reconstruído com Mixer:0erros/10avisos legados ou headless,aproximadamente133,7MiB totais/11,5MiB atribuídos ao áudio. Build não executado;compilação/estado das fontes não confirmam qualidade sonora nem desempenho em hardware.
 
+## Restrição do buff Impacto — CP40
+
+- Implementado:Impacto é exclusivo do Guerreiro nas novas cartas e recompensas automáticas. Mago usa a alternativa válida já prevista no catálogo para a recompensa do segundo guardião;normalmente Poder Arcano,se disponível. Não foram alterados efeitos/acúmulos do Guerreiro,as outras melhorias ou o combate.
+- Preservado ajuste manual do usuário no prefab Mage:empurraoProjetil=1,duracaoEmpurraoProjetil=0,18. Nenhuma edição de prefab/cena/PlayerCombat/Projectile ou purga de buffs antigos nesta etapa. Esta decisão substitui a disponibilidade para ambas as classes documentada no CP37.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

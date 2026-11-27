@@ -5,7 +5,7 @@ Os dois primeiros guardiões concedem uma melhoria automática ao jogador vivo e
 | Guardião | Coração | Melhoria automática |
 |---|---:|---|
 | Warrior, tutorial UnderdogSurvival | 50 HP | Mago: Cadência Explosiva existente; Guerreiro: Lâmina Longa |
-| Rogue, DungeonGuarnicao | 100 HP | Impacto, para ambas as classes |
+| Rogue, DungeonGuarnicao | 100 HP | Guerreiro: Impacto; Mago: primeira outra melhoria válida do catálogo (normalmente Poder Arcano) |
 | Mage, PatioRuinas | Sem recompensa adicional desta etapa | Vitória existente preservada |
 
 Se a melhoria já atingiu seu limite, o jogador recebe a primeira outra opção válida do catálogo. Isso preserva limites e exclusividade por classe. Com os defaults há opções suficientes durante toda a campanha; se um catálogo personalizado esgotar todos os limites, um diagnóstico avisa que não existe melhoria disponível, sem bloquear a chave ou a partida.
@@ -15,7 +15,7 @@ O aviso no alto da tela mostra “Guardião derrotado — melhoria recebida!”,
 ## Buffs durante o combate
 
 - Lâmina Longa: +20% de alcance do combo, giro e golpe pesado, só para Guerreiro. Até 3 acúmulos; teto global padrão +60%. Aumenta a detecção/raio efetivo e os efeitos que já usam esse raio; não modifica modelos/ossos KayKit.
-- Impacto: +20% de força de knockback, até 3 acúmulos. Aplica ao combo/primário mágico e habilidades que já empurram. No circular/explosão soma o bônus do buff de explosão ao de Impacto, respeitando o teto compartilhado padrão +60%. Não reduz cooldown de empurrão nem remove a proteção dos especiais telegrafados CP36.
+- Impacto (exclusivo do Guerreiro desde CP40): +20% de força de knockback, até 3 acúmulos. Aplica ao combo e habilidades que já empurram. No circular soma o bônus do buff de habilidade secundária ao de Impacto, respeitando o teto compartilhado padrão +60%. Não reduz cooldown de empurrão nem remove a proteção dos especiais telegrafados CP36. Não aparece nas cartas nem nas novas recompensas automáticas do Mago;empurrão base configurado manualmente não foi alterado.
 - Resistência: reaproveitada, -10% de dano recebido por acúmulo, com os limites anteriores. Sem segundo sistema de mitigação.
 - Regeneração (CP38): +1 HP/s à regeneração existente de ambas as classes, até 3 acúmulos e bônus máximo padrão +3 HP/s. Com a base atual3HP/s,atinge6HP/s. Preserva atraso atual5s após dano;novo hit reinicia o atraso,pausa/seleção/morte suspendem a cura e vida máxima continua sendo o limite. Aparece nas cartas/HUD com ícone próprio,persiste entre mapas e é removida no reinício. Configurável em PlayerBuffs.catalogo e bonusRegeneracaoMaximo;PlayerHp continua dono da cura,sem outra rotina de regeneração.
 
