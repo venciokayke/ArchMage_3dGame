@@ -27,6 +27,8 @@ O comando cria backups em `UserSettings/UnderdogBackups/Healing_*`, melhora o pr
 
 ## Assets e prefabs
 
+Atualização CP37: os guardiões Warrior do tutorial e Rogue da Guarnição agora deixam um único coração garantido de50/100HP,independente da chance10% dos comuns25HP e da chave. Reutiliza o mesmo prefab/feedback,alterando apenas a instância. Também concedem bônus automático por classe,com nome/efeito visíveis sem pausa. [Recompensas,parâmetros e testes](GuardianRewards.md).
+
 Reutilizados: HeartMesh/HealthHeart já existentes em Generated/GameplayBalance e os inimigos variants `Assets/Generated/UnderdogSurvival/Melee.prefab`, `Fast.prefab`, `Ranged.prefab`. Novo prefab `Assets/Generated/HealingFeedback/HealingCollect.prefab` reúne texto world-space e partículas; materiais URP próprios na mesma pasta. Nenhum asset original KayKit modificado. Garrafas KayKit foram encontradas, mas o coração já existente dá leitura mais direta sem trocar o modelo.
 
 O `Assets/Prefabs/Warrior.prefab` do usuário é o Guerreiro jogável, preservado. A definição de classe ainda utiliza o Warrior já configurado em Generated/VisualPolish; não substituir automaticamente um pelo outro. O relatório `Docs/LevelDesign/HealingPrefabs.md` relaciona referências reais verificadas.

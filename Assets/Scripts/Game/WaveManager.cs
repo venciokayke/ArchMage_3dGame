@@ -322,7 +322,12 @@ public class WaveManager : MonoBehaviour
         {
             if(enemy==null||!registros.TryGetValue(enemy,out var r)||r.contado||r.vida==null||!r.vida.EstaMorto||Situacao==Estado.Derrota||Situacao==Estado.Vitoria||Situacao==Estado.Inicio)return;
             r.contado=true;vivos.Remove(enemy);
-            if(r.especial) {EliminadosEspeciais++;DroparCoracao(enemy.transform.position);return;}
+            if(r.especial)
+            {
+                EliminadosEspeciais++;var final=GetComponent<FinalEncounter>();
+                if(final==null||final.EliteAtual!=enemy||final.CuraGarantida<=0)DroparCoracao(enemy.transform.position);
+                return;
+            }
         }
         else if(Situacao!=Estado.Jogando)return;
         Eliminados++;ultimaEliminacao=enemy.transform.position;
@@ -332,8 +337,15 @@ public class WaveManager : MonoBehaviour
     void DroparCoracao(Vector3 origem)
     {
         if(coracaoPrefab==null||chanceCoracao<=0||(chanceCoracao<1&&Random.value>=chanceCoracao))return;
-        if(HealthPickup.PosicaoSegura(origem,out var posicao))
-            Instantiate(coracaoPrefab,posicao,Quaternion.identity).Configurar(this);
+        TentarCriarCoracao(origem,coracaoPrefab.cura);
+    }
+    public bool TentarCriarCoracao(Vector3 origem,float cura,bool permitirFallback=false)
+    {
+        if(coracaoPrefab==null||cura<=0)return false;
+        bool seguro=HealthPickup.PosicaoSegura(origem,out var posicao);
+        if(!seguro&&permitirFallback&&jogador!=null)seguro=HealthPickup.PosicaoSegura(jogador.transform.position,out posicao);
+        if(!seguro)return false;
+        var heart=Instantiate(coracaoPrefab,posicao,Quaternion.identity);heart.cura=cura;heart.Configurar(this);return true;
     }
     public void EscolherBuff(int indice)
     {

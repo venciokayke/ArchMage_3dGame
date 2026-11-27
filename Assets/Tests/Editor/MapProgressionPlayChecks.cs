@@ -118,7 +118,13 @@ public static class MapProgressionPlayChecks
                 }
                 if(map<2&&waves.Situacao==WaveManager.Estado.Explorando)
                 {
-                    Assert(waves.Eliminados==waves.Meta&&waves.EliminadosEspeciais==1&&final.Concluido&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?1:3),"Progressao do mapa divergiu.");
+                    Assert(waves.Eliminados==waves.Meta&&waves.EliminadosEspeciais==1&&final.Concluido&&waves.ObjetivoAtingido&&waves.Restantes==0&&waves.melhorias.EscolhasAplicadas==(map==0?2:5),"Progressao do mapa divergiu.");
+                    Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Count(h=>h.cura==(map==0?50:100))==1&&waves.coracaoPrefab.cura==25,"Coracao garantido do boss ausente/duplicado ou prefab original alterado.");
+                    var bossHeart=UnityEngine.Object.FindObjectsOfType<HealthPickup>().Single(h=>h.cura==(map==0?50:100));var playerLife=waves.jogador.Vida;
+                    Move(waves.jogador,bossHeart.transform.position);playerLife.RestaurarVida(playerLife.vidaMaxima);
+                    Assert(!bossHeart.TentarColetar()&&!bossHeart.Consumido,"Coracao de boss consumido com vida cheia.");
+                    float recovered=bossHeart.cura*.5f;playerLife.RestaurarVida(playerLife.vidaMaxima-recovered);
+                    Assert(bossHeart.TentarColetar()&&!bossHeart.TentarColetar()&&playerLife.VidaAtual==playerLife.vidaMaxima&&UnityEngine.Object.FindObjectsOfType<HealingFeedback>().Any(h=>Mathf.Approximately(h.Recuperado,recovered)),"Cura parcial/feedback do boss incorretos ou duplicados.");
                     Assert(retomouSemContagem,"Retorno imediato nao testado.");
                     Assert(waves.saida.Liberada&&waves.saida.chave.gameObject.activeSelf&&!waves.saida.ComChave,"Chave nao liberou ao concluir.");
                     Assert(!waves.saida.TentarEntrar(),"Entrou sem chave.");
@@ -126,10 +132,10 @@ public static class MapProgressionPlayChecks
                 }
                 if(map==2&&waves.Situacao==WaveManager.Estado.Vitoria)
                 {
-                    Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==6&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
+                    Assert(waves.Eliminados==50&&waves.melhorias.EscolhasAplicadas==8&&!waves.Surgindo,"Objetivo/buffs do ultimo mapa incorretos.");
                     Assert(retomouSemContagem,"Patio nao testou retorno imediato.");
                     Assert(final.ElitesGerados==1&&waves.saida==null&&final.Concluido&&waves.EliminadosEspeciais==1&&!final.TesteFinalDisponivel,"Patio gerou chave/vitoria sem Mage real.");
-                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+3 guardioes Warrior/Rogue/Mage,6 melhorias sem contagem,chaves garantidas nas duas primeiras fases e vitoria apos Mage real.\n");
+                    File.AppendAllText(Report,$"\nPASS classe {classe}: três mapas/metas15+30+50,95 eliminações normais+3 guardioes Warrior/Rogue/Mage,6 escolhas+2buffs automaticos sem timer,coracoes50/100 garantidos,chaves nas duas primeiras fases e vitoria apos Mage real.\n");
                     if(classe==0){classe=1;phase=0;flow.Voltar();}
                     else {GamePause.Definir(true);phase=6;waves.Reiniciar();}
                 }

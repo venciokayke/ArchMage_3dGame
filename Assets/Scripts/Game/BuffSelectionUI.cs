@@ -95,9 +95,12 @@ public class BuffSelectionUI : MonoBehaviour
         rect.anchorMin=contagem?new Vector2(.15f,.74f):new Vector2(.15f,.42f);
         rect.anchorMax=contagem?new Vector2(.85f,.88f):new Vector2(.85f,.62f);applied.fontSize=contagem?20:30;
     }
-    public void Aplicada(string name)
+    public void Aplicada(string name,string efeito=null)
     {
-        panel.SetActive(false);applied.text="Melhoria aplicada: "+name;applied.gameObject.SetActive(true);hideAt=Time.unscaledTime+2;
+        gameObject.SetActive(true);panel.SetActive(false);
+        applied.text=efeito==null?"Melhoria aplicada: "+name:"Guardião derrotado — melhoria recebida!\n"+name+"\n"+efeito;
+        if(efeito!=null){applied.rectTransform.anchorMin=new Vector2(.15f,.7f);applied.rectTransform.anchorMax=new Vector2(.85f,.91f);applied.fontSize=22;}
+        applied.gameObject.SetActive(true);hideAt=Time.unscaledTime+(efeito==null?2:4);
     }
     public void Ocultar(){panel.SetActive(false);applied.gameObject.SetActive(false);gameObject.SetActive(false);}
     void Update()

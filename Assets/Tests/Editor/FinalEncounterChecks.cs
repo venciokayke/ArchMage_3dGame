@@ -111,11 +111,20 @@ public static class FinalEncounterChecks
             int generated=final.ElitesGerados;w.aoConcluirObjetivo.Invoke();Assert(final.ElitesGerados==generated&&!w.saida.TentarEntrar(),"Objetivo repetiu/porta aceitou sem chave.");
             BoxCollider wall=null;w.chanceCoracao=scenario==0?0:1;int drops=UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length;
             if(scenario==1){wall=new GameObject("Key nearby obstacle").AddComponent<BoxCollider>();wall.transform.position=final.EliteAtual.transform.position+Vector3.right*.4f+Vector3.up*.8f;wall.size=Vector3.one*.6f;Physics.SyncTransforms();}
+            var heartPrefab=w.coracaoPrefab;int choices=w.melhorias.EscolhasAplicadas;float gameplayScale=Time.timeScale;
+            if(scenario==0)w.coracaoPrefab=null;
             int keyId=w.saida.chave.GetInstanceID();var life=final.EliteAtual.GetComponent<Vida>();life.ReceberDano(10000);life.aoMorrer.Invoke();
             while(!w.saida.Liberada)yield return null;
             Assert(final.Concluido&&w.Eliminados==2&&w.EliminadosEspeciais==1&&w.NormaisVivos==1&&w.Situacao==WaveManager.Estado.Explorando,"Elite contou meta normal ou exigiu limpar todos.");
             Assert(w.saida.chave.GetInstanceID()==keyId&&w.saida.FaseDaChave==w.gameObject.scene.path,"Chave duplicada/de outra fase.");
-            Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length==drops+scenario,"Coracao interferiu na chave ou chance extrema falhou.");
+            Assert(w.melhorias.EscolhasAplicadas==choices+1&&w.jogador.GetComponent<PlayerCombat>().TiroExplosivoHabilitado&&!GamePause.EmRecompensa,"Guardiao duplicou recompensa ou nao liberou habilidade sem pausa.");
+            Assert(Time.timeScale==gameplayScale&&w.jogador.GetComponent<PlayerMovement>().enabled&&w.jogador.GetComponent<PlayerCombat>().enabled&&UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Text>().Any(t=>t.gameObject.activeInHierarchy&&t.text.Contains("melhoria recebida")&&t.text.Contains(w.melhorias.UltimaEscolha)),"Recompensa deve mostrar nome/efeito em aviso ativo sem pausar nem bloquear comandos.");
+            if(scenario==0)
+            {
+                Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length==drops,"Pickup ausente nao deve impedir a chave.");w.coracaoPrefab=heartPrefab;
+                float retry=Time.time+2;while(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length<drops+1&&Time.time<retry)yield return null;
+            }
+            Assert(UnityEngine.Object.FindObjectsOfType<HealthPickup>().Length==drops+1&&UnityEngine.Object.FindObjectsOfType<HealthPickup>().Count(p=>p.cura==50)==1&&heartPrefab.cura==25,"Guardiao deve gerar um unico coracao50 independente de chance/prefab atrasado,sem editar original.");
             if(wall!=null)UnityEngine.Object.DestroyImmediate(wall.gameObject);
             var path=new NavMeshPath();Assert(NavMesh.CalculatePath(w.jogador.transform.position,w.saida.chave.position,NavMesh.AllAreas,path)&&path.status==NavMeshPathStatus.PathComplete,"Chave inacessivel.");
             Move(w.jogador,w.saida.chave.position);while(!w.saida.ComChave)yield return null;

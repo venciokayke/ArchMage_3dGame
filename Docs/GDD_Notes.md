@@ -153,6 +153,14 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Preservada decisão de design CP34/35:impactos leves não cancelam especiais telegrafados ativos;giro,pesado e explosão forte continuam capazes de interromper. Sem mudanças em dano,quantidade de inimigos,HP dos guardiões,mapas,câmera,metas15/30/50,buffs ou coração10%/25HP.
 - Scripts compatíveis com prefabs atuais/Warrior personalizado;sem gerar ou sobrescrever cenas. Planejado:validação humana de sensação e dificuldade com grupos/guardiões após reentrar em Play. Testes guiados não substituem essa avaliação;GDD final continua pendente. [Parâmetros e aplicação](MageBalance.md).
 
+## Recompensas automáticas e buffs de combate — CP37 (27/11/2026)
+
+- Decisão aprovada pelo usuário: bônus automático por classe ao derrotar cada um dos dois primeiros bosses, com aviso explícito de nome/efeito,sem pausa/confirmação. Primeiro:Cadência Explosiva existente para Mago ou Lâmina Longa para Guerreiro;segundo:Impacto para ambas as classes. Se o preferido estiver no limite,usa outro buff válido do catálogo,sem ultrapassar limites.
+- Implementado em scripts:Warrior tutorial deixa um coração garantido50HP;Rogue Guarnição deixa um100HP. Substitui somente o sorteio desses guardiões;comuns seguem10%/25HP. Drop/coleta/feedback existentes reaproveitados,quantidade efetivamente curada/vida máxima respeitadas. Posição segura/fallback/tentativa pendente não bloqueia chave independente;uma morte não gera recompensas duplicadas.
+- Novos buffs sorteados nos marcos existentes:Lâmina Longa +20% de alcance melee(combo/giro/pesado),exclusiva Guerreiro;Impacto +20% de knockback,ambas as classes;3acúmulos/teto padrão60%. Resistência -10% existente reaproveitada. Bônus aditivos sobre atributos-base,persistem na campanha e somem no reinício. Catálogos/índices anteriores preservados.
+- Aviso superior por4s não escalonados com nome/descrição;HUD existente lista bônus. Nenhuma nova tela/pause. Mantidos marcos10,tutorial;10/20,Guarnição;15/30/45,Pátio,metas15/30/50,vida/quantidades/comportamentos dos guardiões,câmera/mapas manuais/classes/chaves/menu e proteção CP36. Mage final mantém vitória,sem nova recompensa de progressão.
+- Planejado/próxima etapa:trilha e efeitos sonoros,após checkpoint de recompensas. Não adicionados áudios/mixers/recursos externos agora. GDD final permanece pendente;[guia e testes manuais](GuardianRewards.md).
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

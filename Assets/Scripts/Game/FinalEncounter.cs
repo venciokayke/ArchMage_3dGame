@@ -20,6 +20,10 @@ public class FinalEncounter : MonoBehaviour
     [Min(1)] public float recuperarApos=8;
     public bool prepararBatalhaFinal;
     public bool vitoriaAoDerrotar;
+    [Header("Recompensas garantidas dos dois primeiros guardioes")]
+    [Min(0)] public float curaPrimeiroGuardiao=50,curaSegundoGuardiao=100;
+    public float CuraGarantida=>vitoriaAoDerrotar||prepararBatalhaFinal||elitePrefab==null?0:
+        elitePrefab.Tipo==EnemyAI.Comportamento.Guerreiro?curaPrimeiroGuardiao:elitePrefab.Tipo==EnemyAI.Comportamento.Flanqueador?curaSegundoGuardiao:0;
     [HideInInspector] public int versaoGuardiao;
     public bool permitirEncerrarTeste=true;
     public UnityEvent aoPrepararBatalhaFinal=new UnityEvent();
@@ -34,6 +38,8 @@ public class FinalEncounter : MonoBehaviour
     GameObject aviso;
     Vector3 morte;
     float tentarChaveEm,diagnosticoEm;
+    float tentarCoracaoEm;
+    bool coracaoPendente;
     Coroutine preparo;
     void OnEnable()
     {
@@ -129,7 +135,18 @@ public class FinalEncounter : MonoBehaviour
         if(Concluido||vidaElite==null||!vidaElite.EstaMorto||partida.jogador.Vida.EstaMorto)return;
         Concluido=true;morte=EliteAtual.transform.position;Estado=vitoriaAoDerrotar?Etapa.VitoriaPendente:Etapa.ChavePendente;
         Mensagem=vitoriaAoDerrotar?"Guardiao final derrotado!":"Elite derrotado! Preparando a chave da fase...";
+        if(!vitoriaAoDerrotar&&(elitePrefab.Tipo==EnemyAI.Comportamento.Guerreiro||elitePrefab.Tipo==EnemyAI.Comportamento.Flanqueador))
+        {
+            if(CuraGarantida>0){coracaoPendente=true;TentarCoracao();}
+            partida.melhorias.RecompensarGuardiao(elitePrefab.Tipo==EnemyAI.Comportamento.Guerreiro);
+        }
         TentarConclusao();
+    }
+    void TentarCoracao()
+    {
+        tentarCoracaoEm=Time.time+Mathf.Max(.25f,intervaloTentativa);
+        if(partida.TentarCriarCoracao(morte,CuraGarantida,true)){coracaoPendente=false;return;}
+        if(Time.time>=diagnosticoEm){Debug.LogWarning("Coracao garantido pendente: verificar prefab e piso/NavMesh livre; nova tentativa sera feita sem bloquear a chave.",this);diagnosticoEm=Time.time+Mathf.Max(1,recuperarApos);}
     }
     void TentarConclusao()
     {
@@ -147,6 +164,7 @@ public class FinalEncounter : MonoBehaviour
     void Update()
     {
         if(!Iniciado||GamePause.Suspenso||partida.jogador==null||partida.jogador.Vida.EstaMorto)return;
+        if(coracaoPendente&&Time.time>=tentarCoracaoEm)TentarCoracao();
         if((Estado==Etapa.ChavePendente||Estado==Etapa.VitoriaPendente)&&Time.time>=tentarChaveEm)TentarConclusao();
         if(Estado==Etapa.EliteVivo&&EliteAtual!=null&&!EliteAtual.gameObject.activeSelf)
         {Debug.LogWarning("Elite desativado sem morte; reativando a mesma instancia, sem nova chave.",this);EliteAtual.gameObject.SetActive(true);}
