@@ -161,6 +161,12 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Aviso superior por4s não escalonados com nome/descrição;HUD existente lista bônus. Nenhuma nova tela/pause. Mantidos marcos10,tutorial;10/20,Guarnição;15/30/45,Pátio,metas15/30/50,vida/quantidades/comportamentos dos guardiões,câmera/mapas manuais/classes/chaves/menu e proteção CP36. Mage final mantém vitória,sem nova recompensa de progressão.
 - Planejado/próxima etapa:trilha e efeitos sonoros,após checkpoint de recompensas. Não adicionados áudios/mixers/recursos externos agora. GDD final permanece pendente;[guia e testes manuais](GuardianRewards.md).
 
+## Buff de regeneração — CP38 (27/11/2026)
+
+- Implementado:Regeneração no catálogo de melhorias existente,para Mago/Guerreiro,+1HP/s por acúmulo,3acúmulos e bônus máximo padrão+3HP/s. Base atual3→máximo6HP/s. Nome/descrição/ícone nas cartas e lista do HUD existentes,sem tela ou pausa adicional.
+- Reutiliza PlayerHp.regeneracaoPorSegundo;atraso após dano5s,pausa,vida máxima e morte preservados. Recalcula sobre a base por partida,sem multiplicação por frame;restaura acúmulos entre mapas e reinício remove o bônus. Tipo acrescentado no fim do enum,sem mudar IDs/catálogos anteriores.
+- Metas/marcos,guardiões/recompensas/corações50/100,comuns10%/25HP,mapas/câmera/combate intactos. Próxima etapa continua trilha/efeitos sonoros,não implementados neste checkpoint. Avaliação humana de balanceamento pendente;GDD final não produzido.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

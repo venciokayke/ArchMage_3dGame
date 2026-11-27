@@ -17,6 +17,7 @@ O aviso no alto da tela mostra “Guardião derrotado — melhoria recebida!”,
 - Lâmina Longa: +20% de alcance do combo, giro e golpe pesado, só para Guerreiro. Até 3 acúmulos; teto global padrão +60%. Aumenta a detecção/raio efetivo e os efeitos que já usam esse raio; não modifica modelos/ossos KayKit.
 - Impacto: +20% de força de knockback, até 3 acúmulos. Aplica ao combo/primário mágico e habilidades que já empurram. No circular/explosão soma o bônus do buff de explosão ao de Impacto, respeitando o teto compartilhado padrão +60%. Não reduz cooldown de empurrão nem remove a proteção dos especiais telegrafados CP36.
 - Resistência: reaproveitada, -10% de dano recebido por acúmulo, com os limites anteriores. Sem segundo sistema de mitigação.
+- Regeneração (CP38): +1 HP/s à regeneração existente de ambas as classes, até 3 acúmulos e bônus máximo padrão +3 HP/s. Com a base atual3HP/s,atinge6HP/s. Preserva atraso atual5s após dano;novo hit reinicia o atraso,pausa/seleção/morte suspendem a cura e vida máxima continua sendo o limite. Aparece nas cartas/HUD com ícone próprio,persiste entre mapas e é removida no reinício. Configurável em PlayerBuffs.catalogo e bonusRegeneracaoMaximo;PlayerHp continua dono da cura,sem outra rotina de regeneração.
 
 Os novos buffs entram no sorteio existente, respeitando a classe; não são uma escolha garantida nas três cartas. Marcos atuais preservados: tutorial 10; Guarnição 10/20; Pátio 15/30/45. Não foram alteradas metas 15/30/50, distribuição/cadência de inimigos, arena, câmera ou combate dos guardiões.
 

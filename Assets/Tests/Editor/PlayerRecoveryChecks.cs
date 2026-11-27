@@ -46,7 +46,10 @@ public static class PlayerRecoveryChecks
             player.GetComponent<PlayerMovement>().enabled=false;player.GetComponent<PlayerCombat>().enabled=false;
             yield return null;yield return null;
             Assert(player.atrasoRegeneracao==5&&player.regeneracaoPorSegundo==3,"Padroes nao chegaram ao prefab existente.");
-            var life=player.Vida;life.invulnerabilidade=0;player.atrasoRegeneracao=.25f;player.regeneracaoPorSegundo=20;
+            var buffObject=new GameObject("Recovery buff fixture");var buffs=buffObject.AddComponent<PlayerBuffs>();buffs.Inicializar(player,null);
+            var saved=new int[PlayerBuffs.Padroes().Length];saved[(int)TipoBuff.Regeneracao]=2;buffs.RestaurarAcumulos(saved);
+            Assert(player.regeneracaoPorSegundo==5&&player.atrasoRegeneracao==5,"Buff deve ampliar regeneracao sem encurtar atraso.");
+            var life=player.Vida;life.invulnerabilidade=0;player.atrasoRegeneracao=.25f;
             life.ReceberDano(30);float damaged=life.VidaAtual,until=Time.time+.1f;
             while(Time.time<until)yield return null;
             Assert(life.VidaAtual==damaged,"Curou antes do atraso.");
@@ -73,8 +76,8 @@ public static class PlayerRecoveryChecks
             Assert(life.VidaAtual==life.vidaMaxima,"Cura nao respeitou teto.");
             life.invulnerabilidade=0;life.ReceberDano(10000);until=Time.time+.15f;while(Time.time<until)yield return null;
             Assert(life.EstaMorto&&life.VidaAtual==0,"Regeneracao reviveu jogador.");
-            File.AppendAllText(Report,$"\nPASS {name}: defaults5s/3HPs, espera, cura parcial, novo dano reinicia, hit invulnerável ignorado, pause/recompensa não curam, gameplay desativado, teto e morte.\n");
-            UnityEngine.Object.DestroyImmediate(player.gameObject);GamePause.Limpar();
+            File.AppendAllText(Report,$"\nPASS {name}: defaults5s/3HPs,buff restaurado+2HPs sem alterar atraso, espera, cura parcial, novo dano reinicia, hit invulnerável ignorado, pause/recompensa não curam, gameplay desativado, teto e morte.\n");
+            UnityEngine.Object.DestroyImmediate(player.gameObject);UnityEngine.Object.DestroyImmediate(buffObject);GamePause.Limpar();
         }
         File.AppendAllText(Report,"\nPendente: percepção de ritmo e sobrevivência em combate humano, input físico e build.\n");
     }

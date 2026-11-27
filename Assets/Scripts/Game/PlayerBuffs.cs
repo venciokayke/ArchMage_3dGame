@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum TipoBuff { PoderArcano, Vitalidade, Agilidade, ConjuracaoRapida, ExplosaoAprimorada, Resistencia, ProjetilExplosivo, AlcanceLamina, Impacto }
+public enum TipoBuff { PoderArcano, Vitalidade, Agilidade, ConjuracaoRapida, ExplosaoAprimorada, Resistencia, ProjetilExplosivo, AlcanceLamina, Impacto, Regeneracao }
 
 [Serializable]
 public class DefinicaoBuff
@@ -30,6 +30,7 @@ public class PlayerBuffs : MonoBehaviour
     [Min(0)] public float bonusExplosaoMaximo = 1.2f;
     [Min(0)] public float bonusEmpurraoMaximo = 0.6f;
     [Min(0)] public float bonusAlcanceMaximo = 0.6f;
+    [Min(0)] public float bonusRegeneracaoMaximo = 3f;
     [Min(0)] public float bonusVelocidadeMaximo = 0.5f;
     [Range(0, 0.8f)] public float reducaoCooldownMaxima = 0.5f;
     [Min(0.05f)] public float cooldownMinimo = 0.15f;
@@ -45,6 +46,7 @@ public class PlayerBuffs : MonoBehaviour
     DefinicaoBuff[] ofertas = new DefinicaoBuff[0];
     float basePrimary, baseArea, baseBurst, basePush, baseSpeed, baseCooldown, baseAreaCooldown, baseBurstCooldown, baseResistance;
     float baseProjectilePush,baseBurstPush,baseMeleePush,baseReach,baseHeavyReach,baseAreaRadius;
+    float baseRegeneration;
     int ondaOferecida, ultimaOndaEscolhida;
     bool initialized;
     public bool Pendente { get; private set; }
@@ -72,7 +74,8 @@ public class PlayerBuffs : MonoBehaviour
         new DefinicaoBuff { tipo=TipoBuff.Resistencia, nome="Resistência", descricao="-10% do dano recebido", valor=0.1f },
         new DefinicaoBuff { tipo=TipoBuff.ProjetilExplosivo, nome="Cadência Explosiva", descricao="Dois tiros normais, depois um explosivo: +80% de dano e área de 2,4 m", valor=.8f, valorSecundario=2.4f, maxAcumulos=1 },
         new DefinicaoBuff { tipo=TipoBuff.AlcanceLamina, nome="Lâmina Longa", descricao="+20% de alcance do combo, giro e golpe pesado", valor=.2f, maxAcumulos=3 },
-        new DefinicaoBuff { tipo=TipoBuff.Impacto, nome="Impacto", descricao="+20% de força de knockback dos ataques e habilidades", valor=.2f, maxAcumulos=3 }
+        new DefinicaoBuff { tipo=TipoBuff.Impacto, nome="Impacto", descricao="+20% de força de knockback dos ataques e habilidades", valor=.2f, maxAcumulos=3 },
+        new DefinicaoBuff { tipo=TipoBuff.Regeneracao, nome="Regeneração", descricao="+1 HP/s de regeneração após ficar sem receber dano", valor=1, maxAcumulos=3 }
     };
 
     public void Inicializar(PlayerHp target, WaveManager partida)
@@ -80,6 +83,7 @@ public class PlayerBuffs : MonoBehaviour
         if (initialized) return;
         Array.Resize(ref acumulos,Padroes().Length);
         player = target; manager = partida;
+        baseRegeneration=player.regeneracaoPorSegundo;
         combat = player.GetComponent<PlayerCombat>(); movement = player.GetComponent<PlayerMovement>();
         melee=player.GetComponent<PlayerMelee>();
         if (combat != null)
@@ -179,6 +183,7 @@ public class PlayerBuffs : MonoBehaviour
         if(melee!=null){melee.empurraoPrimario=baseMeleePush*(1+push);melee.alcance=baseReach*reach;melee.alcancePesado=baseHeavyReach*reach;}
         if(movement!=null) movement.velocidade=baseSpeed*(1+Mathf.Min(bonusVelocidadeMaximo,Bonus(TipoBuff.Agilidade)));
         player.Vida.reducaoDano=Mathf.Max(baseResistance,Mathf.Clamp(baseResistance+Bonus(TipoBuff.Resistencia),0,resistenciaMaxima));
+        player.regeneracaoPorSegundo=baseRegeneration+Mathf.Min(bonusRegeneracaoMaximo,Bonus(TipoBuff.Regeneracao));
     }
     static float Valor(float value)=>float.IsNaN(value)||float.IsInfinity(value)?0:Mathf.Max(0,value);
     public void Aviso(string texto)

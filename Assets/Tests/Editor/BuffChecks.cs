@@ -114,7 +114,11 @@ public static class BuffChecks
         float projectilePush=combat.empurraoProjetil;
         Apply(buffs,TipoBuff.Impacto,11);
         Assert(Mathf.Approximately(combat.empurraoProjetil,projectilePush*1.2f)&&Mathf.Abs(combat.explosao.empurrao-16.2f)<.01f,"Impacto deve ampliar projeteis e combinar aditivamente com explosao.");
-        Assert(buffs.Oferecer(12)&&!buffs.Ofertas.Any(d=>d.tipo==TipoBuff.AlcanceLamina),"Mago recebeu buff exclusivo de lamina.");buffs.Cancelar();
+        float regeneration=player.regeneracaoPorSegundo,delay=player.atrasoRegeneracao;
+        Apply(buffs,TipoBuff.Regeneracao,12);Assert(Mathf.Approximately(player.regeneracaoPorSegundo,regeneration+1),"Regeneracao deve somar1HPs sobre a base.");
+        Apply(buffs,TipoBuff.Regeneracao,13);buffs.bonusRegeneracaoMaximo=2.5f;Apply(buffs,TipoBuff.Regeneracao,14);
+        Assert(Mathf.Approximately(player.regeneracaoPorSegundo,regeneration+2.5f)&&player.atrasoRegeneracao==delay,"Regeneracao deve respeitar teto e preservar atraso apos dano.");
+        Assert(buffs.Oferecer(15)&&!buffs.Ofertas.Any(d=>d.tipo==TipoBuff.AlcanceLamina||d.tipo==TipoBuff.Regeneracao),"Oferta incluiu buff de outra classe ou regeneracao ja no limite.");buffs.Cancelar();
         Assert(buffs.RecompensarGuardiao(true)&&combat.TiroExplosivoHabilitado&&buffs.Acumulos(TipoBuff.ProjetilExplosivo)==1,"Primeiro guardiao deve liberar cadencia explosiva.");
         int rewarded=buffs.EscolhasAplicadas;Assert(buffs.RecompensarGuardiao(true)&&buffs.EscolhasAplicadas==rewarded+1&&buffs.Acumulos(TipoBuff.ProjetilExplosivo)==1,"Habilidade ja liberada deve oferecer outro buff valido sem exceder limite.");
         Debug.Log("PASS: seis buffs, acumulos aditivos, limites, vitalidade e resistencia.");
@@ -124,17 +128,19 @@ public static class BuffChecks
         float reach=blade.alcance,heavy=blade.alcancePesado,area=combat.explosao.raio,push=blade.empurraoPrimario;
         Assert(buffs.RecompensarGuardiao(true)&&Mathf.Approximately(blade.alcance,reach*1.2f)&&!combat.TiroExplosivoHabilitado,"Warrior deve receber alcance em vez de magia.");
         Apply(buffs,TipoBuff.AlcanceLamina,1);Apply(buffs,TipoBuff.AlcanceLamina,2);Apply(buffs,TipoBuff.Impacto,3);
+        Apply(buffs,TipoBuff.Regeneracao,4);
         Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.alcancePesado,heavy*1.6f)&&Mathf.Approximately(combat.explosao.raio,area*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f),"Alcance/impacto melee devem partir da base e respeitar acumulos.");
         var hit=Item("Blade range target",Vector3.forward*(reach*1.4f));var hitLife=hit.AddComponent<Vida>();hit.AddComponent<CapsuleCollider>().center=Vector3.up;Physics.SyncTransforms();
         blade.Golpear(0);Assert(hitLife.VidaAtual<hitLife.vidaMaxima,"Buff de alcance nao ampliou a deteccao real da lamina.");
         int[] saved=buffs.ExportarAcumulos();
         Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
         blade=player.gameObject.AddComponent<PlayerMelee>();buffs=manager.melhorias;buffs.Inicializar(player,manager);buffs.RestaurarAcumulos(saved);buffs.RestaurarAcumulos(saved);
-        Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f)&&saved.SequenceEqual(buffs.ExportarAcumulos()),"Restaurar novos buffs duplicou ou perdeu os atributos.");
+        Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f)&&player.regeneracaoPorSegundo==4&&saved.SequenceEqual(buffs.ExportarAcumulos()),"Restaurar novos buffs duplicou ou perdeu os atributos.");
         Assert(GameIcons.Get((int)TipoBuff.AlcanceLamina)!=GameIcons.Get((int)TipoBuff.Impacto),"Novos buffs precisam de icones distintos.");
         Debug.Log("PASS novos buffs: alcance real/cap,knockback aditivo,duas classes,recompensa automatica/fallback e persistencia sem multiplicacao.");
 
         Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
+        Assert(player.regeneracaoPorSegundo==3,"Nova partida manteve regeneracao de buff anterior.");
         manager.Iniciar();var seen=new HashSet<int>();var choices=new HashSet<int>();end=Time.unscaledTime+120;
         bool avisoVisto=false;float inicioAviso=-1;
         while(manager.Situacao!=WaveManager.Estado.Vitoria&&Time.unscaledTime<end)
