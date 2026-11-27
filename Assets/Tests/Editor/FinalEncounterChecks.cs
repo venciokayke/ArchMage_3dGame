@@ -45,7 +45,7 @@ public static class FinalEncounterChecks
                 var attack=controller.layers[final.elitePrefab.camadaAtaque].stateMachine.states.Single(s=>s.state.name=="Attack").state;
                 Assert(attack.speed>1&&AnimationUtility.GetAnimationEvents((AnimationClip)attack.motion).Count(e=>e.functionName=="AplicarGolpe")==1,"Ritmo/evento unico do ataque nao preservado.");
                 var skill=final.elitePrefab.GetComponent<EnemySpecialAttack>();
-                Assert(i==0?skill.pesado.circular:i==1?skill.investida.repeticoes==2:skill.rajada.circular&&skill.rajada.quantidade==12,"Especial do guardiao ausente.");
+                Assert(i==0?skill.pesado.circular:i==1?skill.investida.repeticoes==2:skill.rajada.circular&&skill.rajada.quantidade==8&&skill.explosivo.habilitado,"Especial do guardiao ausente.");
                 var nav=roots.SelectMany(g=>g.GetComponentsInChildren<ArenaNavigation>()).Single(n=>n.enabled);var data=NavMesh.AddNavMeshData(nav.dados);
                 try{Physics.SyncTransforms();Assert(final.pontosPreferidos.Any(p=>final.PosicaoValida(p.position,false,out _)),"Sem spawn valido no inicio da fase.");}
                 finally{data.Remove();}

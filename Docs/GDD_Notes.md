@@ -136,6 +136,15 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Compilação/Edit Mode e Play guiado PASS:deduplicação/intervalo,evento duplicado,cancelamento de básico,empurrão real/parede/NavMesh e especial protegido. Scripts compatíveis com prefabs existentes;configurações locais CP33 e Warrior do usuário preservados. Teste humano de defesa/sensação pendente.
 - Planejado CP35: reduzir pressão de tiros do Mage inimigo e adicionar especial explosivo com carga visual. Pedido novo,não considerar implementado neste checkpoint.
 
+## Mage inimigo e tiro explosivo — CP35 (27/11/2026)
+
+- Pedido de equilibrar tiros contra Guerreiro,sem reduzir HP1800 nem remover dinâmica móvel. Preset:comum10dano/1,8s;guardião13dano/1,8s/velocidade de projétil10. Antes eram13/1,5 e18/1,05/vel13. Especiais do guardião alternam explosivo e nova;guardião começa pelo explosivo. Nova reduzida para8tiros/10dano/preparo1s/recuperação0,65/CD8.
+- Novo explosivo:preparo1,3s com esfera/partículas âmbar crescendo junto ao disparo,mira trava últimos0,35s,um projétil20dano/vel8/raio2 e recuperação parada1s/CD8. Mage para na carga e recuperação para abrir janela de aproximação;tiros/nova comuns mantêm movimento. Especiais não concorrem com básicos. Sem novo botão do jogador.
+- Projectile existente reaproveitado:colisão contínua,parede/aliados/dono,múltiplos colliders/dano direto+área sem duplicar. Pausa suspende;morte/desativação/interrupção forte limpam carga imediatamente. Primário Guerreiro CP34 respeita especial ativo;giro/pesado podem interromper.
+- Assets URP leves em Generated/MageThreats:ChargedCast,EnemyExplosive variant,ExplosiveImpact e ExplosiveAmber,derivados de mesh/projétil/material reais. Nenhuma luz/asset externo/clipe KayKit novo. CP34 e HPs750/650/1800,metas15/30/50,quantidades,progressão/classes preservados.
+- Compilação/Edit Mode/preservação/idempotência PASS;Play guiado carga/pausa/trava/tiro único/recuperação/alternância/cancelamento/morte/parede/dano único e regressão CP34 PASS. Campanha das duas classes190normais+6guardiões/12buffs PASS. Avaliação humana da dificuldade/visual,FPS/build pendente.
+- Scripts/novos assets prontos;**aplicar comando7 novamente no Editor principal** para migrar apenas o Mage(versões normal2/guardião3) com backup. Não sobrescritas cenas/12assets CP33 em memória. [Guia de aplicação e testes](MageBalance.md). GDD final ainda não produzido.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.

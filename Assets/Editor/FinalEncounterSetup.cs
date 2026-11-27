@@ -152,7 +152,7 @@ public static class FinalEncounterSetup
         {
             var root=(GameObject)PrefabUtility.InstantiatePrefab(source.gameObject,scene);root.name=GuardianAssets[index];float size=index==0?1.1f:1.15f;root.transform.localScale*=size;
             var ai=root.GetComponent<EnemyAI>();ai.comportamento=index==0?EnemyAI.Comportamento.Guerreiro:index==1?EnemyAI.Comportamento.Flanqueador:EnemyAI.Comportamento.Distante;
-            root.GetComponent<Vida>().vidaMaxima=EnemyDifficultySetup.GuardianHealth[index];ai.velocidade=new[]{3.1f,6.2f,3.8f}[index];ai.dano=new[]{16,14,18}[index];ai.intervaloAtaque=new[]{.9f,.75f,1.05f}[index];
+            root.GetComponent<Vida>().vidaMaxima=EnemyDifficultySetup.GuardianHealth[index];ai.velocidade=new[]{3.1f,6.2f,3.8f}[index];ai.dano=new[]{16,14,13}[index];ai.intervaloAtaque=new[]{.9f,.75f,1.8f}[index];
             ai.raioDeteccao=Mathf.Max(30,ai.raioDeteccao);ai.raioPerderAlvo=Mathf.Max(40,ai.raioPerderAlvo);ai.velocidadeRotacao=Mathf.Max(10,ai.velocidadeRotacao);ai.intervaloDecisao=.25f;
             var agent=root.GetComponent<NavMeshAgent>();agent.radius*=size;agent.height*=size;
             var special=root.GetComponent<EnemySpecialAttack>();special.habilitado=true;special.atrasoInicial=new Vector2(1.2f,2);special.pesado.ondaMinima=special.investida.ondaMinima=special.rajada.ondaMinima=1;

@@ -11,9 +11,9 @@ using UnityEngine.SceneManagement;
 public static class EnemyDifficultySetup
 {
     public static readonly int[] GuardianHealth={750,650,1800};
-    static readonly int[] Damage={12,9,13,16,14,18};
-    static readonly float[] Intervals={.95f,.75f,1.5f,.9f,.75f,1.05f};
-    static readonly float[] AttackRates={1.8f,2,1.6f,1.95f,2.1f,1.7f};
+    static readonly int[] Damage={12,9,10,16,14,13};
+    static readonly float[] Intervals={.95f,.75f,1.8f,.9f,.75f,1.8f};
+    static readonly float[] AttackRates={1.8f,2,1.3f,1.95f,2.1f,1.4f};
     public static void PrepareBatch()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Use o menu no Editor.");
@@ -26,7 +26,7 @@ public static class EnemyDifficultySetup
             throw new InvalidOperationException("Saia de Play/Prefab Mode e salve a unica cena aberta. Requer2022.3.62f3.");
         if(Application.isBatchMode)
         {if(!Environment.GetCommandLineArgs().Contains("-underdog-confirm-difficulty"))throw new InvalidOperationException("Batch requer -underdog-confirm-difficulty.");}
-        else if(!EditorUtility.DisplayDialog("Aumentar dificuldade dos inimigos?","Backup dos prefabs e Controllers atuais. Minibosses750/650/1800HP,ataques basicos mais ageis e sem parada obrigatoria. Quantidades,metas,especiais,mapas e jogadores preservados. Nao salva nem gera cenas.","Backup e balancear","Cancelar"))return;
+        else if(!EditorUtility.DisplayDialog("Balancear inimigos e Mage?","Backup dos prefabs e Controllers atuais. Minibosses750/650/1800HP,melee responsivo,Mage com menos tiros e especial explosivo carregado. Quantidades,metas,mapas e jogadores preservados. Nao salva nem gera cenas.","Backup e balancear","Cancelar"))return;
         string previous=SceneManager.GetActiveScene().path;
         var backups=new Dictionary<string,string>();
         try
@@ -54,18 +54,28 @@ public static class EnemyDifficultySetup
                 foreach(string file in new[]{path,path+".meta"})
                 {string copy=backup+"/"+file;Directory.CreateDirectory(Path.GetDirectoryName(copy));File.Copy(file,copy);backups.Add(file,copy);}
             }
-            var report=new System.Text.StringBuilder("# Dificuldade CP33\n\nUnity2022.3.62f3. Prefabs/Controllers existentes; nenhuma cena salva.\n");
+            var versions=paths.Select(p=>AssetDatabase.LoadAssetAtPath<EnemyAI>(p).versaoDificuldade).ToArray();
+            var report=new System.Text.StringBuilder("# Dificuldade CP35\n\nUnity2022.3.62f3. Prefabs/Controllers existentes; nenhuma cena salva.\n");
             for(int i=0;i<paths.Length;i++)
             {
                 // Variants dos guardioes herdam o marcador dos normais; precisam de uma versao propria.
-                int version=i<3?1:2;
-                if(AssetDatabase.LoadAssetAtPath<EnemyAI>(paths[i]).versaoDificuldade<version)
+                int version=i==2?2:i==5?3:i<3?1:2;
+                if(versions[i]<version)
                 {
+                    (Projectile shot,GameObject charge) assets=default;
+                    if(i==5)assets=MageThreatAssets.Create(AssetDatabase.LoadAssetAtPath<EnemyAI>(paths[i]).projetil);
                     var root=PrefabUtility.LoadPrefabContents(paths[i]);
                     try
                     {
-                        var ai=root.GetComponent<EnemyAI>();if(i>=3)root.GetComponent<Vida>().vidaMaxima=GuardianHealth[i-3];
+                        var ai=root.GetComponent<EnemyAI>();if(i>=3&&versions[i]<2)root.GetComponent<Vida>().vidaMaxima=GuardianHealth[i-3];
                         ai.dano=Damage[i];ai.intervaloAtaque=Intervals[i];ai.atrasoDoGolpe=Mathf.Min(ai.atrasoDoGolpe,.18f);ai.moverAoAtacar=true;ai.versaoDificuldade=version;
+                        if(i==5)
+                        {
+                            ai.velocidadeProjetil=10;var skill=root.GetComponent<EnemySpecialAttack>();
+                            skill.rajada.quantidade=8;skill.rajada.dano=10;skill.rajada.cooldown=8;skill.rajada.preparo=1;skill.rajada.recuperacao=.65f;
+                            skill.explosivo.habilitado=true;skill.explosivo.projetil=assets.shot;skill.explosivo.carga=assets.charge;
+                            skill.explosivo.dano=20;skill.explosivo.velocidade=8;skill.explosivo.raio=2;skill.explosivo.preparo=1.3f;skill.explosivo.recuperacao=1;skill.explosivo.cooldown=8;
+                        }
                         var controller=(AnimatorController)controllers[i];bool found=false;
                         foreach(var layer in controller.layers)foreach(var child in layer.stateMachine.states)
                             if(child.state.name=="Attack"){child.state.speed=AttackRates[i];found=true;}

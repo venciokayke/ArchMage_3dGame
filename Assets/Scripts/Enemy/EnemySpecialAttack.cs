@@ -31,9 +31,19 @@ public class EnemySpecialAttack : MonoBehaviour
         [Range(3,16)] public int quantidade = 3;
         public bool circular;
     }
+    [System.Serializable]
+    public class TiroExplosivo
+    {
+        public bool habilitado;
+        [Min(.1f)] public float preparo=1.3f,recuperacao=1,cooldown=8,velocidade=8;
+        [Min(0)] public float dano=20,raio=2;
+        public Projectile projetil;
+        public GameObject carga;
+    }
     public GolpePesado pesado = new GolpePesado();
     public Investida investida = new Investida();
     public Rajada rajada = new Rajada();
+    public TiroExplosivo explosivo = new TiroExplosivo();
     public Material materialAviso;
     public Projectile projetilRajada;
     public GameObject efeitoImpacto;
@@ -46,13 +56,16 @@ public class EnemySpecialAttack : MonoBehaviour
     Vector3 direction;
     bool hitCharge, movedCharge;
     int investidasRestantes;
+    bool usandoExplosivo,proximoExplosivo=true;
+    GameObject cargaAtual;
+    Vector3 escalaCarga;
     GameObject warning;
     Mesh warningMesh;
     Material fallbackMaterial;
     static float nextRogue;
     public bool Ativo => fase != Fase.Livre;
     public bool Preparando => fase == Fase.Preparo;
-    public bool BloqueiaMovimento => Ativo && owner != null && owner.Tipo != EnemyAI.Comportamento.Distante;
+    public bool BloqueiaMovimento => Ativo && owner != null && (owner.Tipo != EnemyAI.Comportamento.Distante||usandoExplosivo);
     public Vector3 Passo { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -76,17 +89,35 @@ public class EnemySpecialAttack : MonoBehaviour
             bool range = mage ? distance <= owner.alcanceAtaque : rogue ? distance >= investida.distanciaMinima && distance <= investida.distanciaMaxima : distance <= pesado.alcance;
             if (owner.OndaAtual < wave || Time.time < nextUse || owner.AtaqueBasicoOcupado || !range || !owner.TemLinhaDeVisao() || (rogue && Time.time < nextRogue)) return;
             if (rogue) nextRogue = Time.time + investida.intervaloEntreRogues + Random.Range(0, Mathf.Max(0,investida.variacaoEntreRogues));
+            usandoExplosivo=mage&&explosivo.habilitado&&proximoExplosivo;
             direction = Vector3.ProjectOnPlane(owner.AlvoAtual.position - transform.position, Vector3.up).normalized;
+            if(usandoExplosivo&&direction.sqrMagnitude<.001f)direction=transform.forward;
             investidasRestantes = rogue ? Mathf.Clamp(investida.repeticoes,1,3)-1 : 0;
             fase = Fase.Preparo;
-            until = Time.time + (mage ? rajada.preparo : rogue ? investida.aviso : pesado.preparo);
-            nextUse = Time.time + Mathf.Max(0.2f, mage ? rajada.cooldown : rogue ? investida.cooldown : pesado.cooldown);
-            owner.AnimarEspecial(mage ? rajada.preparo : rogue ? investida.aviso : pesado.preparo);
+            float preparo=usandoExplosivo?Mathf.Max(.4f,explosivo.preparo):mage?rajada.preparo:rogue?investida.aviso:pesado.preparo;
+            until = Time.time + preparo;
+            nextUse = Time.time + Mathf.Max(0.2f, usandoExplosivo?explosivo.cooldown:mage ? rajada.cooldown : rogue ? investida.cooldown : pesado.cooldown);
+            owner.AnimarEspecial(preparo);
             if (!mage) MostrarAviso(rogue ? investida.velocidade * investida.duracao : pesado.alcance, rogue ? investida.largura : pesado.alcance);
-            else if(rajada.circular) MostrarAviso(1.6f,1.6f);
+            else if(rajada.circular||usandoExplosivo) MostrarAviso(1.6f,1.6f);
+            if(usandoExplosivo&&explosivo.carga!=null)
+            {cargaAtual=Instantiate(explosivo.carga,transform);escalaCarga=cargaAtual.transform.localScale;}
         }
         if (fase == Fase.Preparo)
         {
+            if(usandoExplosivo)
+            {
+                // Trava a mira antes do disparo para permitir esquiva, mantendo a carga visivel.
+                if(until-Time.time>.35f)
+                {var aim=Vector3.ProjectOnPlane(owner.AlvoAtual.position-transform.position,Vector3.up);if(aim.sqrMagnitude>.001f)direction=aim.normalized;}
+                if(direction.sqrMagnitude>.001f)transform.rotation=Quaternion.LookRotation(direction);
+                if(cargaAtual!=null)
+                {
+                    cargaAtual.transform.position=transform.position+Vector3.up*1.1f+direction*.65f;
+                    cargaAtual.transform.localScale=escalaCarga*Mathf.Lerp(.35f,1,1-Mathf.Clamp01((until-Time.time)/Mathf.Max(.4f,explosivo.preparo)));
+                }
+                AtualizarAviso();
+            }
             if (rogue)
             {
                 Vector3 aim = Vector3.ProjectOnPlane(owner.AlvoAtual.position - transform.position, Vector3.up);
@@ -95,16 +126,25 @@ public class EnemySpecialAttack : MonoBehaviour
             }
             if (Time.time < until) return;
             if (warning != null) warning.SetActive(false);
+            LimparCarga();
             owner.ConcluirAnimacaoEspecial(rogue);
             if (rogue) { fase = Fase.Investida; until = Time.time + investida.duracao; hitCharge = false; }
             else
             {
                 if (owner.TemLinhaDeVisao())
                 {
-                    if (mage) DispararRajada();
+                    if(usandoExplosivo)
+                    {
+                        if(explosivo.projetil!=null&&distance<=owner.alcanceAtaque)
+                        {
+                            var shot=Instantiate(explosivo.projetil,transform.position+Vector3.up*1.1f+direction*.65f,Quaternion.LookRotation(direction));
+                            shot.Configurar(transform,explosivo.dano,explosivo.velocidade,true);shot.raioExplosao=explosivo.raio;shot.escalaImpacto=explosivo.raio;proximoExplosivo=false;
+                        }
+                    }
+                    else if (mage){DispararRajada();if(explosivo.habilitado)proximoExplosivo=true;}
                     else AcertarPesado();
                 }
-                Recuperar(mage ? rajada.recuperacao : pesado.recuperacao);
+                Recuperar(usandoExplosivo?explosivo.recuperacao:mage ? rajada.recuperacao : pesado.recuperacao);
             }
         }
         if (fase == Fase.Investida)
@@ -180,10 +220,12 @@ public class EnemySpecialAttack : MonoBehaviour
     void Recuperar(float time) { fase = Fase.Recuperacao; until = Time.time + Mathf.Max(0, time); }
     public void Cancelar()
     {
+        LimparCarga();usandoExplosivo=false;
         if (warning != null) warning.SetActive(false);
         fase = Fase.Livre; Passo = Vector3.zero; movedCharge = false;investidasRestantes=0;
         nextUse = Mathf.Max(nextUse, Time.time + 0.4f);
     }
+    void LimparCarga(){if(cargaAtual!=null){cargaAtual.SetActive(false);Destroy(cargaAtual);}cargaAtual=null;}
     void MostrarAviso(float length, float width)
     {
         if (warning == null)

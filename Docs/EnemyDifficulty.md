@@ -1,5 +1,7 @@
 # Dificuldade e minibosses — CP33
 
+**CP35 atualiza o Mage sem reduzir vida: comum10dano/1,8s;guardião13dano/1,8s com explosivo carregado e nova8. Reaplicar comando7 para atualizar apenas as migrações pendentes. [Guia atual](MageBalance.md).**
+
 O usuário aprovou a dinâmica Warrior → Rogue → Mage e pediu combates mais longos, principalmente contra Mage, e melee mais responsivo. Quantidades, metas15/30/50 e limites/intervalos de spawn permanecem. Não foram adicionados inimigos ou habilidades.
 
 ## Aplicar
@@ -10,7 +12,7 @@ O Editor principal estava aberto sem Pipeline durante o desenvolvimento. Scripts
 
 O comando resolve os seis prefabs reais pelas referências das cenas atuais, altera somente vida/dano/cadência/movimento básicos e velocidades dos estados Attack. Não salva cenas. Backup dos prefabs,Controllers e `.meta` em `UserSettings/UnderdogBackups/EnemyDifficulty_*`; restauração dos arquivos em falha. Rejeita arquivos originais KayKit,Controllers compartilhados entre os seis alvos e assets com alterações não salvas.
 
-Marcador `versaoDificuldade`:1 nos normais e2 nos guardiões. A diferença evita que um variant de guardião herde a migração do normal e seja ignorado. Repetir o comando preserva configurações já migradas, sem multiplicar atributos nem sobrescrever ajustes posteriores do Inspector.
+Marcador `versaoDificuldade`:1 nos normais e2 nos guardiões no CP33;CP35 sobe somente Mage normal para2 e guardião para3. Versões capturadas antes de editar pais evitam que herança esconda migração. Repetir preserva ajustes após migração,sem multiplicar atributos. HP de Mage já migrado no CP33 permanece ao atualizar apenas seus ataques.
 
 ## Minibosses
 
@@ -18,11 +20,11 @@ Marcador `versaoDificuldade`:1 nos normais e2 nos guardiões. A diferença evita
 |---|---:|---:|---:|---:|
 | Warrior |350 → **750**|16|0,9s|1,95|
 | Rogue |240 → **650**|14|0,75s|2,1|
-| Mage |375 → **1800**|18|1,05s|1,7|
+| Mage |375 → **1800**|13|1,8s|1,4|
 
 Velocidades de deslocamento preservadas3,1/6,2/3,8. Warrior continua mais resistente; Rogue tem menos HP para compensar mobilidade,ataques rápidos e dupla investida. Mage recebe4,8× a vida anterior para sustentar sua dinâmica de reposicionamento/nova por mais tempo. São valores iniciais de balanceamento, sujeitos ao teste humano.
 
-Especiais CP32 permanecem: Warrior impacto circular25dano/3m/aviso0,85s/CD6;Rogue dois avanços18dano com aviso0,6s e direção fixa por avanço;Mage nova12projéteis/12dano/preparo0,85s/CD6. Não foram removidos avisos ou acrescentados disparos instantâneos.
+Especiais Warrior/Rogue preservados. No CP35,Mage alterna explosivo carregado (20dano/2m/vel8/preparo1,3/recuperação1/CD8) e nova8projéteis/10dano/preparo1s/CD8. Avisos mantidos e Mage para durante carga/recuperação do explosivo. Não há disparo instantâneo.
 
 ## Inimigos comuns
 
@@ -30,7 +32,7 @@ Especiais CP32 permanecem: Warrior impacto circular25dano/3m/aviso0,85s/CD6;Rogu
 |---|---:|---:|---:|
 | Warrior |12|0,95s|1,8|
 | Rogue |9|0,75s|2|
-| Mage |13|1,5s|1,6|
+| Mage |10|1,8s|1,3|
 
 Vida,velocidade,especiais e quantidade dos comuns permanecem. A dificuldade aumenta por resposta/cadência/pressão e dano moderado, sem aumentar o número de inimigos.
 

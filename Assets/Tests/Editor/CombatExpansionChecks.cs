@@ -25,7 +25,7 @@ public static class CombatExpansionChecks
         if(phase==1){GamePause.Limpar();Time.captureDeltaTime=1f/60;Run();SessionState.SetInt(BatchKey,2);batchDeadline=EditorApplication.timeSinceStartup+90;return;}
         if(Running&&EditorApplication.timeSinceStartup<batchDeadline)return;
         bool success=!Running&&Passed;SessionState.SetInt(BatchKey,0);
-        System.IO.File.WriteAllText("Docs/LevelDesign/GuardianCombatChecks.md",success?"# Especiais CP32 — Play Mode\n\nPASS especiais normais e novos: impacto circular/parede,duas investidas com avisos/direcao travada/dano unico,colisao/NavMesh/cancelamento por morte,nova12/360graus/movimento/pausa. Fixtures conduzem posicoes/tempo; nao valida dificuldade humana,FPS ou build.\n":"FAIL: veja log de CombatExpansionChecks.\n");
+        System.IO.File.WriteAllText("Docs/LevelDesign/GuardianCombatChecks.md",success?"# Especiais CP35 — Play Mode\n\nPASS especiais anteriores e novos: impacto circular/parede,duas investidas com avisos/direcao travada/dano unico,colisao/NavMesh/morte,nova12 legada,primario Guerreiro/intervalo/parede/evento duplicado,Mage explosivo/carga crescente/pausa/mira travada/recuperacao/alternancia nova8/interrupcao/morte,dano direto+area unico e parede protege. Fixtures conduzem posicoes/tempo; nao valida dificuldade humana,FPS ou build.\n":"FAIL: veja log de CombatExpansionChecks.\n");
         Time.captureDeltaTime=0;EditorApplication.Exit(success?0:1);
     }
     static IEnumerator checks;
@@ -246,6 +246,53 @@ public static class CombatExpansionChecks
         EmitMelee(meleeCombat,warrior);end=Time.time+.3f;while(Time.time<end)yield return null;
         Assert(enemy.transform.position.z<barrier.transform.position.z-.3f&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Combo empurrou atraves da parede ou para fora do NavMesh.");
         Debug.Log("PASS Warrior primario: parede solida preservada durante empurrao.");
+
+        Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();ConfigureExplosive(skill);
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;
+        var charge=(GameObject)Get(skill,"cargaAtual");Assert(charge!=null&&charge.activeSelf&&skill.BloqueiaMovimento,"Explosivo precisa de carga visivel e Mage parado.");
+        before=enemy.transform.position;var scale=charge.transform.localScale;end=Time.time+.3f;while(Time.time<end)yield return null;
+        Assert(Vector3.Distance(before,enemy.transform.position)<.02f&&charge.transform.localScale.magnitude>scale.magnitude,"Carga deve crescer sem perseguir durante preparo.");
+        Assert(!UnityEngine.Object.FindObjectsOfType<Projectile>().Any(p=>p.dono==enemy.transform&&p.raioExplosao>0),"Explosivo disparou antes de carregar.");
+        scale=charge.transform.localScale;GamePause.Definir(true);realEnd=Time.unscaledTime+.2f;while(Time.unscaledTime<realEnd)yield return null;
+        Assert(skill.Preparando&&charge.transform.localScale==scale,"Pausa precisa suspender carga.");GamePause.Definir(false);
+        while(skill.Preparando&&(float)Get(skill,"until")-Time.time>.3f)yield return null;
+        locked=(Vector3)Get(skill,"direction");player.position+=Vector3.forward*2;Physics.SyncTransforms();
+        end=Time.time+1;while(skill.Preparando&&Time.time<end)yield return null;
+        shots=UnityEngine.Object.FindObjectsOfType<Projectile>().Where(p=>p.dono==enemy.transform&&p.raioExplosao>0).ToArray();
+        Assert(shots.Length==1&&shots[0].dano==20&&shots[0].velocidade==8&&shots[0].raioExplosao==2&&Vector3.Angle(locked,shots[0].transform.forward)<.1f&&(charge==null||!charge.activeSelf),"Explosivo precisa de tiro unico20/8/2,mira travada e carga limpa.");
+        before=enemy.transform.position;end=Time.time+.35f;while(Time.time<end)yield return null;
+        Assert(skill.Ativo&&skill.BloqueiaMovimento&&Vector3.Distance(before,enemy.transform.position)<.02f,"Mage precisa de janela de recuperacao apos explosivo.");
+        end=Time.time+2;while(skill.Ativo&&Time.time<end)yield return null;Set(enemy,"momentoDoGolpe",-1f);Set(skill,"nextUse",-1f);
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;
+        Assert(skill.Preparando&&!(bool)Get(skill,"usandoExplosivo")&&!skill.BloqueiaMovimento,"Especial seguinte precisa alternar para nova movel.");
+        end=Time.time+2;while(skill.Preparando&&Time.time<end)yield return null;
+        Assert(UnityEngine.Object.FindObjectsOfType<Projectile>().Count(p=>p.dono==enemy.transform&&p.dano==10)==8,"Nova balanceada precisa de8 tiros; confira o projetil basico da fixture.");
+        end=Time.time+2;while(skill.Ativo&&Time.time<end)yield return null;Set(enemy,"momentoDoGolpe",-1f);Set(skill,"nextUse",-1f);
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;charge=(GameObject)Get(skill,"cargaAtual");
+        Assert(charge!=null,"Explosivo deve voltar depois da nova.");enemy.Empurrar(Vector3.right,3,.1f);
+        Assert(!skill.Ativo&&(charge==null||!charge.activeSelf),"Interrupcao forte precisa limpar carga.");
+        end=Time.time+.2f;while(Time.time<end)yield return null;Set(enemy,"momentoDoGolpe",-1f);Set(skill,"nextUse",-1f);
+        end=Time.time+2;while(!skill.Preparando&&Time.time<end)yield return null;charge=(GameObject)Get(skill,"cargaAtual");enemy.GetComponent<Vida>().ReceberDano(10000);
+        Assert(!skill.Ativo&&(charge==null||!charge.activeSelf),"Morte precisa cancelar carga sem disparar.");
+        Debug.Log("PASS Mage explosivo: carga crescente/pausa,parada e recuperacao,mira travada,tiro unico20/8/2,nova8 alternada,interrupcao e morte.");
+
+        Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
+        var explosivePrefab=AssetDatabase.LoadAssetAtPath<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");
+        var extraCollider=new GameObject("Player second collider");extraCollider.transform.SetParent(player,false);extraCollider.AddComponent<SphereCollider>().center=Vector3.up;
+        var explosiveShot=UnityEngine.Object.Instantiate(explosivePrefab,player.position+Vector3.back*4+Vector3.up*1.1f,Quaternion.identity);explosiveShot.Configurar(enemy.transform,20,8,true);Physics.SyncTransforms();explosiveShot.Avancar(1);explosiveShot.Avancar(1);
+        Assert(player.GetComponent<Vida>().VidaAtual==80,"Explosivo direto/area/colliders nao podem duplicar dano.");
+        player.GetComponent<Vida>().Curar(20);var blastWall=Item("Explosion cover",Vector3.back*1.2f+Vector3.up).AddComponent<BoxCollider>();blastWall.size=new Vector3(5,3,.2f);Physics.SyncTransforms();
+        explosiveShot=UnityEngine.Object.Instantiate(explosivePrefab,player.position+Vector3.back*4+Vector3.up*1.1f,Quaternion.identity);explosiveShot.Configurar(enemy.transform,20,8,true);explosiveShot.Avancar(1);
+        Assert(player.GetComponent<Vida>().VidaAtual==100,"Parede deve bloquear dano da explosao.");
+        Debug.Log("PASS Mage explosivo: dano direto/area unico e parede protege jogador.");
+    }
+    static void ConfigureExplosive(EnemySpecialAttack skill)
+    {
+        skill.GetComponent<EnemyAI>().projetil=AssetDatabase.LoadAssetAtPath<EnemyAI>(FinalEncounterSetup.GuardiansFolder+"/MageGuardian.prefab").projetil;
+        skill.explosivo.habilitado=true;skill.explosivo.projetil=AssetDatabase.LoadAssetAtPath<Projectile>(MageThreatAssets.Folder+"/EnemyExplosive.prefab");skill.explosivo.carga=AssetDatabase.LoadAssetAtPath<GameObject>(MageThreatAssets.Folder+"/ChargedCast.prefab");
+        skill.rajada.circular=true;skill.rajada.quantidade=8;skill.rajada.preparo=1;skill.rajada.recuperacao=.65f;skill.rajada.cooldown=8;skill.rajada.dano=10;
     }
     static void EmitMelee(PlayerCombat combat,PlayerMelee melee)
     {

@@ -29,13 +29,15 @@ public static class EnemyDifficultyChecks
         }).ToArray();
         var metas=paths.Concat(before.Select(p=>p.controller)).Select(p=>p+".meta").Distinct().ToDictionary(p=>p,File.ReadAllBytes);
         EnemyDifficultySetup.Prepare();
-        var report=new System.Text.StringBuilder("# Balanceamento CP33 — Edit Mode\n\n");
+        var report=new System.Text.StringBuilder("# Balanceamento CP35 — Edit Mode\n\n");
         for(int i=0;i<paths.Length;i++)
         {
             var old=before[i];var ai=AssetDatabase.LoadAssetAtPath<EnemyAI>(paths[i]);var animator=ai.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
-            Assert(ai.versaoDificuldade==(i<3?1:2)&&ai.moverAoAtacar&&ai.dano==new[]{12,9,13,16,14,18}[i]&&Mathf.Approximately(ai.intervaloAtaque,new[]{.95f,.75f,1.5f,.9f,.75f,1.05f}[i]),"Cadencia/dano/movimento divergentes: "+paths[i]);
+            Assert(ai.versaoDificuldade==(i==2?2:i==5?3:i<3?1:2)&&ai.moverAoAtacar&&ai.dano==new[]{12,9,10,16,14,13}[i]&&Mathf.Approximately(ai.intervaloAtaque,new[]{.95f,.75f,1.8f,.9f,.75f,1.8f}[i]),"Cadencia/dano/movimento divergentes: "+paths[i]);
             Assert(ai.GetComponent<Vida>().vidaMaxima==(i<3?old.hp:EnemyDifficultySetup.GuardianHealth[i-3])&&ai.velocidade==old.speed&&AssetDatabase.GetAssetPath(ai.arma)==old.weapon&&ai.transform.localScale==old.scale&&AssetDatabase.GetAssetPath(animator.avatar)==old.avatar&&AssetDatabase.GetAssetPath(controller)==old.controller,"Vida/identidade/prefab alterado indevidamente: "+paths[i]);
-            Assert(old.special==StableJson(ai.GetComponent<EnemySpecialAttack>())&&old.agent==StableJson(ai.GetComponent<UnityEngine.AI.NavMeshAgent>())&&old.body==StableJson(ai.GetComponent<CharacterController>()),"Especial/capsula/agente alterados.");
+            var skill=ai.GetComponent<EnemySpecialAttack>();
+            Assert((i==5||old.special==StableJson(skill))&&old.agent==StableJson(ai.GetComponent<UnityEngine.AI.NavMeshAgent>())&&old.body==StableJson(ai.GetComponent<CharacterController>()),"Especial/capsula/agente alterados.");
+            if(i==5)Assert(skill.explosivo.habilitado&&skill.explosivo.projetil!=null&&skill.explosivo.carga!=null&&skill.explosivo.preparo>=1.3f&&skill.explosivo.recuperacao>=1&&skill.rajada.quantidade==8&&skill.rajada.cooldown==8,"Mage precisa de carga/recuperacao e menos tiros.");
             Assert(old.clips.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&old.states.OrderBy(p=>p.Key).SequenceEqual(States(controller).OrderBy(p=>p.Key)),"Clipe/Hit/Death/locomocao alterados.");
             var attack=controller.layers[ai.camadaAtaque].stateMachine.states.Single(s=>s.state.name=="Attack").state;
             var events=AnimationUtility.GetAnimationEvents((AnimationClip)attack.motion).Where(e=>e.functionName=="AplicarGolpe").ToArray();
@@ -44,7 +46,7 @@ public static class EnemyDifficultyChecks
         }
         var saved=paths.Concat(before.Select(p=>p.controller)).Distinct().ToDictionary(p=>p,File.ReadAllBytes);EnemyDifficultySetup.Prepare();
         Assert(saved.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&metas.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key)))&&protectedFiles.All(p=>p.Value.SequenceEqual(File.ReadAllBytes(p.Key))),"Idempotencia/GUIDs/cenas/quantidades/mapas/jogadores/cura alterados.");
-        File.WriteAllText("Docs/LevelDesign/EnemyDifficultyChecks.md",report+"\nPASS Edit Mode: vida/cadencia,eventos unicos,especiais/Hit/Death/locomocao/rig/agente preservados,GUIDs e ferramenta idempotentes,cenas/configuracoes/quantidades/jogadores/cura intactos. Nao valida dificuldade humana,FPS ou build.\n");
+        File.WriteAllText("Docs/LevelDesign/EnemyDifficultyChecks.md",report+"\nPASS Edit Mode: vida/cadencia,eventos unicos,Mage balanceado/explosivo configurado,especiais dos outros arquetipos/Hit/Death/locomocao/rig/agente preservados,GUIDs e ferramenta idempotentes,cenas/configuracoes/quantidades/jogadores/cura intactos. Nao valida dificuldade humana,FPS ou build.\n");
         Debug.Log("PASS EnemyDifficulty Edit:750/650/1800,impactos responsivos,sem alterar cenas/quantidades,GUIDs e idempotencia.");
     }
     static void Assert(bool value,string message){if(!value)throw new InvalidOperationException(message);}
