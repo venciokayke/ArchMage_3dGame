@@ -177,6 +177,24 @@ public static class EnemyNavigationChecks
             Debug.Log("PASS: Animation Event real unico durante movimento: "+prefab);
         }
         Fixture(Vector3.zero);
+        var interrupted=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<EnemyAI>("Assets/Generated/UnderdogSurvival/Melee.prefab"),Origin+Vector3.left*1.4f+Vector3.up*.06f,Quaternion.identity,root.transform);actors.Add(interrupted);
+        interrupted.GetComponent<EnemySpecialAttack>().habilitado=false;interrupted.intervaloAtaque=.1f;interrupted.alcanceAtaque=2.5f;
+        int initialized=Time.frameCount;while(Time.frameCount<=initialized+1)yield return null;Bind();target.GetComponent<Vida>().aceitaDano=true;
+        float attackDeadline=Time.time+2;while(Pending(interrupted)<0&&Time.time<attackDeadline)yield return null;
+        Assert(Pending(interrupted)>=0,"Fixture precisa de ataque aceito para interromper.");
+        float impactStarted=Time.time;interrupted.Empurrar(Vector3.left,9,.28f);var reaction=interrupted.GetComponent<Animator>();
+        while(Time.time<impactStarted+.36f)
+        {
+            interrupted.AplicarGolpe();yield return null;
+            Assert(target.GetComponent<Vida>().VidaAtual==100&&Pending(interrupted)<0&&interrupted.GetComponent<NavMeshAgent>().isStopped&&reaction.GetFloat("Speed")==0,"Impacto deixou ataque/navegacao/animacao de caminhada ativos.");
+        }
+        Assert(!reaction.GetCurrentAnimatorStateInfo(0).IsName("Attack")&&!(reaction.IsInTransition(0)&&reaction.GetNextAnimatorStateInfo(0).IsName("Attack")),"Animacao basica continuou apos interrupcao.");
+        var held=interrupted.transform.position;while(Time.time<impactStarted+.39f)yield return null;
+        Assert(Vector3.ProjectOnPlane(interrupted.transform.position-held,Vector3.up).magnitude<.01f,"Navegacao retomou antes de terminar recuperacao.");
+        while(Time.time<impactStarted+.75f)yield return null;
+        Assert(Vector3.ProjectOnPlane(interrupted.transform.position-held,Vector3.up).magnitude>.05f&&interrupted.GetComponent<NavMeshAgent>().isOnNavMesh,"Inimigo nao retomou navegacao apos afastamento.");
+        Debug.Log("PASS impacto real: basico/evento tardio cancelados,sem caminhada/ataque durante afastamento e recuperacao,retorno apos concluir.");
+        Fixture(Vector3.zero);
         var single = Actor(new Vector3(-10, 0, 0), EnemyAI.Comportamento.Guerreiro);
         int frame = Time.frameCount;
         while (Time.frameCount <= frame + 1) yield return null;

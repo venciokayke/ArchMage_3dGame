@@ -230,9 +230,10 @@ public static class CombatExpansionChecks
         var warrior=player.gameObject.AddComponent<PlayerMelee>();warrior.alcance=4;
         Set(enemy,"momentoDoGolpe",Time.time+10);before=enemy.transform.position;EmitMelee(meleeCombat,warrior);
         Assert(enemy.GetComponent<Vida>().VidaAtual==90&&enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Evento primario deve empurrar/cancelar basico uma vez.");
-        end=Time.time+.25f;while(Time.time<end)yield return null;
-        Assert(enemy.transform.position.z>before.z+.25f&&!enemy.GetComponent<CombatDisplacement>().Ativo&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Impacto do combo deve abrir espaco,terminar e respeitar NavMesh.");
-        EmitMelee(meleeCombat,warrior);Assert(enemy.GetComponent<Vida>().VidaAtual==80&&!enemy.GetComponent<CombatDisplacement>().Ativo,"Combo durante intervalo deve manter dano sem novo empurrao.");
+        end=Time.time+.45f;while(Time.time<end)yield return null;
+        Assert(enemy.transform.position.z>before.z+.8f&&!enemy.GetComponent<CombatDisplacement>().Ativo&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Impacto maior deve abrir espaco,terminar e respeitar NavMesh.");
+        Set(enemy,"momentoDoGolpe",Time.time+10);EmitMelee(meleeCombat,warrior);
+        Assert(enemy.GetComponent<Vida>().VidaAtual==80&&!enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Combo durante intervalo precisa cancelar basico mesmo sem novo empurrao.");
         Set(warrior,"proximoEmpurraoPrimario",float.NegativeInfinity);skill=enemy.GetComponent<EnemySpecialAttack>();skill.habilitado=true;
         var phase=typeof(EnemySpecialAttack).GetField("fase",Private);phase.SetValue(skill,Enum.ToObject(phase.FieldType,1));Set(skill,"until",Time.time+1);
         EmitMelee(meleeCombat,warrior);Assert(enemy.GetComponent<Vida>().VidaAtual==70&&skill.Preparando&&!enemy.GetComponent<CombatDisplacement>().Ativo,"Combo nao deve cancelar especial em preparacao.");
@@ -246,6 +247,19 @@ public static class CombatExpansionChecks
         EmitMelee(meleeCombat,warrior);end=Time.time+.3f;while(Time.time<end)yield return null;
         Assert(enemy.transform.position.z<barrier.transform.position.z-.3f&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Combo empurrou atraves da parede ou para fora do NavMesh.");
         Debug.Log("PASS Warrior primario: parede solida preservada durante empurrao.");
+
+        Fixture(EnemyAI.Comportamento.Guerreiro,Vector3.forward*3,Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
+        var mageCombat=player.gameObject.AddComponent<PlayerCombat>();mageCombat.enabled=false;mageCombat.danoPrimario=10;
+        mageCombat.projectilePrefab=AssetDatabase.LoadAssetAtPath<GameObject>(GameplayAssets.Folder+"/ArcanePrimary.prefab");mageCombat.spellSpawnPoint=Item("Mage cast point",Vector3.up*1.1f).transform;
+        Set(enemy,"momentoDoGolpe",Time.time+10);EmitMelee(mageCombat,null);
+        var playerShots=UnityEngine.Object.FindObjectsOfType<Projectile>().Where(p=>p.dono==player).ToArray();
+        Assert(playerShots.Length==1&&playerShots[0].empurrao==9&&playerShots[0].duracaoEmpurrao==.28f,"Magia precisa configurar mesmo impacto sem duplicar evento.");
+        before=enemy.transform.position;playerShots[0].Avancar(1);playerShots[0].Avancar(1);
+        Assert(enemy.GetComponent<Vida>().VidaAtual==90&&enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Magia deve cancelar basico e aplicar impacto unico.");
+        end=Time.time+.45f;while(Time.time<end)yield return null;
+        Assert(enemy.transform.position.z>before.z+.8f&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Magia precisa afastar sem sair da malha.");
+        Debug.Log("PASS impacto Mago jogador: configuracao por disparo,eventos/dano unicos,cancelamento,afastamento e NavMesh.");
 
         Fixture(EnemyAI.Comportamento.Distante,new Vector3(6.5f,0,0),Vector3.zero);
         frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();skill=enemy.GetComponent<EnemySpecialAttack>();ConfigureExplosive(skill);

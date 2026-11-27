@@ -7,7 +7,7 @@ public class CombatDisplacement : MonoBehaviour
     Vector3 velocity;
     float remaining;
     float braking;
-    public bool Ativo => remaining > 0 && velocity.sqrMagnitude > 0.001f;
+    public bool Ativo => remaining > 0;
 
     public void Aplicar(Vector3 direction, float speed, float duration)
     {
@@ -15,8 +15,10 @@ public class CombatDisplacement : MonoBehaviour
         var life = GetComponent<Vida>();
         if (life != null && life.EstaMorto) return;
         direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
-        velocity = Vector3.ClampMagnitude(velocity + direction * speed, Mathf.Max(speed, 20));
-        remaining = Mathf.Max(remaining, duration);
+        if(direction.sqrMagnitude<.0001f)return;
+        // O ultimo impacto substitui o anterior; somar velocidades torna o afastamento imprevisivel.
+        velocity = direction * speed;
+        remaining = duration;
         braking = velocity.magnitude / remaining;
     }
 

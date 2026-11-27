@@ -30,6 +30,8 @@ public class PlayerCombat : MonoBehaviour
     public float danoPrimario = 25f;
     public float velocidadePrimario = 18f;
     [Min(0.05f)] public float raioPrimario = 0.3f;
+    [Min(0)] public float empurraoProjetil=9;
+    [Min(0)] public float duracaoEmpurraoProjetil=.28f;
     public GameObject projetilExplosivoPrefab;
     public bool TiroExplosivoHabilitado { get; private set; }
     public bool ProximoPrimarioExplosivo => TiroExplosivoHabilitado && primariosNoCiclo==2 && !CorpoACorpo;
@@ -228,7 +230,8 @@ public class PlayerCombat : MonoBehaviour
     Projectile Emitir(GameObject prefab, float damage, float speed, Vector3 direcao)
     {
         var item = Instantiate(prefab, spellSpawnPoint.position, Quaternion.LookRotation(direcao));
-        if (item.TryGetComponent(out Projectile projectile)) projectile.Configurar(transform, damage, speed);
+        if (item.TryGetComponent(out Projectile projectile))
+        {projectile.Configurar(transform, damage, speed);projectile.empurrao=empurraoProjetil;projectile.duracaoEmpurrao=duracaoEmpurraoProjetil;}
         Diagnostico("INSTANCIADO " + ataqueAtual);
         return projectile;
     }

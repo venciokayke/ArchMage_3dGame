@@ -12,9 +12,17 @@ Mage normal recebe versaoDificuldade2 e guardião3;demais versões CP33 permanec
 
 ## Guerreiro jogável
 
-- Combo primário: impulso6 por0,16s (~0,48m livre),intervalo próprio1,2s. Dano continua em todos os golpes;empurrão só quando disponível e houver dano real. Vários alvos no cone recebem uma vez por Vida.
-- Interrompe básico atingido,reutilizando EnemyAI.Empurrar/CombatDisplacement/CharacterController/NavMesh. Especiais ativos não são cancelados pelo primário. Giro/pesado continuam capazes de interromper e giro mantém mitigação50%/0,85s.
+- CP36: combo primário passa a impulso9 por0,28s (~1,26m livre),intervalo próprio1,2s. Dano continua em todos os golpes;empurrão só quando disponível e houver dano real. Vários alvos no cone recebem uma vez por Vida.
+- Todo golpe primário com dano cancela o básico atingido,mesmo durante o intervalo do impulso. Cancela também a animação de ataque e seus eventos tardios. Especiais ativos não são cancelados pelo primário. Giro/pesado continuam capazes de interromper e giro mantém mitigação50%/0,85s.
 - Parede,pausa,morte,componentes desativados e eventos duplicados respeitados. Intervalo não é reiniciado por Cancelar para evitar spam. Campos: empurraoPrimario,duracaoEmpurraoPrimario,intervaloEmpurraoPrimario em PlayerMelee > Impacto defensivo do combo.
+
+## Afastamento compartilhado — CP36
+
+- EnemyAI interrompe navegação e ataques durante todo o impulso e mais recuperacaoEmpurrao (default0,12s),aproximadamente0,4s no impacto básico. Parâmetros de caminhada ficam zerados durante a reação;gravidade,CharacterController e limites do NavMesh continuam ativos. Depois,a IA recalcula a rota e retoma o comportamento existente.
+- CombatDisplacement substitui a velocidade do impulso anterior,em vez de somar velocidades. Colidir com uma parede não libera a IA antes de acabar a ação;ela permanece na posição alcançável e retoma depois.
+- PlayerCombat configura empurraoProjetil9/duracaoEmpurraoProjetil0,28 em cada projétil do Mago jogador,incluindo primário,tiro explosivo do buff e rajadaQ. Projectile aplica a mesma interrupção leve somente após dano real em inimigo vivo. Explosivos empurram radialmente;projéteis comuns seguem sua direção. Tiros inimigos não recebem esse empurrão. A explosão ao redor do jogador mantém seu impulso forte anterior e recebe a mesma recuperação segura.
+- Sem migração de cenas/prefabs. Reentrar em Play após compilar. PlayerMelee.Awake atualiza apenas a antiga combinação padrão6/0,16 para9/0,28;valores personalizados são preservados. Campos novos usam os defaults. Ajustar no Inspector os campos de PlayerMelee,PlayerCombat e EnemyAI caso necessário. Não executar geradores de mapas nem substituir o Warrior personalizado.
+- Testes automatizados devem cobrir cancelamento com impulso indisponível,eventos atrasados,retorno só após recuperação,impactos repetidos sem soma de velocidade,projétil real/dano único e parede/NavMesh. Avaliação humana pendente:combo perto dos grupos,magias primárias/Q/explosiva,parede/canto/obstáculo,pausa/morte durante afastamento e sensação contra guardiões. Distância real pode ser menor que1,26m devido a colisões e bordas.
 
 ## Menos tiros do Mage
 

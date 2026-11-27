@@ -12,10 +12,11 @@ public class PlayerMelee : MonoBehaviour
     [Range(1,360)] public float angulo = 110;
     [Min(0)] public float alcancePesado = 3.5f;
     [Header("Impacto defensivo do combo")]
-    [Min(0)] public float empurraoPrimario = 6;
-    [Min(0)] public float duracaoEmpurraoPrimario = 0.16f;
+    [Min(0)] public float empurraoPrimario = 9;
+    [Min(0)] public float duracaoEmpurraoPrimario = 0.28f;
     [Min(0.1f)] public float intervaloEmpurraoPrimario = 1.2f;
     float proximoEmpurraoPrimario = float.NegativeInfinity;
+    [SerializeField,HideInInspector] int versaoImpacto;
     public TrailRenderer rastro;
     public GameObject impacto;
     [Header("Giro e defesa do circular")]
@@ -32,7 +33,15 @@ public class PlayerMelee : MonoBehaviour
     int combo;
     float ultimo = float.NegativeInfinity;
     PlayerCombat combat;
-    void Awake() { combat = GetComponent<PlayerCombat>(); vida = GetComponent<Vida>(); }
+    void Awake()
+    {
+        combat = GetComponent<PlayerCombat>(); vida = GetComponent<Vida>();
+        if(versaoImpacto==0)
+        {
+            if(Mathf.Approximately(empurraoPrimario,6)&&Mathf.Approximately(duracaoEmpurraoPrimario,.16f)){empurraoPrimario=9;duracaoEmpurraoPrimario=.28f;}
+            versaoImpacto=1;
+        }
+    }
     public string EstadoCombo()
     {
         if(Time.time-ultimo>intervaloReset) combo=0;
@@ -88,15 +97,10 @@ public class PlayerMelee : MonoBehaviour
             if(blocked)continue;
             float before=target.VidaAtual; target.ReceberDano(damage);
             if(impacto!=null&&target.VidaAtual<before){var feedback=Instantiate(impacto,target.transform.position+Vector3.up*0.3f,Quaternion.identity);feedback.transform.localScale*=0.18f;}
-            if(podeEmpurrar&&target.VidaAtual<before&&!target.EstaMorto)
+            if(tipo==0&&target.VidaAtual<before&&!target.EstaMorto)
             {
-                var enemy=target.GetComponent<EnemyAI>();var special=target.GetComponent<EnemySpecialAttack>();
-                // O combo abre espaco; especiais telegrafados continuam exigindo esquiva ou habilidades fortes.
-                if(enemy!=null&&!enemy.Inativo&&(special==null||!special.Ativo))
-                {
-                    enemy.Empurrar(delta.sqrMagnitude>.0001f?delta:transform.forward,empurraoPrimario,duracaoEmpurraoPrimario);
-                    empurrou=true;
-                }
+                var enemy=target.GetComponent<EnemyAI>();
+                if(enemy!=null&&enemy.ImpactoLeve(delta.sqrMagnitude>.0001f?delta:transform.forward,podeEmpurrar?empurraoPrimario:0,duracaoEmpurraoPrimario))empurrou=true;
             }
             if(tipo>0&&target.VidaAtual<before&&!target.EstaMorto)
                 target.GetComponent<EnemyAI>()?.Empurrar(delta,tipo==1?combat.explosao.empurrao:combat.rajada.empurrao,0.25f);

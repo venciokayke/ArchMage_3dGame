@@ -48,14 +48,18 @@ public static class PlayerMeleeChecks
         Assert(front.VidaAtual==90&&second.VidaAtual==90&&push.Ativo&&otherPush.Ativo,"Combo precisa empurrar varios alvos uma vez por Vida.");
         push.Limpar();otherPush.Limpar();melee.Golpear(0);
         Assert(front.VidaAtual==80&&!push.Ativo&&!otherPush.Ativo,"Intervalo de impacto nao deve bloquear dano nem reempurrar.");
+        Set(front.GetComponent<EnemyAI>(),"momentoDoGolpe",Time.time+10);melee.Golpear(0);
+        Assert(front.VidaAtual==70&&(float)Get(front.GetComponent<EnemyAI>(),"momentoDoGolpe")<0&&!push.Ativo,"Todo golpe valido cancela basico mesmo durante intervalo do impulso.");
         Set(melee,"proximoEmpurraoPrimario",float.NegativeInfinity);front.aceitaDano=second.aceitaDano=false;melee.Golpear(0);
         Assert(!push.Ativo&&(float)Get(melee,"proximoEmpurraoPrimario")==float.NegativeInfinity,"Golpe sem dano nao consome impacto.");
         front.aceitaDano=true;var special=front.gameObject.AddComponent<EnemySpecialAttack>();
         var phase=typeof(EnemySpecialAttack).GetField("fase",BindingFlags.Instance|BindingFlags.NonPublic);phase.SetValue(special,Enum.ToObject(phase.FieldType,1));
-        melee.Golpear(0);Assert(front.VidaAtual==70&&special.Preparando&&!push.Ativo,"Combo nao deve cancelar especial telegrafado.");
-        special.Cancelar();GamePause.Definir(true);melee.Golpear(0);Assert(front.VidaAtual==70&&!push.Ativo,"Pause nao permite golpe/empurrao.");GamePause.Definir(false);
-        melee.enabled=false;melee.Golpear(0);Assert(front.VidaAtual==70&&!push.Ativo,"Componente desativado nao causa impacto.");
+        melee.Golpear(0);Assert(front.VidaAtual==60&&special.Preparando&&!push.Ativo,"Combo nao deve cancelar especial telegrafado.");
+        special.Cancelar();GamePause.Definir(true);melee.Golpear(0);Assert(front.VidaAtual==60&&!push.Ativo,"Pause nao permite golpe/empurrao.");GamePause.Definir(false);
+        melee.enabled=false;melee.Golpear(0);Assert(front.VidaAtual==60&&!push.Ativo,"Componente desativado nao causa impacto.");
         Debug.Log("PASS Warrior impact: multialvo/deduplicacao,intervalo,sem dano,especial protegido,pausa e desativacao.");
+        var impulse=group.AddComponent<CombatDisplacement>();impulse.Aplicar(Vector3.forward,9,.28f);impulse.Aplicar(Vector3.forward,9,.28f);
+        Assert(Mathf.Abs(impulse.ConsumirPasso(.28f).z-1.26f)<.001f&&!impulse.Ativo,"Impulsos repetidos nao devem somar velocidade nem encerrar fora da duracao.");
     }
     static object Get(object target,string name)=>target.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(target);
     static void Set(object target,string name,object value)=>target.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(target,value);

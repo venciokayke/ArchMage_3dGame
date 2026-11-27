@@ -11,6 +11,8 @@ public class Projectile : MonoBehaviour
     public GameObject impactoPrefab;
     [Min(0)] public float raioExplosao;
     [Min(0.1f)] public float escalaImpacto=1;
+    [Min(0)] public float empurrao;
+    [Min(0)] public float duracaoEmpurrao=.28f;
     [HideInInspector] public Transform dono;
     private bool consumido;
     private bool tinhaDono;
@@ -79,7 +81,7 @@ public class Projectile : MonoBehaviour
         if (consumido) return;
         consumido = true;
         var vida = alvo.GetComponentInParent<Vida>();
-        if (vida != null) vida.ReceberDano(dano);
+        if (vida != null) AplicarDano(vida);
         if(raioExplosao>0&&permitirArea)DanoEmArea(vida);
         if (impactoPrefab != null)
         {
@@ -101,7 +103,14 @@ public class Projectile : MonoBehaviour
                 foreach(var hit in Physics.RaycastAll(transform.position,delta.normalized,delta.magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                     if(!hit.transform.IsChildOf(transform)&&!((dono!=null)&&hit.transform.IsChildOf(dono))&&hit.collider.GetComponentInParent<Vida>()==null)bloqueado=true;
             if(bloqueado)continue;
-            atingidos.Add(target);target.ReceberDano(dano);
+            atingidos.Add(target);AplicarDano(target);
         }
+    }
+    void AplicarDano(Vida target)
+    {
+        float before=target.VidaAtual;target.ReceberDano(dano);
+        if(atingirJogador||empurrao<=0||target.EstaMorto||target.VidaAtual>=before)return;
+        var direction=raioExplosao>0?target.transform.position-transform.position:transform.forward;
+        target.GetComponent<EnemyAI>()?.ImpactoLeve(direction.sqrMagnitude>.0001f?direction:transform.forward,empurrao,duracaoEmpurrao);
     }
 }

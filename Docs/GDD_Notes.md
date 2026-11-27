@@ -145,6 +145,14 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Compilação/Edit Mode/preservação/idempotência PASS;Play guiado carga/pausa/trava/tiro único/recuperação/alternância/cancelamento/morte/parede/dano único e regressão CP34 PASS. Campanha das duas classes190normais+6guardiões/12buffs PASS. Avaliação humana da dificuldade/visual,FPS/build pendente.
 - Scripts/novos assets prontos;**aplicar comando7 novamente no Editor principal** para migrar apenas o Mage(versões normal2/guardião3) com backup. Não sobrescritas cenas/12assets CP33 em memória. [Guia de aplicação e testes](MageBalance.md). GDD final ainda não produzido.
 
+## Interrupção e afastamento — CP36 (27/11/2026)
+
+- Implementado: todo golpe básico válido do Guerreiro interrompe ataque básico inimigo,mesmo quando o impulso físico está no intervalo próprio1,2s. Também sai da animação de ataque e invalida seu evento tardio. Impacto padrão ampliado de6/0,16 para9/0,28 (~1,26m livre).
+- IA só volta a perseguir/atacar após concluir impulso+recuperação0,12s (~0,4s no básico). Durante reação,não reproduz caminhada sobre o deslizamento. Colisões/gravidade/NavMesh preservados;impulsos sucessivos substituem velocidade,não se somam.
+- Magias do Mago jogador passam a compartilhar o impacto leve:projétil primário,explosivo do buff e rajadaQ. Explosivos usam direção radial,com dano/impulso únicos por alvo. Explosão próxima mantém impulso forte anterior e ganha recuperação segura. Tiros inimigos não empurram o jogador por essa mudança.
+- Preservada decisão de design CP34/35:impactos leves não cancelam especiais telegrafados ativos;giro,pesado e explosão forte continuam capazes de interromper. Sem mudanças em dano,quantidade de inimigos,HP dos guardiões,mapas,câmera,metas15/30/50,buffs ou coração10%/25HP.
+- Scripts compatíveis com prefabs atuais/Warrior personalizado;sem gerar ou sobrescrever cenas. Planejado:validação humana de sensação e dificuldade com grupos/guardiões após reentrar em Play. Testes guiados não substituem essa avaliação;GDD final continua pendente. [Parâmetros e aplicação](MageBalance.md).
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
