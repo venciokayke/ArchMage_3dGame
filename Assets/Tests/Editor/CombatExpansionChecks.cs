@@ -223,6 +223,34 @@ public static class CombatExpansionChecks
         shots=UnityEngine.Object.FindObjectsOfType<Projectile>().Where(p=>p.dono==enemy.transform&&p.dano==19).ToArray();
         Assert(shots.Length==12&&shots.Any(p=>Vector3.Dot(shots[0].transform.forward,p.transform.forward)<-.99f)&&Vector3.Distance(before,enemy.transform.position)>.1f&&!warning.activeSelf,"Nova precisa12 tiros/360graus,movimento e aviso limpo.");
         Debug.Log("PASS guardiao Mage: nova12/360graus,movimento,preparo/pausa e aviso limpo.");
+
+        Fixture(EnemyAI.Comportamento.Guerreiro,Vector3.forward*2,Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
+        var meleeCombat=player.gameObject.AddComponent<PlayerCombat>();meleeCombat.enabled=false;meleeCombat.danoPrimario=10;
+        var warrior=player.gameObject.AddComponent<PlayerMelee>();warrior.alcance=4;
+        Set(enemy,"momentoDoGolpe",Time.time+10);before=enemy.transform.position;EmitMelee(meleeCombat,warrior);
+        Assert(enemy.GetComponent<Vida>().VidaAtual==90&&enemy.GetComponent<CombatDisplacement>().Ativo&&(float)Get(enemy,"momentoDoGolpe")<0,"Evento primario deve empurrar/cancelar basico uma vez.");
+        end=Time.time+.25f;while(Time.time<end)yield return null;
+        Assert(enemy.transform.position.z>before.z+.25f&&!enemy.GetComponent<CombatDisplacement>().Ativo&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Impacto do combo deve abrir espaco,terminar e respeitar NavMesh.");
+        EmitMelee(meleeCombat,warrior);Assert(enemy.GetComponent<Vida>().VidaAtual==80&&!enemy.GetComponent<CombatDisplacement>().Ativo,"Combo durante intervalo deve manter dano sem novo empurrao.");
+        Set(warrior,"proximoEmpurraoPrimario",float.NegativeInfinity);skill=enemy.GetComponent<EnemySpecialAttack>();skill.habilitado=true;
+        var phase=typeof(EnemySpecialAttack).GetField("fase",Private);phase.SetValue(skill,Enum.ToObject(phase.FieldType,1));Set(skill,"until",Time.time+1);
+        EmitMelee(meleeCombat,warrior);Assert(enemy.GetComponent<Vida>().VidaAtual==70&&skill.Preparando&&!enemy.GetComponent<CombatDisplacement>().Ativo,"Combo nao deve cancelar especial em preparacao.");
+        skill.Cancelar();GamePause.Definir(true);EmitMelee(meleeCombat,warrior);Assert(enemy.GetComponent<Vida>().VidaAtual==70,"Pause deve bloquear impacto.");GamePause.Definir(false);
+        Debug.Log("PASS Warrior primario: evento duplicado ignorado,basico interrompido,espaco real,intervalo e especial protegido.");
+
+        Fixture(EnemyAI.Comportamento.Guerreiro,Vector3.forward*2,Vector3.zero);
+        frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;Bind();enemy.velocidade=0;enemy.GetComponent<EnemySpecialAttack>().habilitado=false;
+        meleeCombat=player.gameObject.AddComponent<PlayerCombat>();meleeCombat.enabled=false;meleeCombat.danoPrimario=10;warrior=player.gameObject.AddComponent<PlayerMelee>();
+        var barrier=Item("Primary impact wall",Vector3.forward*2.5f+Vector3.up).AddComponent<BoxCollider>();barrier.size=new Vector3(6,3,.2f);Physics.SyncTransforms();
+        EmitMelee(meleeCombat,warrior);end=Time.time+.3f;while(Time.time<end)yield return null;
+        Assert(enemy.transform.position.z<barrier.transform.position.z-.3f&&enemy.GetComponent<NavMeshAgent>().isOnNavMesh,"Combo empurrou atraves da parede ou para fora do NavMesh.");
+        Debug.Log("PASS Warrior primario: parede solida preservada durante empurrao.");
+    }
+    static void EmitMelee(PlayerCombat combat,PlayerMelee melee)
+    {
+        combat.enabled=true;Set(combat,"animator",combat.GetComponent<Animator>());Set(combat,"vida",combat.GetComponent<Vida>());Set(combat,"melee",melee);Set(combat,"direcaoMira",Vector3.forward);
+        Set(combat,"ataquePendente",true);Set(combat,"tipoPendente",0);combat.LancarMagia();combat.LancarMagia();combat.enabled=false;
     }
     static object Get(object target,string name)=>target.GetType().GetField(name,Private).GetValue(target);
     static void Set(object target,string name,object value)=>target.GetType().GetField(name,Private).SetValue(target,value);

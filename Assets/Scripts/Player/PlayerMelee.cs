@@ -11,6 +11,11 @@ public class PlayerMelee : MonoBehaviour
     [Min(0)] public float alcance = 2.4f;
     [Range(1,360)] public float angulo = 110;
     [Min(0)] public float alcancePesado = 3.5f;
+    [Header("Impacto defensivo do combo")]
+    [Min(0)] public float empurraoPrimario = 6;
+    [Min(0)] public float duracaoEmpurraoPrimario = 0.16f;
+    [Min(0.1f)] public float intervaloEmpurraoPrimario = 1.2f;
+    float proximoEmpurraoPrimario = float.NegativeInfinity;
     public TrailRenderer rastro;
     public GameObject impacto;
     [Header("Giro e defesa do circular")]
@@ -61,6 +66,7 @@ public class PlayerMelee : MonoBehaviour
     }
     public void Golpear(int tipo)
     {
+        if(!isActiveAndEnabled||GamePause.Suspenso)return;
         if(tipo!=1&&rastro!=null)rastro.emitting=false;
         float radius=tipo==0?alcance:tipo==1?combat.explosao.raio:alcancePesado;
         float cone=tipo==1?360:tipo==0?angulo:90;
@@ -68,6 +74,8 @@ public class PlayerMelee : MonoBehaviour
         var own=GetComponent<Vida>();
         if(own==null||own.EstaMorto) return;
         var hits=new HashSet<Vida>();
+        bool podeEmpurrar=tipo==0&&Time.time>=proximoEmpurraoPrimario&&empurraoPrimario>0&&duracaoEmpurraoPrimario>0;
+        bool empurrou=false;
         foreach(var collider in Physics.OverlapSphere(transform.position,radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
         {
             var target=collider.GetComponentInParent<Vida>();
@@ -80,9 +88,20 @@ public class PlayerMelee : MonoBehaviour
             if(blocked)continue;
             float before=target.VidaAtual; target.ReceberDano(damage);
             if(impacto!=null&&target.VidaAtual<before){var feedback=Instantiate(impacto,target.transform.position+Vector3.up*0.3f,Quaternion.identity);feedback.transform.localScale*=0.18f;}
+            if(podeEmpurrar&&target.VidaAtual<before&&!target.EstaMorto)
+            {
+                var enemy=target.GetComponent<EnemyAI>();var special=target.GetComponent<EnemySpecialAttack>();
+                // O combo abre espaco; especiais telegrafados continuam exigindo esquiva ou habilidades fortes.
+                if(enemy!=null&&!enemy.Inativo&&(special==null||!special.Ativo))
+                {
+                    enemy.Empurrar(delta.sqrMagnitude>.0001f?delta:transform.forward,empurraoPrimario,duracaoEmpurraoPrimario);
+                    empurrou=true;
+                }
+            }
             if(tipo>0&&target.VidaAtual<before&&!target.EstaMorto)
                 target.GetComponent<EnemyAI>()?.Empurrar(delta,tipo==1?combat.explosao.empurrao:combat.rajada.empurrao,0.25f);
         }
+        if(empurrou)proximoEmpurraoPrimario=Time.time+Mathf.Max(.1f,intervaloEmpurraoPrimario);
         var effect=tipo==0?null:tipo==1?combat.explosao.efeito:combat.rajada.efeito;
         if(effect!=null) { var item=Instantiate(effect,transform.position+transform.forward*(tipo==2?1:0)+Vector3.up*0.1f,Quaternion.identity); item.transform.localScale*=radius; }
     }

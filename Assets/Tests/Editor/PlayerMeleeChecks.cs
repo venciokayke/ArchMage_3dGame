@@ -26,6 +26,7 @@ public static class PlayerMeleeChecks
             own.ReceberDano(100);melee.Golpear(1);Assert(back.VidaAtual==55,"Morto nao pode causar dano.");
             GamePause.Definir(true);Assert(GamePause.BloqueiaComandos&&Time.timeScale==0,"Pausa deve bloquear comandos e tempo.");
             GamePause.Definir(false);Assert(!GamePause.Pausado&&Time.timeScale==1,"Retorno restaura tempo.");
+            CheckPrimaryImpact(root.transform);
             Debug.Log("PASS Melee: cone, multialvo, dano unico, parede, morte e pausa.");
         }
         finally { GamePause.Definir(false); UnityEngine.Object.DestroyImmediate(root); }
@@ -35,6 +36,29 @@ public static class PlayerMeleeChecks
         var item=new GameObject("Target");item.transform.SetParent(root,false);item.transform.localPosition=offset;item.AddComponent<CapsuleCollider>().center=Vector3.up;
         var life=item.AddComponent<Vida>();Call(life,"Awake");return life;
     }
+    static void CheckPrimaryImpact(Transform root)
+    {
+        var group=new GameObject("Primary impact checks");group.transform.SetParent(root,false);group.transform.localPosition=Vector3.right*20;
+        var player=new GameObject("Warrior");player.transform.SetParent(group.transform,false);var own=player.AddComponent<Vida>();Call(own,"Awake");
+        var combat=player.AddComponent<PlayerCombat>();combat.danoPrimario=10;var melee=player.AddComponent<PlayerMelee>();Call(melee,"Awake");
+        var front=Target(group.transform,new Vector3(-.4f,0,1.5f));var second=Target(group.transform,new Vector3(.4f,0,1.5f));
+        foreach(var life in new[]{front,second}){life.gameObject.AddComponent<EnemyAI>();life.gameObject.AddComponent<SphereCollider>();}
+        Physics.SyncTransforms();melee.Golpear(0);
+        var push=front.GetComponent<CombatDisplacement>();var otherPush=second.GetComponent<CombatDisplacement>();
+        Assert(front.VidaAtual==90&&second.VidaAtual==90&&push.Ativo&&otherPush.Ativo,"Combo precisa empurrar varios alvos uma vez por Vida.");
+        push.Limpar();otherPush.Limpar();melee.Golpear(0);
+        Assert(front.VidaAtual==80&&!push.Ativo&&!otherPush.Ativo,"Intervalo de impacto nao deve bloquear dano nem reempurrar.");
+        Set(melee,"proximoEmpurraoPrimario",float.NegativeInfinity);front.aceitaDano=second.aceitaDano=false;melee.Golpear(0);
+        Assert(!push.Ativo&&(float)Get(melee,"proximoEmpurraoPrimario")==float.NegativeInfinity,"Golpe sem dano nao consome impacto.");
+        front.aceitaDano=true;var special=front.gameObject.AddComponent<EnemySpecialAttack>();
+        var phase=typeof(EnemySpecialAttack).GetField("fase",BindingFlags.Instance|BindingFlags.NonPublic);phase.SetValue(special,Enum.ToObject(phase.FieldType,1));
+        melee.Golpear(0);Assert(front.VidaAtual==70&&special.Preparando&&!push.Ativo,"Combo nao deve cancelar especial telegrafado.");
+        special.Cancelar();GamePause.Definir(true);melee.Golpear(0);Assert(front.VidaAtual==70&&!push.Ativo,"Pause nao permite golpe/empurrao.");GamePause.Definir(false);
+        melee.enabled=false;melee.Golpear(0);Assert(front.VidaAtual==70&&!push.Ativo,"Componente desativado nao causa impacto.");
+        Debug.Log("PASS Warrior impact: multialvo/deduplicacao,intervalo,sem dano,especial protegido,pausa e desativacao.");
+    }
+    static object Get(object target,string name)=>target.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(target);
+    static void Set(object target,string name,object value)=>target.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(target,value);
     static void Call(object target,string method)=>target.GetType().GetMethod(method,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(target,null);
     static void Assert(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 }

@@ -129,6 +129,13 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 - Ferramenta segura7 - Balance Enemies and Minibosses aplica dados aos6prefabs/Controllers atuais com backups/rollback/GUIDs preservados e repetição idempotente. Não salva cenas. Marcas1normais/2guardiões evitam pular variants por herança. CP32 confirmado aplicado nas3cenas;CP33 requer executar7 no Editor principal aberto sem Pipeline. Não copiar cenas da verificação nem regenerar mapas. [Guia atual](EnemyDifficulty.md).
 - Compilação/Edit Mode,preservação/idempotência,navegação25agentes,especiais/chaves/vitória e campanha das duas classes PASS:190normais+6guardiões/12buffs sem timer. Não é teste humano de dificuldade/duração,FPS ou build. Coração10%/25HP,regeneração,jogadores,buffs/câmera/arena/HUD mantidos. Notas para GDD,não documento final.
 
+## Defesa ofensiva do Guerreiro — CP34 (27/11/2026)
+
+- Implementado: impacto curto no combo básico para abrir espaço,sem adicionar escudo. Velocidade6/duração0,16s (~0,48m livre),intervalo próprio1,2s;multialvo dentro do cone,sem duplicar por colliders. Dano segue Animation Event e não fica bloqueado durante o intervalo do empurrão.
+- Interrompe ataque básico atingido;especiais telegrafados ativos não são cancelados pelo primário. Giro/pesado mantêm seus empurrões e giro conserva mitigação50%/0,85s. Dano real/alvo vivo exigidos;parede/NavMesh/pausa/morte respeitados. Mago jogador inalterado.
+- Compilação/Edit Mode e Play guiado PASS:deduplicação/intervalo,evento duplicado,cancelamento de básico,empurrão real/parede/NavMesh e especial protegido. Scripts compatíveis com prefabs existentes;configurações locais CP33 e Warrior do usuário preservados. Teste humano de defesa/sensação pendente.
+- Planejado CP35: reduzir pressão de tiros do Mage inimigo e adicionar especial explosivo com carga visual. Pedido novo,não considerar implementado neste checkpoint.
+
 ## Planejado, sem considerar concluído
 
 - Validação humana do percurso completo entre três cenas, das duas classes, leitura dos objetivos, ritmo do tutorial e composição visual do novo mapa.
