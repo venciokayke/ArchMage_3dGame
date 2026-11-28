@@ -7,6 +7,8 @@ public class GameInterface : MonoBehaviour
 {
     public GameFlow fluxo;
     GameObject home,select,settings,pause,result,hud;
+    GameObject credits;
+    UnityEngine.UI.ScrollRect creditsScroll;
     UnityEngine.UI.Text status,health,skills,buffs,summary,selection,objective;
     UnityEngine.UI.Image hpFill,staminaFill;
     readonly UnityEngine.UI.Image[] cooldowns=new UnityEngine.UI.Image[3];
@@ -86,7 +88,9 @@ public class GameInterface : MonoBehaviour
             var logo=Box("UnderdogLogo",home.transform,new Vector2(0.055f,0.66f),new Vector2(0.47f,0.94f)).AddComponent<UnityEngine.UI.Image>();logo.sprite=fluxo.definicao.logo;logo.preserveAspect=true;logo.raycastTarget=false;
         }
         Button(home.transform,"Jogar",0.56f,()=>Show(select));Button(home.transform,"Configurações",0.44f,()=>Show(settings));
-        var credits=Panel("Credits","CRÉDITOS");Text(credits.transform,fluxo.definicao.creditos,24,new Vector2(0.12f,0.28f),new Vector2(0.88f,0.73f));Button(credits.transform,"Voltar",0.1f,()=>Show(home));
+        credits=Panel("Credits","CRÉDITOS");
+        var creditsSurface=(RectTransform)credits.transform.Find("Surface");creditsSurface.anchorMin=new Vector2(.16f,.025f);creditsSurface.anchorMax=new Vector2(.84f,.95f);
+        BuildCredits(credits.transform,fluxo.definicao.creditos);Button(credits.transform,"Voltar",0.1f,()=>Show(home));
         Button(home.transform,"Créditos",0.32f,()=>Show(credits));Button(home.transform,"Sair",0.20f,()=>Application.Quit());
         select=Panel("ClassSelection","ESCOLHA SEU CAMINHO");select.GetComponent<UnityEngine.UI.Image>().color=new Color(0.02f,0.02f,0.04f,0.45f);
         Button(select.transform,"Mago",0.57f,()=>Choose(0));Button(select.transform,"Guerreiro",0.45f,()=>Choose(1));
@@ -94,6 +98,36 @@ public class GameInterface : MonoBehaviour
         Button(select.transform,"Iniciar partida",0.14f,()=>fluxo.Jogar(classe));Button(select.transform,"Voltar",0.03f,()=>Show(home));
         foreach(var button in home.GetComponentsInChildren<UnityEngine.UI.Button>())
         {var rect=(RectTransform)button.transform;rect.anchorMin=new Vector2(0.12f,rect.anchorMin.y);rect.anchorMax=new Vector2(0.37f,rect.anchorMax.y);}
+    }
+    void BuildCredits(Transform parent,string value)
+    {
+        var root=Box("CreditsScroll",parent,new Vector2(.18f,.20f),new Vector2(.82f,.755f));
+        creditsScroll=root.AddComponent<UnityEngine.UI.ScrollRect>();creditsScroll.horizontal=false;creditsScroll.vertical=true;
+        creditsScroll.movementType=UnityEngine.UI.ScrollRect.MovementType.Clamped;creditsScroll.scrollSensitivity=36;
+
+        var viewport=Box("Viewport",root.transform,Vector2.zero,new Vector2(.95f,1),new Color(0,0,0,0));
+        viewport.AddComponent<UnityEngine.UI.RectMask2D>();creditsScroll.viewport=(RectTransform)viewport.transform;
+        var content=Box("Content",viewport.transform,new Vector2(0,1),new Vector2(1,1));
+        var contentRect=(RectTransform)content.transform;contentRect.pivot=new Vector2(.5f,1);contentRect.sizeDelta=Vector2.zero;
+        var layout=content.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();layout.padding=new RectOffset(20,20,18,18);
+        layout.childAlignment=TextAnchor.UpperCenter;layout.childControlWidth=true;layout.childControlHeight=true;
+        layout.childForceExpandWidth=true;layout.childForceExpandHeight=false;
+        var fitter=content.AddComponent<UnityEngine.UI.ContentSizeFitter>();fitter.horizontalFit=UnityEngine.UI.ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit=UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;creditsScroll.content=contentRect;
+
+        var textObject=Box("CreditsText",content.transform,new Vector2(0,1),new Vector2(1,1));
+        var label=textObject.AddComponent<UnityEngine.UI.Text>();label.text=value;label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.fontSize=22;label.color=Ouro;label.alignment=TextAnchor.UpperCenter;label.horizontalOverflow=HorizontalWrapMode.Wrap;
+        label.verticalOverflow=VerticalWrapMode.Overflow;label.lineSpacing=1.12f;label.raycastTarget=false;
+
+        var track=Box("VerticalScrollbar",root.transform,new Vector2(.97f,0),Vector2.one,new Color(.06f,.055f,.075f,.9f));
+        var scrollbar=track.AddComponent<UnityEngine.UI.Scrollbar>();scrollbar.direction=UnityEngine.UI.Scrollbar.Direction.BottomToTop;
+        scrollbar.numberOfSteps=0;
+        var handle=Box("Handle",track.transform,Vector2.zero,Vector2.one,new Color(Ouro.r,Ouro.g,Ouro.b,.9f));
+        scrollbar.handleRect=(RectTransform)handle.transform;scrollbar.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();creditsScroll.verticalScrollbar=scrollbar;
+        var colors=scrollbar.colors;colors.normalColor=new Color(Ouro.r,Ouro.g,Ouro.b,.8f);colors.highlightedColor=new Color(1,.86f,.58f,1);
+        colors.pressedColor=new Color(.72f,.5f,.2f,1);colors.disabledColor=new Color(Ouro.r,Ouro.g,Ouro.b,.35f);scrollbar.colors=colors;
+        creditsScroll.verticalScrollbarVisibility=UnityEngine.UI.ScrollRect.ScrollbarVisibility.AutoHide;
     }
     void Choose(int value)
     {
@@ -106,6 +140,13 @@ public class GameInterface : MonoBehaviour
         UnderdogAudio.Play(target==home?AudioCue.UIBack:AudioCue.UIOpen,Vector3.zero);
         foreach(Transform child in transform)if(child.gameObject!=hud)child.gameObject.SetActive(child.gameObject==target);
         target.SetActive(true);
+        if(target==credits)
+        {
+            Canvas.ForceUpdateCanvases();UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(creditsScroll.content);
+            creditsScroll.content.GetComponent<UnityEngine.UI.ContentSizeFitter>().SetLayoutVertical();Canvas.ForceUpdateCanvases();
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(creditsScroll.content);Canvas.ForceUpdateCanvases();
+            creditsScroll.velocity=Vector2.zero;creditsScroll.verticalNormalizedPosition=1;creditsScroll.Rebuild(UnityEngine.UI.CanvasUpdate.PostLayout);
+        }
         var button=target.GetComponentInChildren<UnityEngine.UI.Button>();if(button!=null&&EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(button.gameObject);
     }
     void BuildSettings()
