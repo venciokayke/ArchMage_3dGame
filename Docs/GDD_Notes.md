@@ -187,8 +187,14 @@ Esta revisão substitui as regras CP24 de cinco ondas iguais por mapa e jogador 
 
 - Implementado:ambas as classes passam a ser instanciadas de GameDefinition.mago/guerreiro em todas as fases. Fonte editável única em Assets/Prefabs/Players/Mage.prefab e Warrior.prefab. O objeto antigo nas cenas fornece o spawn e é substituído em runtime;WaveManager e câmera recebem o jogador selecionado,sem alterar as cenas ou seu enquadramento.
 - O prefab Mage personalizado era antigo,tinha apenas PlayerMovement/PlayerCombat e Animator anterior. Configuração completada com os componentes de vida/feedback e referências funcionais de animações/efeitos existentes,sem mudar os ajustes numéricos do usuário (empurrão1/duração0,18). Warrior personalizado preservado e agora explicitamente conectado às definições ativas.
-- Organização implementada:56prefabs movidos por AssetDatabase,GUIDs preservados;92prefabs catalogados,60do jogo sob Assets/Prefabs,32originais externos mantidos nas pastas dos pacotes por escolha do usuário. Categorias Players,Enemies,Spells,Effects,Pickups,Cameras e Archive. Materiais,Controllers,NavMesh e demais assets permanecem nos diretórios originais. Não apagar Generated.
+- Organização implementada:56prefabs movidos por AssetDatabase,GUIDs preservados;92prefabs catalogados,58do jogo sob Assets/Prefabs,34originais externos mantidos nas pastas dos pacotes por escolha do usuário. Categorias Players,Enemies,Spells,Effects,Pickups,Cameras e Archive. Materiais,Controllers,NavMesh e demais assets permanecem nos diretórios originais. Não apagar Generated.
 - Evidências:Edit Mode/idempotência,habilidades das duas classes por Animation Events reais,campanha dos3mapas e regressões de áudio/cura/navegação PASS na cópia isolada. Aplicação no Editor principal confirmada por hash:91prefabs intactos,Mage completado,35arquivos protegidos iguais. Avaliação visual humana e build novo pendentes. [Guia/catálogo](Prefabs/README.md).
+
+## Consolidação e limpeza — CP42
+
+- Implementado:ajustes manuais de mapas/Controllers/Build Settings e dependências atuais de navegação/material incluídos no Git. As três fases continuam com metas15/30/50,duas classes,guardiões,corações,buffs e transições existentes. Sem novas mecânicas ou mudanças no level design.
+- Limpeza por dependências Unity:93assets antigos sem referência removidos (20prefabs),com metas/pastas vazias;32arquivos candidatos preservados porque ainda usados. Catálogo atual:72prefabs,38do jogo e34originais externos. Templates atuais e cenas auxiliares mantidos;Generated não foi eliminado indiscriminadamente. Originais de áudio mantidos localmente;backups temporários/cópia de verificação/RAR duplicado removidos.
+- Validação:compilação/referências,6habilidades por Animation Events,campanha das duas classes,áudio e build Windows64 com5cenas habilitadas PASS;0erros/11avisos conhecidos. Não houve avaliação visual/auditiva humana,execução do Player compilado ou medição de desempenho. [Relatórios](Maintenance/CP42Validation.md). GDD definitivo ainda não produzido.
 
 ## Planejado, sem considerar concluído
 

@@ -18,7 +18,7 @@ Edite os atributos nesses prefabs,fora de Play Mode. Alterar o personagem antigo
 | Effects | Efeitos de magia,combate,cura,encontros e variantes |
 | Pickups | HealthHeart |
 | Cameras | Camera_Principal |
-| Archive/Generated | Cópias históricas e backups já existentes,separados dos jogadores canônicos |
+| Archive/Generated | Destino de backups criados pelos geradores;cópias antigas sem referência removidas no CP42 |
 
 Prefabs já organizados em Enemies/Spells continuam em suas pastas. Pacotes originais em Assets/Assets_Externos são preservados,conforme escolha do usuário. Materiais,texturas,meshes,animações,Controllers,NavMesh e demais dados continuam nos diretórios atuais;**não apagar Assets/Generated**,que ainda contém dependências. Nenhum asset original KayKit/PolyG é alterado.
 
@@ -33,7 +33,7 @@ Executar `Tools > Underdog > Prefabs > Organize and Connect Player Prefabs` fora
 5. Conecta as definições usadas pelo menu/três cenas aos jogadores canônicos. Não salva cenas nem Build Settings.
 6. Confere GUIDs e conteúdo dos demais prefabs,Warrior e pacotes externos. Em falha,reverte movimentos e restaura os assets de configuração modificados.
 
-Repetir é seguro:com a migração concluída,nenhum prefab é movido/regravado. `Catalog.md` lista caminhos/GUIDs reais. Backups novos ficam fora de Assets/Git;backups históricos não rastreados continuam locais e não são incluídos no checkpoint.
+Repetir é seguro:com a migração concluída,nenhum prefab é movido/regravado. `Catalog.md` lista caminhos/GUIDs reais. Backups novos ficam fora de Assets/Git. No CP42,backups históricos sem referência foram removidos;versões rastreadas continuam recuperáveis pelo histórico Git.
 
 PrefabAssets centraliza os caminhos usados pelos Editor Scripts/testes:Load/Contents resolvem os caminhos antigos;Save/Copy encaminham novos prefabs às pastas organizadas. Arquivos que não são prefabs mantêm seus caminhos. Nenhuma busca por nome/caminho foi adicionada ao runtime.
 
@@ -49,3 +49,5 @@ Na cópia isolada,Unity2022.3.62f3:
 Logs:UserSettings/ControlVerification/UserSettings/UnderdogBackups/cp41-final-*. Nenhum build novo ou avaliação humana do visual/câmera/movimento/áudio foi realizado nesta etapa. Conferir em Play:seleção das classes,ângulo da câmera,cajado,animações,movimento/dash,efeitos,HP,cartas e persistência entre mapas. O teste automatizado de habilidades não substitui jogar com mouse/teclado.
 
 Aplicação no Editor principal concluída pelo usuário e conferida por hash:92GUIDs presentes,91prefabs inalterados,Mage completado e35arquivos protegidos iguais. Backup em UserSettings/UnderdogBackups/Prefabs_20261127_204601_965. Não é necessário executar novamente. Cura e navegação também passaram após a mudança dos caminhos (25agentes/1000decisões/281caminhos em14s simulados).
+
+Atualização CP42:20prefabs de backup/variantes sem referência foram excluídos junto de outros assets antigos. Catálogo atual com72prefabs (38do jogo,34externos). Os backups temporários e a cópia UserSettings/ControlVerification foram removidos após a validação;os caminhos de logs/backup acima são registros históricos. Consultar Docs/Maintenance/CP42Validation.md para os resultados preservados. Para novos testes batch,recriar uma cópia isolada;os jogadores canônicos e suas referências permanecem os mesmos.

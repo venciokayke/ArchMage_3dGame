@@ -49,7 +49,8 @@ public static class AudioChecks
         Directory.CreateDirectory(folder);
         var data=AssetDatabase.LoadAssetAtPath<GameAudioCatalog>(AudioSetup.CatalogPath);AudioSetup.Validate(data);RequireMixer(data);
         long editorMemory=AssetDatabase.FindAssets("t:AudioClip",new[]{"Assets/Audio"}).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).Sum(c=>UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(c));
-        var scenes=new[]{"Assets/Scenes/MainMenu.unity"}.Concat(GameplayBalanceSetup.Scenes).Distinct().ToArray();
+        var scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).Distinct().ToArray();
+        Assert(new[]{"Assets/Scenes/MainMenu.unity"}.Concat(GameplayBalanceSetup.Scenes).All(scenes.Contains),"Build Settings nao incluem menu e tres mapas.");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=scenes,target=BuildTarget.StandaloneWindows64,locationPathName=Path.Combine(folder,"Underdog3D.exe"),options=BuildOptions.DetailedBuildReport|BuildOptions.CleanBuildCache});
         if(report==null||report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new InvalidOperationException("Build falhou;veja log de BuildPipeline.");
         ulong packed=0;foreach(var p in report.packedAssets)foreach(var c in p.contents)if(c.sourceAssetPath.StartsWith("Assets/Audio/",StringComparison.Ordinal))packed+=c.packedSize;
