@@ -22154,6 +22154,85 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2089859483}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &329517111
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 818199475}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.25286654
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.20144026
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.000000018626332
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.00000008146034
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: dd2008025e3060c4ea33b22ce8222677, type: 2}
+    - target: {fileID: 919132149155446097, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+        type: 3}
+      propertyPath: m_Name
+      value: key
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7ada2ad49b5d0d34baf98cd46b8e626c, type: 3}
+--- !u!4 &329517112 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7ada2ad49b5d0d34baf98cd46b8e626c,
+    type: 3}
+  m_PrefabInstance: {fileID: 329517111}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &330343611
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23398,6 +23477,7 @@ MonoBehaviour:
     - {fileID: 460123255}
   intervalo: 0.06
   raio: 0.6
+  duracaoFade: 0.3
 --- !u!1 &330822959
 GameObject:
   m_ObjectHideFlags: 0
@@ -45207,6 +45287,60 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 707457801}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &707690450
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 707690452}
+  - component: {fileID: 707690451}
+  m_Layer: 0
+  m_Name: MapProgression
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &707690451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707690450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc1bb0a00bde5aa4581db620da2986bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  partida: {fileID: 886440846}
+  fluxo: {fileID: 327582715}
+  proximaCena: Assets/Scenes/PatioRuinas.unity
+  porta: {fileID: 1519842502}
+  chave: {fileID: 818199475}
+  tutorial: 0
+  liberarAoConcluirObjetivo: 0
+  alcanceChave: 1.5
+  alcancePorta: 3
+--- !u!4 &707690452
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707690450}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 818199475}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &709222371
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -52134,6 +52268,101 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 818001694}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &818199474
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 818199475}
+  - component: {fileID: 818199476}
+  m_Layer: 0
+  m_Name: key
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &818199475
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818199474}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6, y: 1.08, z: -26}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 329517112}
+  m_Father: {fileID: 707690452}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &818199476
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818199474}
+  m_Enabled: 1
+  serializedVersion: 10
+  m_Type: 2
+  m_Shape: 0
+  m_Color: {r: 1, g: 0.75, b: 0.2, a: 1}
+  m_Intensity: 1.6
+  m_Range: 3
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
 --- !u!1 &818525586
 GameObject:
   m_ObjectHideFlags: 0
@@ -56550,6 +56779,7 @@ GameObject:
   - component: {fileID: 886440847}
   - component: {fileID: 886440846}
   - component: {fileID: 886440848}
+  - component: {fileID: 886440849}
   m_Layer: 0
   m_Name: SurvivalGame
   m_TagString: Untagged
@@ -56569,6 +56799,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddb74101f42623e488318eff8104b141, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  encontro: {fileID: 11400000, guid: b367300092856c84db224cd29edf6197, type: 2}
+  aoConcluirObjetivo:
+    m_PersistentCalls:
+      m_Calls: []
+  saida: {fileID: 707690451}
+  perfilMapa: 0
+  versaoOndas: 0
   ondas:
   - basicos: 4
     rapidos: 0
@@ -56588,6 +56825,9 @@ MonoBehaviour:
   basico: {fileID: 4109429107212328199, guid: 7b40112f6a3fde4428dee0505e02a8b4, type: 3}
   rapido: {fileID: 2027170034906881800, guid: 0a7f687986a89c9428a13a1b6142e534, type: 3}
   distante: {fileID: 6566728428853428733, guid: 8d315e69bc3249e4dac7218a4d20d589,
+    type: 3}
+  chanceCoracao: 0.1
+  coracaoPrefab: {fileID: 8556637433207913934, guid: 16912e858c6b1af4aa0927a3bfd03029,
     type: 3}
   jogador: {fileID: 2001199099}
   melhorias: {fileID: 886440848}
@@ -56737,7 +56977,6 @@ MonoBehaviour:
   intervaloSpawn: 0.7
   distanciaSegura: 6
   avisoOndaConcluida: 1
-  contagemDepoisBuff: 3
 --- !u!4 &886440847
 Transform:
   m_ObjectHideFlags: 0
@@ -56811,6 +57050,115 @@ MonoBehaviour:
   cooldownMinimo: 0.15
   resistenciaMaxima: 0.6
   acumulos: 000000000000000000000000000000000000000000000000
+--- !u!114 &886440849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886440845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69ca58cb55241769eebe4a5bc192425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  partida: {fileID: 886440846}
+  elitePrefab: {fileID: 3776634446502748175, guid: c806dede0daa5234bb8f1e473bce152d,
+    type: 3}
+  nomeElite: Lamina da Guarnicao
+  pontosPreferidos:
+  - {fileID: 647325628}
+  - {fileID: 4490896}
+  - {fileID: 993636440}
+  - {fileID: 2063087561}
+  - {fileID: 378777168}
+  - {fileID: 622611175}
+  - {fileID: 1079934023}
+  - {fileID: 1070079028}
+  - {fileID: 1582060391}
+  - {fileID: 844271982}
+  - {fileID: 396172931}
+  - {fileID: 598235566}
+  - {fileID: 1619103352}
+  - {fileID: 672251772}
+  - {fileID: 404066953}
+  - {fileID: 1285683564}
+  - {fileID: 868183283}
+  - {fileID: 245875308}
+  - {fileID: 1840720630}
+  - {fileID: 1475674765}
+  - {fileID: 607331032}
+  - {fileID: 1422325423}
+  - {fileID: 1802121822}
+  - {fileID: 742121949}
+  - {fileID: 274467643}
+  - {fileID: 1679061063}
+  - {fileID: 1393566435}
+  - {fileID: 2097645506}
+  - {fileID: 527481173}
+  - {fileID: 670466085}
+  - {fileID: 1137442840}
+  - {fileID: 1202437407}
+  - {fileID: 1099726375}
+  - {fileID: 810981051}
+  - {fileID: 355627620}
+  - {fileID: 2025132288}
+  - {fileID: 1585407961}
+  - {fileID: 1886656031}
+  - {fileID: 1484756698}
+  - {fileID: 254847879}
+  - {fileID: 82254605}
+  - {fileID: 1446751467}
+  - {fileID: 1367842935}
+  - {fileID: 1448262235}
+  - {fileID: 1041704322}
+  - {fileID: 1484018884}
+  - {fileID: 1241797933}
+  - {fileID: 1012204513}
+  - {fileID: 1613236287}
+  - {fileID: 2070690779}
+  - {fileID: 448803819}
+  - {fileID: 2122125248}
+  - {fileID: 590545070}
+  - {fileID: 1424231570}
+  - {fileID: 112062498}
+  - {fileID: 1515251837}
+  - {fileID: 2005927447}
+  - {fileID: 1227060995}
+  - {fileID: 1483770422}
+  - {fileID: 608253318}
+  - {fileID: 618876374}
+  - {fileID: 52583438}
+  - {fileID: 544966351}
+  - {fileID: 315772435}
+  - {fileID: 425032136}
+  - {fileID: 1625784950}
+  - {fileID: 1654253733}
+  - {fileID: 1699541426}
+  - {fileID: 1078800884}
+  - {fileID: 842846438}
+  - {fileID: 1344766934}
+  - {fileID: 1801932562}
+  - {fileID: 720965637}
+  - {fileID: 808617126}
+  - {fileID: 329331685}
+  - {fileID: 1601479078}
+  - {fileID: 794589360}
+  - {fileID: 1296789261}
+  avisoPrefab: {fileID: 2607256525644605061, guid: a079ce05d3544e04fa790df4b44dce8b,
+    type: 3}
+  tempoAviso: 2
+  distanciaSegura: 6
+  distanciaMaxima: 24
+  intervaloTentativa: 1
+  recuperarApos: 8
+  prepararBatalhaFinal: 0
+  vitoriaAoDerrotar: 0
+  versaoGuardiao: 1
+  permitirEncerrarTeste: 0
+  aoPrepararBatalhaFinal:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &888459989
 GameObject:
   m_ObjectHideFlags: 0
@@ -127323,6 +127671,8 @@ MonoBehaviour:
   cooldown: 0.5
   danoPrimario: 25
   velocidadePrimario: 18
+  raioPrimario: 0.3
+  projetilExplosivoPrefab: {fileID: 0}
   preparoPrimario: {fileID: 502162788958604910, guid: a41f94c9cde896a4da325606f6508bd4,
     type: 3}
   zonaMortaMira: 0.5
@@ -127373,6 +127723,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   vidaMaxima: 100
   invulnerabilidade: 0.6
+  atrasoRegeneracao: 5
+  regeneracaoPorSegundo: 3
 --- !u!114 &2001199100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127405,6 +127757,9 @@ MonoBehaviour:
   invulnerabilidade: 0
   reducaoDano: 0
   aoReceberDano:
+    m_PersistentCalls:
+      m_Calls: []
+  aoCurar:
     m_PersistentCalls:
       m_Calls: []
   aoMorrer:
@@ -135460,3 +135815,4 @@ SceneRoots:
   - {fileID: 1447103554}
   - {fileID: 1738545365}
   - {fileID: 2114420460}
+  - {fileID: 707690452}
