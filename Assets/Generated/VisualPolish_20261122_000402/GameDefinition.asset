@@ -15,7 +15,7 @@ MonoBehaviour:
   logo: {fileID: 21300000, guid: f73a23f1f549ddb45bd0ca2b8c0ac49a, type: 3}
   cenaMenu: Assets/Scenes/MainMenu.unity
   cenaArena: Assets/Scenes/UnderdogSurvival.unity
-  mago: {fileID: 2668346120759292703, guid: fd0eacf7452e34146b13b5e64c56e66b, type: 3}
-  guerreiro: {fileID: 3334114123238076844, guid: 7a66e76b6029a844680426e2e5648aa5,
+  mago: {fileID: 6586153470582578767, guid: b2a70e595cd6bff4aa3722e424d29aae, type: 3}
+  guerreiro: {fileID: 1162414733667108092, guid: f657865b4ed8db74486fe7b68d494821,
     type: 3}
   creditos: "Assets: KayKit\nEquipe: configure os cr\xE9ditos no GameDefinition."

@@ -23,6 +23,7 @@ public class EnemyAI : MonoBehaviour
     public float intervaloAtaque = 1.5f;
     // Tempo entre o início da animação de ataque e o golpe acertar.
     public float atrasoDoGolpe = 0.4f;
+    [HideInInspector] public int versaoDificuldade;
 
     [Header("Arma")]
     public GameObject arma;
@@ -46,8 +47,11 @@ public class EnemyAI : MonoBehaviour
     public bool Inativo => suspenso || (vida != null && vida.EstaMorto) || !isActiveAndEnabled;
     public bool AtaqueBasicoOcupado => momentoDoGolpe >= 0 || AnimacaoDeAtaque();
     CombatDisplacement displacement;
+    [Min(0)] public float recuperacaoEmpurrao=.12f;
+    float recuperarMovimentoEm=float.NegativeInfinity;
+    bool EmImpacto => (displacement!=null&&displacement.Ativo)||Time.time<recuperarMovimentoEm;
     EnemySpecialAttack special;
-    bool PodeMoverAtacando => ataqueDistancia && moverAoAtacar;
+    bool PodeMoverAtacando => moverAoAtacar;
 
 
     public enum Comportamento { Automatico, Guerreiro, Flanqueador, Distante }
@@ -95,6 +99,7 @@ public class EnemyAI : MonoBehaviour
     void OnEnable() { if (inicializado && usarNavMesh && !suspenso && !vida.EstaMorto && !grupo.Contains(this)) grupo.Add(this); }
     void OnDisable()
     {
+        recuperarMovimentoEm=float.NegativeInfinity;
         grupo.Remove(this); temDestino = false; momentoDoGolpe = -1;
         if (special != null) special.Cancelar();
         if (displacement != null) displacement.Limpar();
@@ -157,6 +162,7 @@ public class EnemyAI : MonoBehaviour
 
         vida.aoReceberDano.AddListener(AoReceberDano);
         vida.aoMorrer.AddListener(AoMorrer);
+        UnderdogAudio.Attach(gameObject);
 
         if (usarNavMesh && !suspenso && !grupo.Contains(this)) grupo.Add(this);
         EquiparArma();
@@ -165,16 +171,17 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
-        if (GamePause.Pausado || Time.deltaTime <= 0) return;
+        if (GamePause.Suspenso || Time.deltaTime <= 0) return;
         if (estado == Estado.Morto || suspenso) return;
         Vector3 direcao = Vector3.zero;
         bool alvoValido = alvo != null && alvo.gameObject.activeInHierarchy && (vidaAlvo == null || !vidaAlvo.EstaMorto);
         bool pushed = displacement != null && displacement.Ativo;
-        if (pushed) { momentoDoGolpe = -1; special.Cancelar(); }
+        bool impact=EmImpacto;
+        if (impact) { momentoDoGolpe = -1; special.Cancelar(); }
         else if (alvoValido) special.Atualizar(Time.deltaTime);
         else special.Cancelar();
-        bool forced = pushed || special.BloqueiaMovimento;
-        Vector3 forcedStep = pushed ? displacement.ConsumirPasso(Time.deltaTime) : special.Passo;
+        bool forced = impact || special.BloqueiaMovimento;
+        Vector3 forcedStep = pushed ? displacement.ConsumirPasso(Time.deltaTime) : impact?Vector3.zero:special.Passo;
         if (!alvoValido)
         {
             estado = Estado.Parado;
@@ -230,10 +237,10 @@ public class EnemyAI : MonoBehaviour
         AplicarGravidade();
         if (usarNavMesh && agent.isOnNavMesh) agent.nextPosition = transform.position;
         special.AposMover(antes, transform.position);
-        float speed = Time.deltaTime > 0 ? Vector3.ProjectOnPlane(transform.position - antes, Vector3.up).magnitude / Time.deltaTime : 0;
+        float speed = !impact&&Time.deltaTime > 0 ? Vector3.ProjectOnPlane(transform.position - antes, Vector3.up).magnitude / Time.deltaTime : 0;
         SetFloat("Speed", Mathf.Clamp01(speed / Mathf.Max(0.1f, velocidade)));
         SetFloat("LocomotionRate", speed > 0.1f ? Mathf.Clamp(speed / Mathf.Max(0.1f, velocidadeReferenciaAnimacao), 0.2f, 3) : 1);
-        Vector3 local = Time.deltaTime > 0 ? transform.InverseTransformDirection(Vector3.ProjectOnPlane(transform.position - antes, Vector3.up) / (Time.deltaTime * Mathf.Max(0.1f, velocidade))) : Vector3.zero;
+        Vector3 local = !impact&&Time.deltaTime > 0 ? transform.InverseTransformDirection(Vector3.ProjectOnPlane(transform.position - antes, Vector3.up) / (Time.deltaTime * Mathf.Max(0.1f, velocidade))) : Vector3.zero;
         local = Vector3.ClampMagnitude(local, 1);
         SetFloat("MoveX", local.x); SetFloat("MoveZ", local.z);
         if (camadaAtaque > 0 && animator != null)
@@ -265,7 +272,7 @@ public class EnemyAI : MonoBehaviour
             EscolherDestino(flanco ? raioFlanco : Mathf.Max(0.5f, alcanceAtaque * 0.8f), angulo, !flanco, false);
         }
         bool chegou = temDestino && Vector3.ProjectOnPlane(destinoTatico - transform.position, Vector3.up).magnitude < 0.2f;
-        estado = chegou && distancia <= alcanceAtaque && livre ? Estado.Atacando : flanco ? Estado.Reposicionando : Estado.Perseguindo;
+        estado = distancia <= alcanceAtaque && livre ? Estado.Atacando : flanco ? Estado.Reposicionando : Estado.Perseguindo;
         moverNav = !chegou && temDestino;
     }
 
@@ -431,7 +438,7 @@ public class EnemyAI : MonoBehaviour
 
     private void TentarAtacar()
     {
-        if (special != null && special.Ativo) return;
+        if (EmImpacto||(special != null && special.Ativo)) return;
         if (alvo == null || DistanciaHorizontal(alvo.position) > alcanceAtaque || !LinhaLivre() || Time.time < proximoAtaque || momentoDoGolpe >= 0 || AnimacaoDeAtaque())
         {
             return;
@@ -439,6 +446,7 @@ public class EnemyAI : MonoBehaviour
 
         proximoAtaque = Time.time + intervaloAtaque;
         momentoDoGolpe = Time.time + atrasoDoGolpe;
+        if(!ataqueDistancia)UnderdogAudio.Play(AudioCue.EnemySwing,transform.position,transform,true);
         if (camadaAtaque > 0 && animator != null) animator.CrossFadeInFixedTime("Upper Body.Attack", 0.05f, camadaAtaque, 0);
         else SetTrigger("Attack");
     }
@@ -466,8 +474,8 @@ public class EnemyAI : MonoBehaviour
 
     private void ExecutarGolpe()
     {
-        if (GamePause.Pausado) return;
-        if (momentoDoGolpe < 0 || estado == Estado.Morto || suspenso) return;
+        if (GamePause.Suspenso) return;
+        if (momentoDoGolpe < 0 || estado == Estado.Morto || suspenso || EmImpacto) return;
         momentoDoGolpe = -1f;
         if (alvo == null || !alvo.gameObject.activeInHierarchy || (vidaAlvo != null && vidaAlvo.EstaMorto)) return;
         if (!LinhaLivre()) return;
@@ -478,6 +486,7 @@ public class EnemyAI : MonoBehaviour
             if (direction.sqrMagnitude < 0.001f) return;
             var shot = Instantiate(projetil, transform.position + Vector3.up * 1.1f + direction * 0.65f, Quaternion.LookRotation(direction));
             shot.Configurar(transform, dano, velocidadeProjetil, true);
+            UnderdogAudio.Play(AudioCue.MageCast,shot.transform.position,gain:.65f);
             return;
         }
 
@@ -540,11 +549,35 @@ public class EnemyAI : MonoBehaviour
     public void ConfigurarOnda(int onda) { OndaAtual = Mathf.Max(1, onda); }
     public void Empurrar(Vector3 direction, float speed, float duration)
     {
-        if (Inativo) return;
+        if (Inativo||GamePause.Suspenso) return;
         if (displacement == null) displacement = GetComponent<CombatDisplacement>() ?? gameObject.AddComponent<CombatDisplacement>();
-        momentoDoGolpe = -1;
+        InterromperBasico(true);
         if (special != null) special.Cancelar();
         displacement.Aplicar(direction, speed, duration);
+        if(!displacement.Ativo)return;
+        recuperarMovimentoEm=Mathf.Max(recuperarMovimentoEm,Time.time+duration+Mathf.Max(0,recuperacaoEmpurrao));
+        temDestino=false;moverNav=false;proximaDecisao=Time.time;
+        if(agent!=null&&agent.enabled&&agent.isOnNavMesh){agent.isStopped=true;agent.ResetPath();}
+        if(animator!=null&&animator.runtimeAnimatorController!=null&&animator.HasState(0,Animator.StringToHash("Base Layer.Hit")))
+        {ResetTrigger("Hit");animator.CrossFadeInFixedTime("Base Layer.Hit",.035f,0,0);}
+    }
+    public bool ImpactoLeve(Vector3 direction,float speed,float duration)
+    {
+        if(Inativo||GamePause.Suspenso)return false;
+        var skill=special!=null?special:GetComponent<EnemySpecialAttack>();
+        if(skill!=null&&skill.Ativo)return false;
+        InterromperBasico();
+        if(speed<=0||duration<=0)return false;
+        Empurrar(direction,speed,duration);return displacement!=null&&displacement.Ativo;
+    }
+    void InterromperBasico(bool forcar=false)
+    {
+        UnderdogAudio.StopActor(transform);
+        bool ocupado=AtaqueBasicoOcupado;momentoDoGolpe=-1;ResetTrigger("Attack");
+        if((!ocupado&&!forcar)||animator==null||animator.runtimeAnimatorController==null)return;
+        string rest=camadaAtaque>0?"Upper Body.Empty":"Base Layer.Locomotion";
+        if(animator.HasState(camadaAtaque,Animator.StringToHash(rest)))animator.CrossFadeInFixedTime(rest,.025f,camadaAtaque,0);
+        if(camadaAtaque>0)animator.SetLayerWeight(camadaAtaque,0);
     }
     public void AnimarEspecial(float preparo = 0.65f)
     {

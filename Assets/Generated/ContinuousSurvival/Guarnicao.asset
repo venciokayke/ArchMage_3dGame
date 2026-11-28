@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e41422df9eb4e2aa4613fa42fc0c558, type: 3}
+  m_Name: Guarnicao
+  m_EditorClassIdentifier: 
+  nomeFase: "Masmorra da Guarni\xE7\xE3o"
+  metaEliminacoes: 30
+  quantidadeInicial: 3
+  atrasoInicial: 2
+  intervaloInicial: 1.8
+  intervaloMinimo: 0.65
+  maxInicio: 4
+  maxMeio: 7
+  maxFinal: 10
+  inicioMeio: 0.33
+  inicioFinal: 0.67
+  misturaInicio: {x: 7, y: 2, z: 0}
+  misturaMeio: {x: 5, y: 3, z: 0}
+  misturaFinal: {x: 4, y: 3, z: 0}
+  especialWarrior: 15
+  especialRogue: 20
+  especialMage: -1
+  marcosBuff: 0a00000014000000

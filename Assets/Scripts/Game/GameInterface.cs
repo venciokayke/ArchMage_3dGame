@@ -7,12 +7,15 @@ public class GameInterface : MonoBehaviour
 {
     public GameFlow fluxo;
     GameObject home,select,settings,pause,result,hud;
-    UnityEngine.UI.Text status,health,skills,buffs,summary,selection;
+    UnityEngine.UI.Text status,health,skills,buffs,summary,selection,objective;
     UnityEngine.UI.Image hpFill,staminaFill;
     readonly UnityEngine.UI.Image[] cooldowns=new UnityEngine.UI.Image[3];
     readonly UnityEngine.UI.Text[] skillLabels=new UnityEngine.UI.Text[3];
     readonly UnityEngine.UI.Image[] skillBorders=new UnityEngine.UI.Image[3];
-    float ultimoHP=-1,feedbackDano;
+    float feedbackDano,feedbackCura;
+    Vida vidaHUD;
+    FinalEncounter encontroFinal;
+    UnityEngine.UI.Text avisoEncontro;
     WaveManager manager;
     PlayerCombat combat;
     PlayerMovement movement;
@@ -40,7 +43,7 @@ public class GameInterface : MonoBehaviour
         colors.normalColor=new Color(0.065f,0.065f,0.09f,0.72f);colors.highlightedColor=new Color(0.28f,0.22f,0.12f,0.88f);colors.selectedColor=colors.highlightedColor;colors.pressedColor=new Color(0.42f,0.32f,0.16f,0.95f);button.colors=colors;
         Border(item.transform,0.45f);
         item.AddComponent<UICardMotion>();
-        Text(item.transform,label,20,new Vector2(0.04f,0),new Vector2(0.96f,1));button.onClick.AddListener(action);return button;
+        Text(item.transform,label,20,new Vector2(0.04f,0),new Vector2(0.96f,1));button.onClick.AddListener(()=>{if(button.interactable&&button.GetComponentInParent<BuffSelectionUI>()==null)UnderdogAudio.Play(AudioCue.UIClick,Vector3.zero);action();});return button;
     }
     static GameObject Frame(string name,Transform parent,Vector2 min,Vector2 max)
     {
@@ -100,6 +103,7 @@ public class GameInterface : MonoBehaviour
     }
     void Show(GameObject target)
     {
+        UnderdogAudio.Play(target==home?AudioCue.UIBack:AudioCue.UIOpen,Vector3.zero);
         foreach(Transform child in transform)if(child.gameObject!=hud)child.gameObject.SetActive(child.gameObject==target);
         target.SetActive(true);
         var button=target.GetComponentInChildren<UnityEngine.UI.Button>();if(button!=null&&EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(button.gameObject);
@@ -107,25 +111,37 @@ public class GameInterface : MonoBehaviour
     void BuildSettings()
     {
         settings=Panel("Settings","CONFIGURAÇÕES");
-        Text(settings.transform,"Volume geral",24,new Vector2(0.2f,0.64f),new Vector2(0.8f,0.72f));
-        var track=Box("MasterVolume",settings.transform,new Vector2(0.35f,0.58f),new Vector2(0.65f,0.60f),new Color(0.12f,0.12f,0.16f));
-        var slider=track.AddComponent<UnityEngine.UI.Slider>();slider.minValue=0;slider.maxValue=1;slider.value=PlayerPrefs.GetFloat("Underdog.Volume",1);
-        var fill=Box("Fill",track.transform,Vector2.zero,Vector2.one,Ouro);slider.fillRect=(RectTransform)fill.transform;
-        var handle=Box("Handle",track.transform,Vector2.zero,new Vector2(0.04f,1),Color.white);slider.handleRect=(RectTransform)handle.transform;slider.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();
-        AudioListener.volume=slider.value;slider.onValueChanged.AddListener(v=>{AudioListener.volume=v;PlayerPrefs.SetFloat("Underdog.Volume",v);PlayerPrefs.Save();});
-        var fullscreen=Button(settings.transform,"",0.44f,()=>{bool full=!Screen.fullScreen;Screen.fullScreen=full;PlayerPrefs.SetInt("Underdog.FullScreen",full?1:0);PlayerPrefs.Save();});
+        var labels=new[]{"Geral","Música","Efeitos","Ambiente","Interface"};
+        foreach(AudioBus bus in System.Enum.GetValues(typeof(AudioBus)))VolumeSlider(bus,labels[(int)bus],.71f-(int)bus*.078f);
+        var fullscreen=Button(settings.transform,"",0.29f,()=>{bool full=!Screen.fullScreen;Screen.fullScreen=full;PlayerPrefs.SetInt("Underdog.FullScreen",full?1:0);PlayerPrefs.Save();});
         fullscreen.GetComponentInChildren<UnityEngine.UI.Text>().text="Alternar tela cheia / janela";
         var resolutions=Screen.resolutions.Select(r=>new Vector2Int(r.width,r.height)).Distinct().ToArray();int current=System.Array.FindIndex(resolutions,r=>r.x==Screen.width&&r.y==Screen.height);
-        var resolution=Button(settings.transform,$"Resolução {Screen.width}×{Screen.height}",0.32f,()=>{});
+        var resolution=Button(settings.transform,$"Resolução {Screen.width}×{Screen.height}",0.20f,()=>{});
         resolution.interactable=resolutions.Length>0;resolution.onClick.AddListener(()=>{current=(current+1)%resolutions.Length;var r=resolutions[current];Screen.SetResolution(r.x,r.y,Screen.fullScreen);resolution.GetComponentInChildren<UnityEngine.UI.Text>().text=$"Resolução {r.x}×{r.y}";PlayerPrefs.SetInt("Underdog.Width",r.x);PlayerPrefs.SetInt("Underdog.Height",r.y);PlayerPrefs.Save();});
-        var quality=Button(settings.transform,"Qualidade: "+QualitySettings.names[QualitySettings.GetQualityLevel()],0.20f,()=>{});
+        var quality=Button(settings.transform,"Qualidade: "+QualitySettings.names[QualitySettings.GetQualityLevel()],0.11f,()=>{});
         quality.onClick.AddListener(()=>{int level=(QualitySettings.GetQualityLevel()+1)%QualitySettings.names.Length;QualitySettings.SetQualityLevel(level);quality.GetComponentInChildren<UnityEngine.UI.Text>().text="Qualidade: "+QualitySettings.names[level];PlayerPrefs.SetInt("Underdog.Quality",level);PlayerPrefs.Save();});
-        Button(settings.transform,"Voltar",0.06f,()=>Show(fluxo.menu?home:pause));
+        Button(settings.transform,"Voltar",0.02f,()=>Show(fluxo.menu?home:pause));
+    }
+    void VolumeSlider(AudioBus bus,string label,float y)
+    {
+        float value=UnderdogAudio.GetVolume(bus);
+        var text=Text(settings.transform,label+$" {value:P0}",18,new Vector2(.30f,y),new Vector2(.51f,y+.045f));
+        var track=Box(bus+"Volume",settings.transform,new Vector2(.54f,y+.01f),new Vector2(.69f,y+.035f),new Color(.12f,.12f,.16f));
+        var slider=track.AddComponent<UnityEngine.UI.Slider>();slider.minValue=0;slider.maxValue=1;slider.value=value;
+        slider.fillRect=(RectTransform)Box("Fill",track.transform,Vector2.zero,Vector2.one,Ouro).transform;
+        var handle=Box("Handle",track.transform,Vector2.zero,new Vector2(.04f,1),Color.white);slider.handleRect=(RectTransform)handle.transform;slider.targetGraphic=handle.GetComponent<UnityEngine.UI.Image>();
+        slider.onValueChanged.AddListener(v=>{UnderdogAudio.SetVolume(bus,v);text.text=label+$" {v:P0}";});
     }
     void BuildArena()
     {
         manager=FindFirstObjectByType<WaveManager>();combat=manager.jogador.GetComponent<PlayerCombat>();movement=manager.jogador.GetComponent<PlayerMovement>();
+        vidaHUD=manager.jogador.Vida;vidaHUD.aoReceberDano.AddListener(DanoHUD);vidaHUD.aoCurar.AddListener(CuraHUD);
         hud=Box("HUD",transform,Vector2.zero,Vector2.one);
+        encontroFinal=manager.GetComponent<FinalEncounter>();
+        if(encontroFinal!=null)
+        {
+            avisoEncontro=Text(hud.transform,"",18,new Vector2(.15f,.82f),new Vector2(.85f,.89f));
+        }
         Frame("Vitals",hud.transform,new Vector2(0.025f,0.025f),new Vector2(0.275f,0.16f));
         health=Text(hud.transform,"",20,new Vector2(0.035f,0.112f),new Vector2(0.265f,0.15f));
         hpFill=Bar(hud.transform,new Vector2(0.045f,0.085f),new Vector2(0.255f,0.106f),new Color(0.65f,0.1f,0.15f));
@@ -145,6 +161,7 @@ public class GameInterface : MonoBehaviour
             skillLabels[i]=Text(card.transform,abilityNames[i],13,new Vector2(0.03f,0.02f),new Vector2(0.97f,0.28f));
         }
         buffs=Text(hud.transform,"",16,new Vector2(0.72f,0.74f),new Vector2(0.99f,0.93f));
+        if(manager.saida!=null) objective=Text(hud.transform,"",17,new Vector2(0.17f,0.80f),new Vector2(0.83f,0.89f));
         pause=Panel("Pause","PAUSA");Button(pause.transform,"Continuar",0.59f,Resume);Button(pause.transform,"Configurações",0.47f,()=>Show(settings));Button(pause.transform,"Reiniciar",0.35f,Restart);Button(pause.transform,"Menu principal",0.23f,()=>fluxo.Voltar());
         result=Panel("Result","FIM DA PARTIDA");summary=Text(result.transform,"",28,new Vector2(0.15f,0.43f),new Vector2(0.85f,0.76f));Button(result.transform,"Reiniciar",0.27f,Restart);Button(result.transform,"Menu principal",0.13f,()=>fluxo.Voltar());
     }
@@ -154,32 +171,50 @@ public class GameInterface : MonoBehaviour
         fill.raycastTarget=false;return fill;
     }
     static void Fill(UnityEngine.UI.Image image,float value){var rect=(RectTransform)image.transform;rect.anchorMax=new Vector2(Mathf.Clamp01(value),1);}
-    void Resume(){GamePause.Definir(false);pause.SetActive(false);settings.SetActive(false);}
+    void Resume(){UnderdogAudio.Play(AudioCue.UIClose,Vector3.zero);GamePause.Definir(false);pause.SetActive(false);settings.SetActive(false);}
     void Restart(){GamePause.Definir(false);manager.Reiniciar();}
     void Update()
     {
         if(manager==null)return;
-        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda))
+        if(Input.GetKeyDown(KeyCode.Escape)&&!ended&&(manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.EscolhendoBuff||manager.Situacao==WaveManager.Estado.OndaConcluida||manager.Situacao==WaveManager.Estado.PreparandoOnda||manager.Situacao==WaveManager.Estado.Explorando||manager.Situacao==WaveManager.Estado.ObjetivoConcluido))
         {if(GamePause.Pausado)Resume();else {GamePause.Definir(true);Show(pause);} }
         if(manager.Situacao==WaveManager.Estado.Inicio&&!GameFlow.VeioDoMenu) { manager.Iniciar();return; }
         if(started==0&&manager.Situacao==WaveManager.Estado.Jogando)started=Time.time;
         var life=manager.jogador.Vida;
-        if(ultimoHP>=0&&life.VidaAtual<ultimoHP)feedbackDano=0.3f;
-        ultimoHP=life.VidaAtual;feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
+        feedbackDano=Mathf.Max(0,feedbackDano-Time.unscaledDeltaTime);
+        feedbackCura=Mathf.Max(0,feedbackCura-Time.unscaledDeltaTime);
         health.text=$"VIDA {life.VidaAtual:0} / {life.vidaMaxima:0}";Fill(hpFill,life.VidaAtual/life.vidaMaxima);Fill(staminaFill,movement.StaminaAtual/Mathf.Max(1,movement.staminaMaxima));
-        hpFill.color=Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/0.3f);
+        hpFill.color=feedbackDano>0?Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(1,0.45f,0.28f),feedbackDano/.3f):Color.Lerp(new Color(0.65f,0.1f,0.15f),new Color(.3f,1,.5f),feedbackCura/.4f);
         status.text=$"ONDA {manager.OndaAtual}/{manager.ondas.Length}  •  {manager.Restantes} inimigos"+(manager.TempoAteProximaOnda>0?$"\nPróxima onda em {Mathf.CeilToInt(manager.TempoAteProximaOnda)}":"");
+        if(manager.Continuo) {status.fontSize=17;status.text=$"{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta} eliminações\n{manager.Restantes} ativos • "+(manager.ProximoBuff>0?$"Melhoria em {Mathf.Max(0,manager.ProximoBuff-manager.Eliminados)}":"Melhorias concluídas");}
+        if(objective!=null) {objective.text=manager.saida.Objetivo;objective.enabled=manager.Situacao==WaveManager.Estado.Jogando||manager.Situacao==WaveManager.Estado.Explorando;}
+        if(manager.Situacao==WaveManager.Estado.Explorando)status.text="ÁREA CONCLUÍDA • SAÍDA LIBERADA";
+        if(manager.Situacao==WaveManager.Estado.ObjetivoConcluido)status.text="META CONCLUÍDA • AGUARDANDO ENCONTRO FINAL";
+        if(encontroFinal!=null)
+        {
+            avisoEncontro.text=encontroFinal.Iniciado?encontroFinal.Mensagem:"";
+            if(manager.saida!=null&&manager.saida.ComChave)avisoEncontro.text="";
+            if(encontroFinal.Estado==FinalEncounter.Etapa.EliteVivo&&encontroFinal.EliteAtual!=null)
+            {var elite=encontroFinal.EliteAtual.GetComponent<Vida>();status.text=$"ELITE • {encontroFinal.nomeElite}\n{elite.VidaAtual:0} / {elite.vidaMaxima:0} HP";}
+            if(encontroFinal.Estado==FinalEncounter.Etapa.PreparacaoFinal)status.text="PREPARAÇÃO FINAL • MODO DE TESTE";
+            if(encontroFinal.Estado==FinalEncounter.Etapa.ChavePendente)status.text="ELITE DERROTADO • PREPARANDO CHAVE";
+        }
         string[] names=combat.CorpoACorpo?new[]{"Combo","Giro","Pesado"}:new[]{"Projétil","Explosão","Rajada"};
         for(int i=0;i<3;i++)
         {
             float remaining=combat.TempoRestante(i),total=i==0?combat.cooldown:i==1?combat.explosao.cooldown:combat.rajada.cooldown;
             cooldowns[i].fillAmount=Mathf.Clamp01(remaining/Mathf.Max(0.01f,total));
-            skillLabels[i].text=remaining>0?$"{names[i]}  {remaining:0.0}s":names[i];
+            string name=i==0&&combat.ProximoPrimarioExplosivo?(remaining>0?"Explosivo":"Explosivo pronto"):names[i];
+            skillLabels[i].text=remaining>0?$"{name}  {remaining:0.0}s":name;
             skillBorders[i].color=remaining>0?new Color(0.025f,0.028f,0.045f,0.84f):new Color(0.13f,0.105f,0.06f,0.92f);
         }
         var melee=manager.jogador.GetComponent<PlayerMelee>();skills.text=melee!=null&&melee.Defendendo?"DEFESA ATIVA":"";
-        buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{t} ×{manager.melhorias.Acumulos(t)}"));
+        buffs.text=string.Join("\n",System.Enum.GetValues(typeof(TipoBuff)).Cast<TipoBuff>().Where(t=>manager.melhorias.Acumulos(t)>0).Select(t=>$"{manager.melhorias.Nome(t)} ×{manager.melhorias.Acumulos(t)}"));
         if(!ended&&(manager.Situacao==WaveManager.Estado.Vitoria||manager.Situacao==WaveManager.Estado.Derrota))
-        { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}\n{manager.Eliminados} inimigos eliminados • {finished-started:0}s"; }
+        { ended=true;finished=Time.time;GamePause.Definir(false);Show(result);summary.text=(manager.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA":"GAME OVER")+(manager.Continuo?$"\n{manager.encontro.nomeFase} • {manager.Eliminados}/{manager.Meta}":$"\nOnda {manager.OndaAtual}/{manager.ondas.Length}")+$"\n{GameFlow.EliminadosAnteriores+manager.EliminadosTotais} inimigos eliminados • {finished-started:0}s"; }
     }
+    void DanoHUD(float valor){feedbackDano=.3f;feedbackCura=0;}
+    void CuraHUD(float valor){feedbackCura=.4f;feedbackDano=0;}
+    void OnDestroy()
+    {if(vidaHUD!=null){vidaHUD.aoReceberDano.RemoveListener(DanoHUD);vidaHUD.aoCurar.RemoveListener(CuraHUD);}}
 }

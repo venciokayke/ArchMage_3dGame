@@ -21,7 +21,7 @@ public static class VisualPolishSetup
         if(SceneManager.GetSceneByPath(menu).IsValid())throw new InvalidOperationException("Feche a cena do menu antes de preparar a arena.");
         if(!EditorUtility.DisplayDialog("Polimento visual e Guerreiro","Criar backups e ajustar:\n"+scene.path+"\n"+menu+"\n\nCopia o prefab/Controller do Guerreiro e GameDefinition; preserva os anteriores. Camera de gameplay e ondas mantidas.","Criar backups e aplicar","Cancelar"))return;
         string folder=NewFolder();
-        if(!AssetDatabase.CopyAsset(scene.path,folder+"/ArenaBefore.unity")||!AssetDatabase.CopyAsset(menu,folder+"/MenuBefore.unity"))throw new IOException("Backup de cena falhou.");
+        if(!PrefabAssets.Copy(scene.path,folder+"/ArenaBefore.unity")||!PrefabAssets.Copy(menu,folder+"/MenuBefore.unity"))throw new IOException("Backup de cena falhou.");
         try{Apply(flow,folder);Debug.Log("Polimento aplicado com backups: "+folder);}
         catch
         {
@@ -45,8 +45,8 @@ public static class VisualPolishSetup
         {logoImporter.textureType=TextureImporterType.Sprite;logoImporter.spriteImportMode=SpriteImportMode.Single;logoImporter.alphaIsTransparency=true;logoImporter.maxTextureSize=4096;logoImporter.SaveAndReimport();}
         definition.logo=AssetDatabase.LoadAssetAtPath<Sprite>(logoImporter.assetPath);
         string prefabPath=folder+"/Warrior.prefab";
-        if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source.guerreiro.gameObject),prefabPath))throw new IOException("Falha ao copiar Guerreiro.");
-        var root=PrefabUtility.LoadPrefabContents(prefabPath);
+        if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(source.guerreiro.gameObject),prefabPath))throw new IOException("Falha ao copiar Guerreiro.");
+        var root=PrefabAssets.Contents(prefabPath);
         try
         {
             var life=root.GetComponent<Vida>();
@@ -62,17 +62,17 @@ public static class VisualPolishSetup
             melee.pivoVisual=skin.rootBone;
             string controllerPath=folder+"/Warrior.controller";
             var animator=root.GetComponent<Animator>();
-            if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath))throw new IOException("Falha ao copiar Controller.");
+            if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath))throw new IOException("Falha ao copiar Controller.");
             var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);animator.runtimeAnimatorController=controller;
             var circular=controller.layers.First(l=>l.name=="Upper Body").stateMachine.states.Single(s=>s.state.name=="Circular").state;
             var clip=UnityEngine.Object.Instantiate((AnimationClip)circular.motion);clip.name="WarriorCircularSweep";
             AnimationUtility.SetAnimationEvents(clip,new[]{new AnimationEvent{functionName="LancarMagia",time=clip.length*0.45f}});
             AssetDatabase.CreateAsset(clip,folder+"/WarriorCircularSweep.anim");circular.motion=clip;circular.speed=clip.length/Mathf.Max(0.1f,melee.duracaoGiro);EditorUtility.SetDirty(controller);
             root.GetComponent<PlayerCombat>().explosao.efeito=Sweep(folder);
-            PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
+            PrefabAssets.Save(root,prefabPath);
         }
         finally{PrefabUtility.UnloadPrefabContents(root);}
-        definition.guerreiro=AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).GetComponent<PlayerHp>();
+        definition.guerreiro=PrefabAssets.Load<GameObject>(prefabPath).GetComponent<PlayerHp>();
         var menu=EditorSceneManager.OpenScene(definition.cenaMenu,OpenSceneMode.Additive);
         try
         {
@@ -105,7 +105,7 @@ public static class VisualPolishSetup
         var material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));material.SetColor("_BaseColor",new Color(0.95f,0.79f,0.42f,0.6f));material.SetFloat("_Surface",1);material.SetFloat("_ZWrite",0);material.SetFloat("_Cull",0);
         material.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);material.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");material.renderQueue=3000;AssetDatabase.CreateAsset(material,folder+"/SwordSweep.mat");
         var effect=new GameObject("SwordSweep",typeof(MeshFilter),typeof(MeshRenderer),typeof(MeleeSweepEffect));
-        try{effect.GetComponent<MeshFilter>().sharedMesh=mesh;effect.GetComponent<MeshRenderer>().sharedMaterial=material;return PrefabUtility.SaveAsPrefabAsset(effect,folder+"/SwordSweep.prefab");}
+        try{effect.GetComponent<MeshFilter>().sharedMesh=mesh;effect.GetComponent<MeshRenderer>().sharedMaterial=material;return PrefabAssets.Save(effect,folder+"/SwordSweep.prefab");}
         finally{UnityEngine.Object.DestroyImmediate(effect);}
     }
 }

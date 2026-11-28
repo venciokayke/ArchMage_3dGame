@@ -5,6 +5,10 @@ public class PlayerHp : MonoBehaviour
 {
     [SerializeField] private int vidaMaxima = 100;
     [Min(0f)] public float invulnerabilidade = 0.6f;
+    [Header("Regeneracao fora de dano")]
+    [Min(0f)] public float atrasoRegeneracao = 5f;
+    [Min(0f)] public float regeneracaoPorSegundo = 3f;
+    private float ultimoDano;
     private Vida vida;
     private Animator animator;
     private int frameHit;
@@ -19,6 +23,15 @@ public class PlayerHp : MonoBehaviour
         animator = GetComponent<Animator>();
         vida.aoReceberDano.AddListener(Atingido);
         vida.aoMorrer.AddListener(Morrer);
+        ultimoDano=Time.time;
+        UnderdogAudio.Attach(gameObject);
+    }
+
+    void Update()
+    {
+        if(vida==null||vida.EstaMorto||!vida.aceitaDano||GamePause.BloqueiaComandos||regeneracaoPorSegundo<=0)return;
+        float tempoDisponivel=Time.time-ultimoDano-Mathf.Max(0,atrasoRegeneracao);
+        if(tempoDisponivel>0)vida.Curar(regeneracaoPorSegundo*Mathf.Min(Time.deltaTime,tempoDisponivel));
     }
 
     public void ReceberDano(int dano) => Vida.ReceberDano(dano);
@@ -33,6 +46,7 @@ public class PlayerHp : MonoBehaviour
 
     void Atingido(float quantidade)
     {
+        ultimoDano=Time.time;
         if (vida.EstaMorto || animator == null) return;
         int layer = animator.GetLayerIndex("Feedback");
         if (layer >= 0)

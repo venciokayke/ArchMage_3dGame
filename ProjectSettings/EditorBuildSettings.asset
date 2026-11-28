@@ -14,4 +14,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ShopAndHpTest.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/DungeonGuarnicao.unity
+    guid: c299648f65ae5084581cf370ab692d28
+  - enabled: 1
+    path: Assets/Scenes/PatioRuinas.unity
+    guid: b78cdbb0ba895c049b4dd744e6903f1c
   m_configObjects: {}

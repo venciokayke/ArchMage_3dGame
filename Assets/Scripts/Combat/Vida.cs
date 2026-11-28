@@ -7,6 +7,7 @@ public class Vida : MonoBehaviour
     [Min(0f)] public float invulnerabilidade;
     [Range(0, 0.8f)] public float reducaoDano;
     public UnityEvent<float> aoReceberDano = new UnityEvent<float>();
+    public UnityEvent<float> aoCurar = new UnityEvent<float>();
     public UnityEvent aoMorrer = new UnityEvent();
     public float VidaAtual { get; private set; }
     public bool EstaMorto { get; private set; }
@@ -27,7 +28,7 @@ public class Vida : MonoBehaviour
 
     public void ReceberDano(float quantidade)
     {
-        if (!aceitaDano || EstaMorto || quantidade <= 0 || float.IsNaN(quantidade) || float.IsInfinity(quantidade) || Time.time < vulneravelEm) return;
+        if (GamePause.EmRecompensa || !aceitaDano || EstaMorto || quantidade <= 0 || float.IsNaN(quantidade) || float.IsInfinity(quantidade) || Time.time < vulneravelEm) return;
         quantidade *= 1 - Mathf.Clamp(reducaoDano, 0, 0.8f);
         quantidade *= 1 - ProtecaoAtual;
         VidaAtual = Mathf.Max(0, VidaAtual - quantidade);
@@ -41,12 +42,20 @@ public class Vida : MonoBehaviour
     public void Curar(float quantidade)
     {
         if (!EstaMorto && quantidade > 0 && !float.IsInfinity(quantidade) && !float.IsNaN(quantidade))
+        {
+            float antes=VidaAtual;
             VidaAtual = Mathf.Min(vidaMaxima, VidaAtual + quantidade);
+            if(VidaAtual>antes)aoCurar?.Invoke(VidaAtual-antes);
+        }
     }
 
     public void DefinirMaximo(float maximo, bool preencher = false)
     {
         vidaMaxima = Mathf.Max(1, maximo);
         if (!EstaMorto) VidaAtual = preencher ? vidaMaxima : Mathf.Min(VidaAtual, vidaMaxima);
+    }
+    public void RestaurarVida(float atual)
+    {
+        if(!EstaMorto && !float.IsNaN(atual) && !float.IsInfinity(atual)) VidaAtual=Mathf.Clamp(atual,1,vidaMaxima);
     }
 }

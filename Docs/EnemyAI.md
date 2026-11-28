@@ -1,5 +1,8 @@
 # IA dos inimigos
 
+Atualização CP41:prefabs do jogo centralizados em `Assets/Prefabs`;Controllers/materiais/dados continuam em Generated. Caminhos antigos abreviados e relatórios históricos devem ser consultados com o [catálogo atual](Prefabs/README.md).
+
+
 Unity 2022.3.62f3. Continua usando o NavMesh existente: NavMeshAgent calcula caminhos/desvio, CharacterController aplica deslocamento/colisao e devolve a posicao ao agente. Root motion e rotacao automatica do agente continuam desligados. ArenaNavigation, WaveManager, cinco ondas, spawns, jogador, camera e HUD nao foram alterados.
 
 ## Aplicar na partida existente

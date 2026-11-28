@@ -37,12 +37,14 @@ public class SurvivalHUD : MonoBehaviour
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(reiniciar.gameObject);
         }
         resultado.text = partida.Situacao == WaveManager.Estado.Vitoria ? $"VITORIA\n{partida.ondas.Length} ondas superadas" : "GAME OVER\nO calabouco venceu desta vez";
+        if(partida.Continuo)resultado.text=partida.Situacao==WaveManager.Estado.Vitoria?"VITÓRIA\nObjetivo concluído":"GAME OVER";
         var hp = partida.jogador.Vida;
         vida.maxValue = hp.vidaMaxima;
         vida.value = hp.VidaAtual;
         float espera = Mathf.Max(0, partida.ProximaOndaEm - Time.time);
         status.text = $"HP {Mathf.CeilToInt(hp.VidaAtual)} / {hp.vidaMaxima:0}     ONDA {partida.OndaAtual}/{partida.ondas.Length}     INIMIGOS {partida.Restantes}" +
             (partida.Surgindo ? " + chegando" : espera > 0 ? $"     Proxima em {espera:0.0}s" : "");
+        if(partida.Continuo)status.text=$"{partida.encontro.nomeFase} • {partida.Eliminados}/{partida.Meta} eliminações • {partida.Restantes} ativos"+(partida.ProximoBuff>0?$" • Próxima melhoria: {partida.ProximoBuff}":"");
         var combat = partida.jogador.GetComponent<PlayerCombat>();
         habilidades.text = $"WASD  Mover     SHIFT  Dash\n{Skill("LMB  Projetil", combat.TempoRestante(0))}     {Skill("RMB  Explosao", combat.TempoRestante(1))}     {Skill("Q  Rajada", combat.TempoRestante(2))}";
     }

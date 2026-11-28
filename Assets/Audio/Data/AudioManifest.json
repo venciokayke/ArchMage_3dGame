@@ -1,0 +1,415 @@
+[
+  {
+    "path": "Assets/Audio/Music/FantasyOrchestralTheme.mp3",
+    "package": "AudioSource loose file",
+    "source": "FantasyOrchestralTheme.mp3",
+    "bytes": 3837827,
+    "sha256": "add1de5eae0771c4ce5b3782a6eae9c01f321d32446421691426587000e50cdc"
+  },
+  {
+    "path": "Assets/Audio/Music/whispers_in_the_fog.ogg",
+    "package": "AudioSource loose file",
+    "source": "whispers_in_the_fog.ogg",
+    "bytes": 204349,
+    "sha256": "3900af8578b0a771f2362118c7885a5078ea2c65170cbd0c5cad64b3162ffffd"
+  },
+  {
+    "path": "Assets/Audio/Music/heavy_dungeon_bpm160.ogg",
+    "package": "AudioSource loose file",
+    "source": "heavy_dungeon_bpm160.ogg",
+    "bytes": 3099009,
+    "sha256": "ae7855a22eefe0e3221f0d3bcde59049e438786212a64ab4310b79a403156556"
+  },
+  {
+    "path": "Assets/Audio/Music/determined_pursuit_loop.wav",
+    "package": "AudioSource loose file",
+    "source": "determined_pursuit_loop.wav",
+    "bytes": 19052830,
+    "sha256": "e4f3be098b50213b56a60aefe60fffae79cd9f7c9008088f93c187ef1bbc856b"
+  },
+  {
+    "path": "Assets/Audio/Music/the_final_battle.ogg",
+    "package": "AudioSource loose file",
+    "source": "the_final_battle.ogg",
+    "bytes": 2822466,
+    "sha256": "401fa62b9ed9bb2eea5821bdbe245e3eb991a89ecd1509c3742f7b5393b0df1c"
+  },
+  {
+    "path": "Assets/Audio/Ambience/dark_cavern_ambient_001.ogg",
+    "package": "AudioSource loose file",
+    "source": "dark_cavern_ambient_001.ogg",
+    "bytes": 1689062,
+    "sha256": "3e364b94dc1fceff13d8d067af9f034f297cfa5d15ff9cecfbe02fd857801dce"
+  },
+  {
+    "path": "Assets/Audio/Ambience/dark_cavern_ambient_002.ogg",
+    "package": "AudioSource loose file",
+    "source": "dark_cavern_ambient_002.ogg",
+    "bytes": 1693463,
+    "sha256": "d010bb0c3f9e9f855e0ce36486f30673db414739c02d62344398197927fdc24a"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Warrior/blade_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "blade_01.ogg",
+    "bytes": 15142,
+    "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Warrior/blade_02.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "blade_02.ogg",
+    "bytes": 17776,
+    "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Warrior/blade_03.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "blade_03.ogg",
+    "bytes": 15184,
+    "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Mage/spell_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "spell_01.ogg",
+    "bytes": 29121,
+    "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Mage/spell_02.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "spell_02.ogg",
+    "bytes": 25118,
+    "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Mage/spell_fire_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "spell_fire_01.ogg",
+    "bytes": 39482,
+    "sha256": "02fa3a2c6e79e868e546802f45127c5cdda69aba6d5a24ac997ea66f81a816cb"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Mage/spell_fire_03.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "spell_fire_03.ogg",
+    "bytes": 71801,
+    "sha256": "2e4edee4ff8d7898198f1ab5213e086965e14a665cb947d53759505e28ddd3e4"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Mage/spell_fire_05.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "spell_fire_05.ogg",
+    "bytes": 54658,
+    "sha256": "18025b21a4ecb3b41acc0dccb0697a8930262109ea198ff8c5ef0853d3ed1cfa"
+  },
+  {
+    "path": "Assets/Audio/SFX/Enemies/chain_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "chain_01.ogg",
+    "bytes": 23007,
+    "sha256": "d376caf0f61384b1d2e0b447f64f06be56d0ee0622ba70dd01cfdd78b3a10687"
+  },
+  {
+    "path": "Assets/Audio/SFX/Enemies/chain_02.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "chain_02.ogg",
+    "bytes": 18783,
+    "sha256": "dd3b753e54fd4e6ed94c36231d1950fafd681ff4a93462cfa3980099a6454ecb"
+  },
+  {
+    "path": "Assets/Audio/SFX/Enemies/stones_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "stones_01.ogg",
+    "bytes": 27110,
+    "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d"
+  },
+  {
+    "path": "Assets/Audio/SFX/Enemies/stones_02.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "stones_02.ogg",
+    "bytes": 35982,
+    "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65"
+  },
+  {
+    "path": "Assets/Audio/SFX/Pickups/item_gem_01.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "item_gem_01.ogg",
+    "bytes": 14690,
+    "sha256": "8a5d2964febb0c69cc4df2ee5257d173f2cae6960d9534df0001dbf356f27028"
+  },
+  {
+    "path": "Assets/Audio/SFX/Pickups/item_gem_02.ogg",
+    "package": "80-CC0-RPG-SFX.zip",
+    "source": "item_gem_02.ogg",
+    "bytes": 9058,
+    "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/footstep_concrete_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/footstep_concrete_000.ogg",
+    "bytes": 5808,
+    "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/footstep_concrete_001.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/footstep_concrete_001.ogg",
+    "bytes": 6308,
+    "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/footstep_concrete_002.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/footstep_concrete_002.ogg",
+    "bytes": 6255,
+    "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/footstep_concrete_003.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/footstep_concrete_003.ogg",
+    "bytes": 5805,
+    "sha256": "8b513c2f0316324060b9174b8f28df6c2147418c506e6a53b77f18e149a5547b"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/footstep_concrete_004.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/footstep_concrete_004.ogg",
+    "bytes": 5912,
+    "sha256": "24dd8db2413e5b81ad181e1205c12a1c7801da5f85715d471b92a4b2f632e45e"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactMetal_light_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactMetal_light_000.ogg",
+    "bytes": 7651,
+    "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactMetal_light_001.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactMetal_light_001.ogg",
+    "bytes": 6967,
+    "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactMetal_medium_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactMetal_medium_000.ogg",
+    "bytes": 7117,
+    "sha256": "a96f879fec0864a8938e0c745b6996a6c5679c16a234ce31a01cc995e8401003"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactMetal_medium_001.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactMetal_medium_001.ogg",
+    "bytes": 6151,
+    "sha256": "e8a9eaba7c4d27422e4eeb3e6c7100d5d7dc0f83e005efc98c960adcc5265337"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactMetal_heavy_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactMetal_heavy_000.ogg",
+    "bytes": 6110,
+    "sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactGlass_medium_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactGlass_medium_000.ogg",
+    "bytes": 8400,
+    "sha256": "9252d50bfb85edb17d6073c4a7806e10cdb9de56d3dbfc93a4b9727146d2df6d"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactGlass_medium_001.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactGlass_medium_001.ogg",
+    "bytes": 8605,
+    "sha256": "d3d806cb3012c9ddd87010b30295ccb74d6d8b690077d19e67afd09a9d8feb03"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactGeneric_light_000.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactGeneric_light_000.ogg",
+    "bytes": 5827,
+    "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/impactGeneric_light_001.ogg",
+    "package": "kenney_impact-sounds.zip",
+    "source": "Audio/impactGeneric_light_001.ogg",
+    "bytes": 5636,
+    "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa"
+  },
+  {
+    "path": "Assets/Audio/Data/Licenses/kenney_impact-sounds-License.txt",
+    "package": "kenney_impact-sounds.zip",
+    "source": "License.txt",
+    "bytes": 608,
+    "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/confirmation_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/confirmation_001.ogg",
+    "bytes": 8968,
+    "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/confirmation_002.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/confirmation_002.ogg",
+    "bytes": 14169,
+    "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/select_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/select_001.ogg",
+    "bytes": 5468,
+    "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/select_002.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/select_002.ogg",
+    "bytes": 5463,
+    "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/select_003.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/select_003.ogg",
+    "bytes": 6901,
+    "sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/open_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/open_001.ogg",
+    "bytes": 9834,
+    "sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/click_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/click_001.ogg",
+    "bytes": 4876,
+    "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/click_002.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/click_002.ogg",
+    "bytes": 4275,
+    "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/back_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/back_001.ogg",
+    "bytes": 6997,
+    "sha256": "07db973f79f6ae0f2edc34561e7592e24d0577455919fb602cb8ecc0da991dcf"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/error_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/error_001.ogg",
+    "bytes": 7373,
+    "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"
+  },
+  {
+    "path": "Assets/Audio/SFX/UI/close_001.ogg",
+    "package": "kenney_interface-sounds.zip",
+    "source": "Audio/close_001.ogg",
+    "bytes": 9915,
+    "sha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4"
+  },
+  {
+    "path": "Assets/Audio/Data/Licenses/kenney_interface-sounds-License.txt",
+    "package": "kenney_interface-sounds.zip",
+    "source": "License.txt",
+    "bytes": 574,
+    "sha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/cloth1.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/cloth1.ogg",
+    "bytes": 16508,
+    "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d"
+  },
+  {
+    "path": "Assets/Audio/SFX/Player/Movement/cloth2.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/cloth2.ogg",
+    "bytes": 11787,
+    "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201"
+  },
+  {
+    "path": "Assets/Audio/SFX/Environment/metalClick.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/metalClick.ogg",
+    "bytes": 13615,
+    "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+  },
+  {
+    "path": "Assets/Audio/SFX/Environment/metalLatch.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/metalLatch.ogg",
+    "bytes": 10208,
+    "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+  },
+  {
+    "path": "Assets/Audio/SFX/Environment/doorOpen_1.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/doorOpen_1.ogg",
+    "bytes": 22848,
+    "sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b"
+  },
+  {
+    "path": "Assets/Audio/SFX/Environment/doorOpen_2.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/doorOpen_2.ogg",
+    "bytes": 30280,
+    "sha256": "68962fb0458c9bac59dec3adefa9849703c7c89d34712de03dd0075d095e79e9"
+  },
+  {
+    "path": "Assets/Audio/SFX/Environment/creak1.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/creak1.ogg",
+    "bytes": 15761,
+    "sha256": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/chop.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/chop.ogg",
+    "bytes": 9370,
+    "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/knifeSlice.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/knifeSlice.ogg",
+    "bytes": 15532,
+    "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+  },
+  {
+    "path": "Assets/Audio/SFX/Combat/knifeSlice2.ogg",
+    "package": "kenney_rpg-audio.zip",
+    "source": "Audio/knifeSlice2.ogg",
+    "bytes": 15099,
+    "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def"
+  },
+  {
+    "path": "Assets/Audio/Data/Licenses/kenney_rpg-audio-License.txt",
+    "package": "kenney_rpg-audio.zip",
+    "source": "License.txt",
+    "bytes": 478,
+    "sha256": "5735dfd72cb64cbbceda4ebc00c380c41ca680edb82ff153aa7c9ab97614c539"
+  }
+]

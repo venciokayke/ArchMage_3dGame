@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "rooms": [
+    {"id":"P1","title":"Entrada aberta","theme":"entry","x":-10,"z":-26,"width":20,"depth":12},
+    {"id":"P2","title":"Pátio central","theme":"hall","x":-16,"z":-14,"width":32,"depth":28},
+    {"id":"P3","title":"Ala da guarnição","theme":"guard","x":-30,"z":-14,"width":14,"depth":28},
+    {"id":"P4","title":"Terraço arcano","theme":"ritual","x":16,"z":-14,"width":14,"depth":28},
+    {"id":"P5","title":"Santuário em ruínas","theme":"crypt","x":-12,"z":14,"width":24,"depth":12},
+    {"id":"P6","title":"Antigo depósito","theme":"store","x":-26,"z":14,"width":14,"depth":8}
+  ],
+  "corridors": [],
+  "player":{"x":0,"y":0.08,"z":-21},
+  "gates":[{"id":"Entrada","x":0,"z":-23,"yaw":0,"terminal":false}],
+  "props":[
+    {"region":"P1","model":"pillar_decorated","group":"Architecture","x":-8,"y":0,"z":-23,"yaw":0,"scale":1},
+    {"region":"P1","model":"pillar_decorated","group":"Architecture","x":8,"y":0,"z":-23,"yaw":0,"scale":1},
+    {"region":"P2","model":"pillar","group":"Architecture","x":-14,"y":0,"z":-10,"yaw":0,"scale":1},
+    {"region":"P2","model":"pillar","group":"Architecture","x":14,"y":0,"z":-10,"yaw":0,"scale":1},
+    {"region":"P2","model":"pillar","group":"Architecture","x":-14,"y":0,"z":10,"yaw":0,"scale":1},
+    {"region":"P2","model":"pillar","group":"Architecture","x":14,"y":0,"z":10,"yaw":0,"scale":1},
+    {"region":"P3","model":"table_long_decorated_C","group":"Props","x":-27,"y":0,"z":-8,"yaw":0,"scale":1},
+    {"region":"P3","model":"chest_gold","group":"Props","x":-27,"y":0,"z":6,"yaw":90,"scale":1},
+    {"region":"P4","model":"pillar_decorated","group":"Architecture","x":27,"y":0,"z":-8,"yaw":0,"scale":1},
+    {"region":"P4","model":"pillar_decorated","group":"Architecture","x":27,"y":0,"z":8,"yaw":0,"scale":1},
+    {"region":"P4","model":"column","group":"Props","x":27,"y":0,"z":0,"yaw":0,"scale":1},
+    {"region":"P5","model":"rubble_half","group":"Props","x":-9,"y":0,"z":23,"yaw":0,"scale":0.65},
+    {"region":"P5","model":"rubble_half","group":"Props","x":9,"y":0,"z":23,"yaw":180,"scale":0.65},
+    {"region":"P5","model":"pillar_decorated","group":"Architecture","x":-8,"y":0,"z":17,"yaw":0,"scale":1},
+    {"region":"P5","model":"pillar_decorated","group":"Architecture","x":8,"y":0,"z":17,"yaw":0,"scale":1},
+    {"region":"P6","model":"chest_gold","group":"Props","x":-23,"y":0,"z":19,"yaw":180,"scale":1},
+    {"region":"P6","model":"column","group":"Architecture","x":-15,"y":0,"z":19,"yaw":0,"scale":1}
+  ]
+}

@@ -21,8 +21,8 @@ public static class GameInterfaceSetup
             if(manager==null||manager.gameObject.scene!=scene||scene.isDirty)throw new InvalidOperationException("Abra e salve a arena com WaveManager antes de preparar.");
             if(!EditorUtility.DisplayDialog("Interface e classes","Criar backups e preparar a arena "+scene.path+" e o menu "+menu+"?\nAtualiza Build Settings. Preserva camera, ondas e prefabs atuais. Um menu existente sera substituido somente com esta confirmacao.","Criar backups e preparar","Cancelar"))return;
             string folder=NewFolder();
-            if(!AssetDatabase.CopyAsset(scene.path,folder+"/ArenaBefore.unity"))throw new IOException("Backup da arena falhou.");
-            if(File.Exists(menu)&&!AssetDatabase.CopyAsset(menu,folder+"/MenuBefore.unity"))throw new IOException("Backup do menu falhou.");
+            if(!PrefabAssets.Copy(scene.path,folder+"/ArenaBefore.unity"))throw new IOException("Backup da arena falhou.");
+            if(File.Exists(menu)&&!PrefabAssets.Copy(menu,folder+"/MenuBefore.unity"))throw new IOException("Backup do menu falhou.");
             backup=folder;arena=scene.path;
             File.WriteAllText(folder+"/BuildSettingsBefore.json",JsonUtility.ToJson(new BuildSnapshot{paths=EditorBuildSettings.scenes.Select(s=>s.path).ToArray(),enabled=EditorBuildSettings.scenes.Select(s=>s.enabled).ToArray()},true));
             string output=Apply(manager,folder,menu);
@@ -51,7 +51,7 @@ public static class GameInterfaceSetup
             .Where(p=>p.EndsWith(".fbx",StringComparison.OrdinalIgnoreCase)&&Path.GetFileNameWithoutExtension(p)==name&&p.Contains("KayKit")).ToArray();
         var unity=candidates.Where(p=>p.Contains("/fbx(unity)/")).ToArray();if(unity.Length==1)candidates=unity;
         if(candidates.Length!=1)throw new InvalidOperationException("Modelo ambiguo/ausente: "+name+" ("+string.Join(",",candidates)+")");
-        return AssetDatabase.LoadAssetAtPath<GameObject>(candidates[0]);
+        return PrefabAssets.Load<GameObject>(candidates[0]);
     }
     static AnimationClip[] MeleeClips()
     {
@@ -88,7 +88,7 @@ public static class GameInterfaceSetup
             { var source=mage.GetComponent(type);if(source!=null){var target=root.GetComponent(type);if(target==null)target=root.AddComponent(type);EditorUtility.CopySerialized(source,target);} }
             var animator=root.GetComponent<Animator>()??root.AddComponent<Animator>();var sourceAnimator=mage.GetComponent<Animator>();
             string path=folder+"/Warrior.controller";
-            if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(sourceAnimator.runtimeAnimatorController),path))throw new IOException("Nao foi possivel copiar Controller do jogador.");
+            if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(sourceAnimator.runtimeAnimatorController),path))throw new IOException("Nao foi possivel copiar Controller do jogador.");
             var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(path);animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;
             var mask=new AvatarMask();var transforms=root.GetComponentsInChildren<Transform>(true);mask.transformCount=transforms.Length;
             for(int i=0;i<transforms.Length;i++){string bone=AnimationUtility.CalculateTransformPath(transforms[i],root.transform);mask.SetTransformPath(i,bone);mask.SetTransformActive(i,bone.Contains("/spine")||bone.EndsWith("spine"));}
@@ -123,7 +123,7 @@ public static class GameInterfaceSetup
             var trail=trailObject.AddComponent<TrailRenderer>();trail.time=0.12f;trail.startWidth=0.25f;trail.endWidth=0;trail.emitting=false;
             var material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));material.color=GameInterface.Ouro;AssetDatabase.CreateAsset(material,folder+"/SwordTrail.mat");trail.sharedMaterial=material;melee.rastro=trail;
             ConvertMaterials(root,folder);EditorUtility.SetDirty(controller);AssetDatabase.SaveAssets();
-            return PrefabUtility.SaveAsPrefabAsset(root,folder+"/Warrior.prefab").GetComponent<PlayerHp>();
+            return PrefabAssets.Save(root,folder+"/Warrior.prefab").GetComponent<PlayerHp>();
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
     }
@@ -131,8 +131,8 @@ public static class GameInterfaceSetup
     {
         if(source==null)throw new InvalidOperationException("Efeito existente da explosao ausente.");
         string path=folder+"/WarriorImpact.prefab";
-        if(!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source),path))throw new IOException("Falha ao copiar efeito existente.");
-        var contents=PrefabUtility.LoadPrefabContents(path);
+        if(!PrefabAssets.Copy(AssetDatabase.GetAssetPath(source),path))throw new IOException("Falha ao copiar efeito existente.");
+        var contents=PrefabAssets.Contents(path);
         try
         {
             foreach(var particles in contents.GetComponentsInChildren<ParticleSystem>(true)){var main=particles.main;main.startColor=GameInterface.Ouro;}
@@ -143,10 +143,10 @@ public static class GameInterfaceSetup
                 if(material.HasProperty("_EmissionColor"))material.SetColor("_EmissionColor",GameInterface.Ouro*2);
                 AssetDatabase.CreateAsset(material,AssetDatabase.GenerateUniqueAssetPath(folder+"/WarriorImpact.mat"));renderer.sharedMaterial=material;
             }
-            PrefabUtility.SaveAsPrefabAsset(contents,path);
+            PrefabAssets.Save(contents,path);
         }
         finally{PrefabUtility.UnloadPrefabContents(contents);}
-        return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        return PrefabAssets.Load<GameObject>(path);
     }
     public static string Apply(WaveManager manager,string folder,string menuPath)
     {
@@ -155,7 +155,7 @@ public static class GameInterfaceSetup
         var original=SceneManager.GetActiveScene();
         var definition=ScriptableObject.CreateInstance<GameDefinition>();definition.cenaArena=original.path;definition.cenaMenu=menuPath;
         var mageCopy=UnityEngine.Object.Instantiate(manager.jogador);
-        try { definition.mago=PrefabUtility.SaveAsPrefabAsset(mageCopy.gameObject,folder+"/Mage.prefab").GetComponent<PlayerHp>(); }
+        try { definition.mago=PrefabAssets.Save(mageCopy.gameObject,folder+"/Mage.prefab").GetComponent<PlayerHp>(); }
         finally { UnityEngine.Object.DestroyImmediate(mageCopy.gameObject); }
         definition.guerreiro=Warrior(manager.jogador,folder);AssetDatabase.CreateAsset(definition,folder+"/GameDefinition.asset");
         var flow=original.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<GameFlow>(true)).FirstOrDefault()??new GameObject("GameFlow").AddComponent<GameFlow>();
@@ -173,15 +173,15 @@ public static class GameInterfaceSetup
             Preview(definition.mago.gameObject,new Vector3(-2,0,0),folder);Preview(definition.guerreiro.gameObject,new Vector3(2,0,0),folder);
             var floors=AssetDatabase.FindAssets("floor t:Model").Select(AssetDatabase.GUIDToAssetPath).Where(p=>p.Contains("KayKit")&&p.EndsWith(".fbx")).ToArray();
             if(floors.Length==0)throw new InvalidOperationException("Piso KayKit ausente.");
-            var floor=AssetDatabase.LoadAssetAtPath<GameObject>(floors[0]);
+            var floor=PrefabAssets.Load<GameObject>(floors[0]);
             for(int x=-3;x<=3;x++)for(int z=-2;z<=2;z++){var tile=(GameObject)PrefabUtility.InstantiatePrefab(floor);tile.transform.position=new Vector3(x*2,-0.1f,z*2);ConvertMaterials(tile,folder);}
             var walls=AssetDatabase.FindAssets("wall t:Model").Select(AssetDatabase.GUIDToAssetPath).Where(p=>p.Contains("KayKit")&&p.EndsWith(".fbx")).ToArray();
-            if(walls.Length>0)for(int x=-3;x<=3;x++){var wall=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(walls[0]));wall.transform.position=new Vector3(x*2,0,3);ConvertMaterials(wall,folder);}
+            if(walls.Length>0)for(int x=-3;x<=3;x++){var wall=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(walls[0]));wall.transform.position=new Vector3(x*2,0,3);ConvertMaterials(wall,folder);}
             Light("Moon",new Vector3(-3,4,-2),new Color(0.25f,0.48f,1),5);Light("Gold",new Vector3(3,3,-1),GameInterface.Ouro,4);
             var torches=AssetDatabase.FindAssets("torch t:Model").Select(AssetDatabase.GUIDToAssetPath).Where(p=>p.Contains("KayKit")&&p.Contains("fbx(unity)")).OrderBy(p=>p).ToArray();
             if(torches.Length>0)for(int side=-1;side<=1;side+=2)
             {
-                var torch=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(torches[0]));torch.transform.position=new Vector3(side*4,1,2.8f);ConvertMaterials(torch,folder);
+                var torch=(GameObject)PrefabUtility.InstantiatePrefab(PrefabAssets.Load<GameObject>(torches[0]));torch.transform.position=new Vector3(side*4,1,2.8f);ConvertMaterials(torch,folder);
                 Light("Torch light",torch.transform.position+Vector3.up*0.4f,GameInterface.Ouro,2);
             }
             var ambient=new GameObject("Ambient embers").AddComponent<ParticleSystem>();ambient.transform.position=new Vector3(0,1,0);var main=ambient.main;main.startSize=0.035f;main.startSpeed=0.1f;main.maxParticles=50;main.startColor=GameInterface.Ouro;var shape=ambient.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(8,3,4);var emission=ambient.emission;emission.rateOverTime=5;

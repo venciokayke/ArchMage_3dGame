@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90297c2f0d27caa429bb538ce63e048d, type: 3}
+  m_Name: DungeonGameDefinition
+  m_EditorClassIdentifier: 
+  logo: {fileID: 21300000, guid: f73a23f1f549ddb45bd0ca2b8c0ac49a, type: 3}
+  cenaMenu: Assets/Scenes/MainMenu.unity
+  cenaArena: Assets/Scenes/PatioRuinas.unity
+  mago: {fileID: 6586153470582578767, guid: b2a70e595cd6bff4aa3722e424d29aae, type: 3}
+  guerreiro: {fileID: 1162414733667108092, guid: f657865b4ed8db74486fe7b68d494821,
+    type: 3}
+  creditos: "Assets: KayKit\nEquipe: configure os cr\xE9ditos no GameDefinition."

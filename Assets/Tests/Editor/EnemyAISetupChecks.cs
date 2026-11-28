@@ -46,7 +46,7 @@ public static class EnemyAISetupChecks
                     ai.intervaloAtaque = 1.5f + i;
                     item.AddComponent<NavMeshAgent>().radius = 0.4f;
                     item.AddComponent<Animator>().runtimeAnimatorController = controller;
-                    prefabs[i] = PrefabUtility.SaveAsPrefabAsset(item, fixture + "/Enemy_" + i + ".prefab").GetComponent<EnemyAI>();
+                    prefabs[i] = PrefabAssets.Save(item, fixture + "/Enemy_" + i + ".prefab").GetComponent<EnemyAI>();
                 }
                 finally { UnityEngine.Object.DestroyImmediate(item); }
             }
@@ -64,7 +64,7 @@ public static class EnemyAISetupChecks
             updated = EnemyAISetup.Apply(prefabs);
             for (int i = 0; i < prefabs.Length; i++)
             {
-                var ai = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guids[i])).GetComponent<EnemyAI>();
+                var ai = PrefabAssets.Load<GameObject>(AssetDatabase.GUIDToAssetPath(guids[i])).GetComponent<EnemyAI>();
                 Assert(ai.comportamento == (EnemyAI.Comportamento)(i + 1), "Papel de IA deve corresponder ao slot do manager.");
                 Assert(ai.GetComponent<Vida>().vidaMaxima == (i == 0 ? 175 : i == 1 ? 60 : 75), "HP deve seguir o preset.");
                 Assert(Mathf.Approximately(ai.velocidade, i == 0 ? 2.5f : i == 1 ? 5.5f : 2.6f), "Velocidade deve seguir o preset.");
@@ -79,7 +79,7 @@ public static class EnemyAISetupChecks
                 Assert(copiedAttack.motion == clip && copiedAttack.speed == 1.3f && !copiedAttack.speedParameterActive,
                     "Clip, evento e velocidade do ataque devem ser preservados.");
                 Assert(states.Any(s => s.state.name == "Hit") && states.Any(s => s.state.name == "Death"), "Hit/Death devem continuar presentes.");
-                var backup = AssetDatabase.LoadAssetAtPath<GameObject>(updated + "/Before_" + i + ".prefab");
+                var backup = PrefabAssets.Load<GameObject>(updated + "/Before_" + i + ".prefab");
                 Assert(backup != null && backup.GetComponent<EnemyAI>().comportamento == EnemyAI.Comportamento.Automatico, "Backup deve preservar a versao anterior.");
             }
             Assert(!locomotion.speedParameterActive && !controller.parameters.Any(p => p.name == "LocomotionRate"), "Controller de origem nao pode ser alterado.");

@@ -122,27 +122,27 @@ public static class EnemyAISetup
         for (int i = 0; i < paths.Length; i++)
         {
             backups[i] = folder + "/Before_" + i + ".prefab";
-            if (!AssetDatabase.CopyAsset(paths[i], backups[i])) throw new IOException("Falha no backup de " + paths[i]);
+            if (!PrefabAssets.Copy(paths[i], backups[i])) throw new IOException("Falha no backup de " + paths[i]);
         }
         string[] labels = { "Warrior", "Rogue", "Mage" };
         try
         {
             for (int i = 0; i < paths.Length; i++)
             {
-                GameObject contents = PrefabUtility.LoadPrefabContents(paths[i]);
+                GameObject contents = PrefabAssets.Contents(paths[i]);
                 try
                 {
                     var ai = contents.GetComponent<EnemyAI>();
                     var animator = contents.GetComponentInChildren<Animator>(true);
                     string controllerPath = folder + "/" + labels[i] + ".controller";
-                    if (!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController), controllerPath))
+                    if (!PrefabAssets.Copy(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController), controllerPath))
                         throw new IOException("Falha ao copiar Controller de " + paths[i]);
                     var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
                     ConfigureLocomotion(controller);
                     AssetDatabase.SaveAssetIfDirty(controller);
                     animator.runtimeAnimatorController = controller;
                     ConfigureProfile(ai, (EnemyAI.Comportamento)(i + 1));
-                    if (PrefabUtility.SaveAsPrefabAsset(contents, paths[i]) == null)
+                    if (PrefabAssets.Save(contents, paths[i]) == null)
                         throw new IOException("Falha ao salvar " + paths[i]);
                 }
                 finally { PrefabUtility.UnloadPrefabContents(contents); }

@@ -89,10 +89,18 @@ public class BuffSelectionUI : MonoBehaviour
         for(int i=0;i<buttons.Length;i++)buttons[i].GetComponent<UnityEngine.UI.Image>().color=i==indice?new Color(0.28f,0.21f,0.08f,1):new Color(0.09f,0.075f,0.12f,1);
     }
     public void Avisar(string texto)
-    {gameObject.SetActive(true);panel.SetActive(false);applied.text=texto;applied.gameObject.SetActive(true);hideAt=float.PositiveInfinity;}
-    public void Aplicada(string name)
     {
-        panel.SetActive(false);applied.text="Melhoria aplicada: "+name;applied.gameObject.SetActive(true);hideAt=Time.unscaledTime+2;
+        gameObject.SetActive(true);panel.SetActive(false);applied.text=texto;applied.gameObject.SetActive(true);hideAt=float.PositiveInfinity;
+        var rect=applied.rectTransform;bool contagem=manager.Situacao==WaveManager.Estado.PreparandoOnda;
+        rect.anchorMin=contagem?new Vector2(.15f,.74f):new Vector2(.15f,.42f);
+        rect.anchorMax=contagem?new Vector2(.85f,.88f):new Vector2(.85f,.62f);applied.fontSize=contagem?20:30;
+    }
+    public void Aplicada(string name,string efeito=null)
+    {
+        gameObject.SetActive(true);panel.SetActive(false);
+        applied.text=efeito==null?"Melhoria aplicada: "+name:"Guardião derrotado — melhoria recebida!\n"+name+"\n"+efeito;
+        if(efeito!=null){applied.rectTransform.anchorMin=new Vector2(.15f,.7f);applied.rectTransform.anchorMax=new Vector2(.85f,.91f);applied.fontSize=22;}
+        applied.gameObject.SetActive(true);hideAt=Time.unscaledTime+(efeito==null?2:4);
     }
     public void Ocultar(){panel.SetActive(false);applied.gameObject.SetActive(false);gameObject.SetActive(false);}
     void Update()

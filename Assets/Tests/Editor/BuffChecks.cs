@@ -33,7 +33,7 @@ public static class BuffChecks
         {
             Assert(Application.isPlaying,"Play Mode interrompido.");
             if(checks.MoveNext())return;
-            Passed=true;Debug.Log("PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, countdown3s nao escalonado, morte, 40 spawns/quatro escolhas/cinco ondas.");
+            Passed=true;Debug.Log("PASS Buffs: seis efeitos/limites, spam bloqueado, leitura/soltura, selecionar/trocar/confirmar, retorno sem contagem, morte, 40 spawns/quatro escolhas/cinco ondas.");
         }
         catch(Exception error){Debug.LogException(error);}
         EditorApplication.update-=Tick;checks=null;Cleanup();
@@ -60,7 +60,7 @@ public static class BuffChecks
         var body=actor.GetComponent<CharacterController>();body.height=2;body.radius=0.4f;body.center=Vector3.up;
         controller=new AnimatorController();controller.AddLayer("Base Layer");controller.layers[0].stateMachine.AddState("Ranged_Magic_Raise");
         actor.GetComponent<Animator>().runtimeAnimatorController=controller;
-        var combat=actor.AddComponent<PlayerCombat>();combat.cajado=Item("Staff",Vector3.zero).transform;combat.spellSpawnPoint=combat.cajado;
+        var combat=actor.AddComponent<PlayerCombat>();combat.empurraoProjetil=1;combat.cajado=Item("Staff",Vector3.zero).transform;combat.spellSpawnPoint=combat.cajado;
         combat.projectilePrefab=Item("Shot template",Vector3.right*40);combat.projectilePrefab.SetActive(false);
         actor.SetActive(true);
         var template=Item("Enemy template",Vector3.right*30);template.SetActive(false);
@@ -111,9 +111,37 @@ public static class BuffChecks
         Apply(buffs,TipoBuff.PoderArcano,8);Assert(Mathf.Approximately(combat.danoPrimario,37.5f),"Limite de dano deve ser respeitado.");
         Apply(buffs,TipoBuff.ConjuracaoRapida,9);Apply(buffs,TipoBuff.ConjuracaoRapida,10);
         Assert(Mathf.Abs(combat.cooldown-0.4f)<0.001f,"Limite de reducao de cooldown deve ser respeitado.");
+        float projectilePush=combat.empurraoProjetil;
+        Assert(buffs.RecompensarGuardiao(false)&&buffs.Acumulos(TipoBuff.Impacto)==0&&Mathf.Approximately(combat.empurraoProjetil,projectilePush)&&Mathf.Abs(combat.explosao.empurrao-13.8f)<.01f,"Mago nao deve receber Impacto nem aumentar empurrao pela recompensa do guardiao.");
+        Assert(buffs.Oferecer(11)&&!buffs.Ofertas.Any(d=>d.tipo==TipoBuff.Impacto),"Impacto nao pode aparecer nas cartas do Mago.");buffs.Cancelar();
+        float regeneration=player.regeneracaoPorSegundo,delay=player.atrasoRegeneracao;
+        Apply(buffs,TipoBuff.Regeneracao,12);Assert(Mathf.Approximately(player.regeneracaoPorSegundo,regeneration+1),"Regeneracao deve somar1HPs sobre a base.");
+        Apply(buffs,TipoBuff.Regeneracao,13);buffs.bonusRegeneracaoMaximo=2.5f;Apply(buffs,TipoBuff.Regeneracao,14);
+        Assert(Mathf.Approximately(player.regeneracaoPorSegundo,regeneration+2.5f)&&player.atrasoRegeneracao==delay,"Regeneracao deve respeitar teto e preservar atraso apos dano.");
+        Assert(buffs.Oferecer(15)&&!buffs.Ofertas.Any(d=>d.tipo==TipoBuff.AlcanceLamina||d.tipo==TipoBuff.Regeneracao),"Oferta incluiu buff de outra classe ou regeneracao ja no limite.");buffs.Cancelar();
+        Assert(buffs.RecompensarGuardiao(true)&&combat.TiroExplosivoHabilitado&&buffs.Acumulos(TipoBuff.ProjetilExplosivo)==1,"Primeiro guardiao deve liberar cadencia explosiva.");
+        int rewarded=buffs.EscolhasAplicadas;Assert(buffs.RecompensarGuardiao(true)&&buffs.EscolhasAplicadas==rewarded+1&&buffs.Acumulos(TipoBuff.ProjetilExplosivo)==1,"Habilidade ja liberada deve oferecer outro buff valido sem exceder limite.");
         Debug.Log("PASS: seis buffs, acumulos aditivos, limites, vitalidade e resistencia.");
 
         Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
+        var blade=player.gameObject.AddComponent<PlayerMelee>();combat=player.GetComponent<PlayerCombat>();buffs=manager.melhorias;buffs.Inicializar(player,manager);
+        float reach=blade.alcance,heavy=blade.alcancePesado,area=combat.explosao.raio,push=blade.empurraoPrimario;
+        Assert(buffs.RecompensarGuardiao(true)&&Mathf.Approximately(blade.alcance,reach*1.2f)&&!combat.TiroExplosivoHabilitado,"Warrior deve receber alcance em vez de magia.");
+        Apply(buffs,TipoBuff.AlcanceLamina,1);Apply(buffs,TipoBuff.AlcanceLamina,2);
+        Assert(buffs.RecompensarGuardiao(false)&&buffs.Acumulos(TipoBuff.Impacto)==1,"Guerreiro deve continuar recebendo Impacto.");
+        Apply(buffs,TipoBuff.Regeneracao,4);
+        Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.alcancePesado,heavy*1.6f)&&Mathf.Approximately(combat.explosao.raio,area*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f),"Alcance/impacto melee devem partir da base e respeitar acumulos.");
+        var hit=Item("Blade range target",Vector3.forward*(reach*1.4f));var hitLife=hit.AddComponent<Vida>();hit.AddComponent<CapsuleCollider>().center=Vector3.up;Physics.SyncTransforms();
+        blade.Golpear(0);Assert(hitLife.VidaAtual<hitLife.vidaMaxima,"Buff de alcance nao ampliou a deteccao real da lamina.");
+        int[] saved=buffs.ExportarAcumulos();
+        Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
+        blade=player.gameObject.AddComponent<PlayerMelee>();buffs=manager.melhorias;buffs.Inicializar(player,manager);buffs.RestaurarAcumulos(saved);buffs.RestaurarAcumulos(saved);
+        Assert(Mathf.Approximately(blade.alcance,reach*1.6f)&&Mathf.Approximately(blade.empurraoPrimario,push*1.2f)&&player.regeneracaoPorSegundo==4&&saved.SequenceEqual(buffs.ExportarAcumulos()),"Restaurar novos buffs duplicou ou perdeu os atributos.");
+        Assert(GameIcons.Get((int)TipoBuff.AlcanceLamina)!=GameIcons.Get((int)TipoBuff.Impacto),"Novos buffs precisam de icones distintos.");
+        Debug.Log("PASS novos buffs: alcance real/cap,knockback aditivo,duas classes,recompensa automatica/fallback e persistencia sem multiplicacao.");
+
+        Fixture();frame=Time.frameCount;while(Time.frameCount<=frame+1)yield return null;
+        Assert(player.regeneracaoPorSegundo==3,"Nova partida manteve regeneracao de buff anterior.");
         manager.Iniciar();var seen=new HashSet<int>();var choices=new HashSet<int>();end=Time.unscaledTime+120;
         bool avisoVisto=false;float inicioAviso=-1;
         while(manager.Situacao!=WaveManager.Estado.Vitoria&&Time.unscaledTime<end)
@@ -172,23 +200,17 @@ public static class BuffChecks
                 while(!manager.melhorias.PodeConfirmar)yield return null;
                 var chosen=manager.melhorias.Ofertas[2].tipo;int antes=manager.melhorias.Acumulos(chosen);
                 var confirm=(UnityEngine.UI.Button)Get(ui,"confirmar");confirm.onClick.Invoke();confirm.onClick.Invoke();
-                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1,"Confirmacao aplica exatamente uma vez e nao retoma combate imediatamente.");
+                Assert(manager.Situacao==WaveManager.Estado.PreparandoOnda&&manager.melhorias.EscolhasAplicadas==count+1&&manager.TempoAteProximaOnda==0,"Confirmacao deve aplicar uma vez, sem countdown.");
+                Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Confirmar deve liberar componentes imediatamente.");
+                Assert(GamePause.BloqueiaCombate,"Clique de confirmar nao pode ser interpretado como ataque.");
                 Assert(manager.melhorias.Acumulos(chosen)==antes+1,"Confirmacao deve aplicar somente a ultima opcao selecionada.");
-                float confirmed=Time.unscaledTime;
-                float remaining=manager.TempoAteProximaOnda;
-                GamePause.Definir(true);float pauseEnd=Time.unscaledTime+0.2f;
-                while(Time.unscaledTime<pauseEnd)yield return null;
-                Assert(Mathf.Abs(manager.TempoAteProximaOnda-remaining)<0.02f,"Pause manual deve suspender contagem.");
-                GamePause.Definir(false);Time.timeScale=0;
                 while(manager.Situacao==WaveManager.Estado.PreparandoOnda)
                 {
                     manager.EscolherBuff(1);confirm.onClick.Invoke();
-                    Assert(!player.GetComponent<PlayerCombat>().enabled&&manager.OndaAtual==wave,"Countdown nao pode gerar inimigos nem aceitar ataque.");
                     yield return null;
                 }
-                Assert(Time.unscaledTime-confirmed>=2.95f,"Contagem deve aguardar3s nao escalonados.");
                 Time.timeScale=1;
-                Assert(GamePause.BloqueiaCombate,"Retorno deve aguardar soltura e bloquear clique da interface.");
+                Assert(player.GetComponent<PlayerMovement>().enabled&&player.GetComponent<PlayerCombat>().enabled,"Iniciar onda nao pode bloquear comandos novamente.");
                 inicioAviso=-1;
             }
             yield return null;

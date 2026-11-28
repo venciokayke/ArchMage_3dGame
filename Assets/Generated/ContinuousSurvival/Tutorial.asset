@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e41422df9eb4e2aa4613fa42fc0c558, type: 3}
+  m_Name: Tutorial
+  m_EditorClassIdentifier: 
+  nomeFase: Tutorial
+  metaEliminacoes: 15
+  quantidadeInicial: 2
+  atrasoInicial: 2.5
+  intervaloInicial: 2.4
+  intervaloMinimo: 1.2
+  maxInicio: 2
+  maxMeio: 3
+  maxFinal: 4
+  inicioMeio: 0.33
+  inicioFinal: 0.67
+  misturaInicio: {x: 1, y: 0, z: 0}
+  misturaMeio: {x: 6, y: 1, z: 0}
+  misturaFinal: {x: 5, y: 2, z: 0}
+  especialWarrior: -1
+  especialRogue: -1
+  especialMage: -1
+  marcosBuff: 0a000000
